@@ -91,3 +91,18 @@
 .jersey-panel{margin-top:14px}
 .browser-ai-row{flex-wrap:wrap}.live-box-button{background:#7ee2a8;border-color:#4caf7d}
 .browser-ai-note{margin:0;padding:0 16px 12px;font-size:11px;line-height:1.55;color:rgba(240,234,220,.62)}
+
+/* Clean page navigation */
+.page-tabs{position:sticky;top:0;z-index:40;display:flex;gap:6px;flex-wrap:wrap;padding:12px 28px;background:rgba(10,11,13,.94);backdrop-filter:blur(8px);border-bottom:1px solid #26292f}
+.page-tabs button{background:#15171b;color:#c9c4b8;border:1px solid #2c2f36;border-radius:999px;padding:8px 16px;font:inherit;font-size:13px;font-weight:600;letter-spacing:.04em;cursor:pointer}
+.page-tabs button:hover{border-color:#d8b675;color:#fff}
+.page-tabs button.active{background:#d8b675;color:#141414;border-color:#d8b675}
+.side-nav button{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:inherit;font:inherit;text-align:left;padding:10px 12px;border-radius:8px;cursor:pointer}
+.side-nav button.selected{background:rgba(216,182,117,.14);color:#e6c47e}
+.mobile-drawer button{display:block;width:100%;background:none;border:0;color:inherit;font:inherit;text-align:left;padding:12px;cursor:pointer}
+.mobile-drawer button.active{color:#e6c47e}
+.siuuu-button{margin-top:10px;background:#d8b675;color:#141414;border:0;border-radius:999px;padding:9px 18px;font:inherit;font-weight:800;letter-spacing:.06em;cursor:pointer}
+.siuuu-pop{position:fixed;inset:0;display:grid;place-items:center;font-size:min(18vw,140px);font-weight:900;letter-spacing:.04em;color:#e6c47e;text-shadow:0 6px 40px rgba(0,0,0,.8);pointer-events:none;z-index:80;animation:siuuu-pop 2.6s ease forwards}
+@keyframes siuuu-pop{0%{opacity:0;transform:scale(.6) rotate(-4deg)}18%{opacity:1;transform:scale(1.08) rotate(2deg)}35%{transform:scale(1)}75%{opacity:1}100%{opacity:0;transform:scale(1.05) translateY(-24px)}}
+@media (prefers-reduced-motion:reduce){.siuuu-pop{animation:none}}
+@media (max-width:720px){.page-tabs{padding:10px 12px;flex-wrap:nowrap;overflow-x:auto}.page-tabs button{white-space:nowrap;padding:7px 12px;font-size:12px}}

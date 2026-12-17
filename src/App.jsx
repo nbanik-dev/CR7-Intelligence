@@ -70,8 +70,9 @@ const trend = [
 ];
 
 const navItems = [
-  ["Overview", "overview"], ["Goal lab", "goal-lab"],
-  ["Science", "science"], ["Archive", "archive"]
+  ["Home", "home"], ["Goal Lab", "lab"], ["Archive 991", "archive"],
+  ["Iconic 60", "iconic"], ["Dataset QA", "qa"],
+  ["Jersey History", "jersey"], ["Video Library", "videos"]
 ];
 
 function SectionTitle({ eyebrow, title, detail }) {
@@ -251,6 +252,10 @@ export default function App() {
   }
   const [activeTab, setActiveTab] = useState("observed");
   const [mobileMenu, setMobileMenu] = useState(false);
+  const [page, setPage] = useState("home");
+  const [showCount, setShowCount] = useState(100);
+  const [siuuu, setSiuuu] = useState(false);
+  function goPage(next) { setPage(next); setMobileMenu(false); setShowCount(100); window.scrollTo({ top: 0, behavior: "smooth" }); }
   const [videoUrl, setVideoUrl] = useState("");
   const [videoName, setVideoName] = useState("");
   const [videoFile, setVideoFile] = useState(null);
@@ -386,8 +391,8 @@ export default function App() {
     const text = `${g.id} ${g.label} ${g.club} ${g.opponent} ${g.competition} ${g.date} ${g.season}`.toLowerCase();
     return text.includes(query.toLowerCase()) &&
       (clubFilter === "All teams" || g.club === clubFilter) &&
-      (!iconicOnly || g.iconic);
-  }).sort((a, b) => iconicOnly ? (a.iconicRank || 999) - (b.iconicRank || 999) : 0), [goals, query, clubFilter, iconicOnly]);
+      (!(iconicOnly || page === "iconic") || g.iconic);
+  }).sort((a, b) => (iconicOnly || page === "iconic") ? (a.iconicRank || 999) - (b.iconicRank || 999) : 0), [goals, query, clubFilter, iconicOnly, page]);
 
   useEffect(() => () => { if (videoUrl) URL.revokeObjectURL(videoUrl); }, [videoUrl]);
 
@@ -673,13 +678,13 @@ export default function App() {
 
   return <div className="app-shell">
     <aside className="sidebar">
-      <a className="brand" href="#top"><span className="brand-mark">7</span><span>CR7 <b>INTELLIGENCE</b></span></a>
+      <a className="brand" href="#top" onClick={e => {e.preventDefault(); goPage("home");}}><span className="brand-mark">7</span><span>CR7 <b>INTELLIGENCE</b></span></a>
       <div className="side-label">WORKSPACE</div>
       <nav className="side-nav">
-        {navItems.map(([label, id], i) => <a key={id} href={`#${id}`} className={i === 1 ? "selected" : ""}>
-          {i === 0 ? <ChartNoAxesCombined/> : i === 1 ? <ScanEye/> : i === 2 ? <BrainCircuit/> : <Database/>}
-          {label}{i === 1 && <span className="nav-pip"/>}
-        </a>)}
+        {navItems.map(([label, id]) => <button key={id} onClick={() => goPage(id)} className={page === id ? "selected" : ""}>
+          {id === "home" ? <ChartNoAxesCombined/> : id === "lab" ? <ScanEye/> : id === "archive" ? <Database/> : id === "iconic" ? <Sparkles/> : id === "qa" ? <ShieldCheck/> : id === "jersey" ? <Layers3/> : <Video/>}
+          {label}{page === id && <span className="nav-pip"/>}
+        </button>)}
       </nav>
       <div className="side-label archive-label">ARCHIVE</div>
       <div className="archive-mini">
@@ -695,26 +700,29 @@ export default function App() {
     <main className="main-content" id="top">
       <header className="topbar">
         <button className="mobile-menu" onClick={() => setMobileMenu(v => !v)}><Menu size={20}/></button>
-        <div className="breadcrumb">CR7 INTELLIGENCE <span>/</span> <b>GOAL LAB</b></div>
+        <div className="breadcrumb">CR7 INTELLIGENCE <span>/</span> <b>{(navItems.find(n => n[1] === page) || navItems[0])[0].toUpperCase()}</b></div>
         <div className="top-actions">
           <span className="system-status"><i/> SYSTEM CONCEPT</span>
           <button className="avatar">CR</button>
         </div>
       </header>
+      <nav className="page-tabs" aria-label="Sections">
+        {navItems.map(([label, id]) => <button key={id} onClick={() => goPage(id)} className={page === id ? "active" : ""} aria-pressed={page === id}>{label}</button>)}
+      </nav>
       <AnimatePresence>
         {mobileMenu && <motion.div className="mobile-drawer" initial={{x:-250}} animate={{x:0}} exit={{x:-250}}>
           <button onClick={() => setMobileMenu(false)}><X/></button>
-          {navItems.map(([label,id]) => <a href={`#${id}`} onClick={() => setMobileMenu(false)} key={id}>{label}</a>)}
+          {navItems.map(([label,id]) => <button className={page === id ? "active" : ""} onClick={() => goPage(id)} key={id}>{label}</button>)}
         </motion.div>}
       </AnimatePresence>
 
-      <section className="welcome" id="overview">
+      {page === "home" && <><section className="welcome" id="overview">
         <div className="welcome-copy">
           <div className="eyebrow"><span className="eyebrow-line"/> THE SCIENCE BEHIND THE GOAL</div>
           <h1>THE MIND<br/><em>BEHIND THE</em><br/>GOAL<span>.</span></h1>
           <p>Explore the movement, space and science behind every finish. A visual football intelligence experience inspired by an extraordinary career.</p>
           <div className="welcome-actions">
-            <a href="#goal-lab" className="gold-button">ENTER GOAL LAB <ArrowUpRight size={15}/></a>
+            <button onClick={() => goPage("lab")} className="gold-button">ENTER GOAL LAB <ArrowUpRight size={15}/></button>
             <span className="project-note"><Sparkles size={14}/> 991 GOAL AMBITION</span>
           </div>
         </div>
@@ -734,7 +742,8 @@ export default function App() {
         <div><span>ANALYSIS ENGINE</span><strong className={analysisResult?.status === "calibrated" || analysisResult?.status === "detection_complete" ? "ready" : "pending"}>{analysisResult?.status ? analysisResult.status.toUpperCase() : "READY"}</strong><small>local CV backend</small></div>
       </section>
 
-      <section className="content-section" id="goal-lab">
+      </>}
+      {(page === "lab") && <><section className="content-section" id="goal-lab">
         <SectionTitle eyebrow="02 / INTERACTIVE WORKSPACE" title="THE GOAL LAB" detail="A synchronized workspace concept: original footage on one side, evidence-led visual reconstruction on the other."/>
         <div className="goal-toolbar">
           <div className="goal-select-wrap">
@@ -771,6 +780,8 @@ export default function App() {
               <button onClick={loadStockDemo}>LOAD STOCK DEMO (OVERLAY PROOF)</button>
               {selected.videoUrl && <a href={selected.videoUrl} target="_blank" rel="noreferrer">OPEN GOAL #{selected.id} VIDEO LINK</a>}
               {selected.whyHeIsBest && <div className="why-best"><b>WHY HE IS THE BEST</b><p>{selected.whyHeIsBest}</p></div>}
+              <button className="siuuu-button" onClick={() => { setSiuuu(false); requestAnimationFrame(() => setSiuuu(true)); setTimeout(() => setSiuuu(false), 2600); }}>SIUUU! CELEBRATE</button>
+              {siuuu && <div className="siuuu-pop" aria-live="polite">SIUUU!</div>}
             </div>
             <div className="video-tools">
               <span><Clock3 size={13}/> FRAME REVIEW</span><span><Layers3 size={13}/> SOURCE VIDEO</span><span><ShieldCheck size={13}/> RIGHTS-AWARE</span>
@@ -891,16 +902,17 @@ export default function App() {
         </div>
       </section>
 
-      <section className="content-section" id="dataset-qa">
+      </>}
+      {page === "qa" && <section className="content-section" id="dataset-qa">
         <SectionTitle eyebrow="PHASE 1 / DATASET QA" title="DATASET QA DASHBOARD" detail="Validate image/label pairs, duplicates, class distribution, reviewer coverage and leakage-safe splits before any training."/>
         <DatasetQaPanel jobId={analysisResult?.job_id} />
-      </section>
-      <section className="content-section" id="jersey-history">
+      </section>}
+      {page === "jersey" && <section className="content-section" id="jersey-history">
         <SectionTitle eyebrow="IDENTITY HINT / V8" title="TEAM + JERSEY HISTORY" detail="Ronaldo was not always #7. Club + season + number together suggest a human-confirmed tag — never automatic identity proof."/>
         <JerseyHistoryPanel />
-      </section>
+      </section>}
 
-      <section className="content-section" id="official-sources">
+      {page === "videos" && <section className="content-section" id="official-sources">
         <SectionTitle eyebrow="END-TO-END / OFFICIAL SOURCES" title="OFFICIAL VIDEO LIBRARY" detail="Official publisher collections only. A collection video is not proof of an individual goal timestamp — verify match, team, season and shirt number before linking a clip to a goal record."/>
         <div className="qa-toolbar"><div><b>LIVE FRAME AI</b><small>Local video preview samples a frame to POST /api/v1/live/analyze-frame — person/ball detections with boxes, jersey OCR attempt when tesseract is installed. Frame-by-frame inference, not tracking, not identity proof.</small></div></div>
         <div className="archive-table">
@@ -908,9 +920,8 @@ export default function App() {
           <a className="archive-row" href="https://www.youtube.com/watch?v=PrSqDhIYE2Y" target="_blank" rel="noreferrer"><b>UEFA</b><span>1 HOUR Of Cristiano Ronaldo Goals!</span><span>Career collection</span><span>Selected UEFA club and Portugal goals</span><span className="row-status">YOUTUBE <ArrowUpRight size={12}/></span><span/></a>
           <a className="archive-row" href="https://www.youtube.com/watch?v=OW1P7cuxW6A" target="_blank" rel="noreferrer"><b>Manchester United</b><span>Cristiano Ronaldo: All The Goals 2007/08</span><span>Season collection</span><span>Every Ronaldo goal, 2007/08 season</span><span className="row-status">YOUTUBE <ArrowUpRight size={12}/></span><span/></a>
         </div>
-      </section>
-
-      <section className="content-section science-section" id="science">
+      </section>}
+      {page === "lab" && <section className="content-section science-section" id="science">
         <SectionTitle eyebrow="03 / EVIDENCE & INTERPRETATION" title="READ THE MOMENT" detail="Keep what is visible separate from what a model estimates or infers. This is essential for credible sports science."/>
         <div className="insight-layout">
           <div className="insight-main">
@@ -944,10 +955,9 @@ export default function App() {
             <div className="confidence-legend"><span><i className="evidence-mark"/> Observed evidence</span><span><i className="inference-mark"/> Model inference</span><span><i className="science-mark"/> Scientific context</span></div>
           </aside>
         </div>
-      </section>
-
-      <section className="content-section" id="archive">
-        <SectionTitle eyebrow="04 / CAREER ARCHIVE" title="991 STORIES. ONE LEGACY." detail="Build a searchable archive from verified goal records. Imported CSV data is shown as metadata until video analysis is completed."/>
+      </section>}
+      {(page === "archive" || page === "iconic") && <section className="content-section" id="archive">
+        <SectionTitle eyebrow={page === "iconic" ? "ICONIC 60" : "04 / CAREER ARCHIVE"} title={page === "iconic" ? "★ ICONIC 60" : "991 STORIES. ONE LEGACY."} detail="Build a searchable archive from verified goal records. Imported CSV data is shown as metadata until video analysis is completed."/>
         <div className="archive-toolbar">
           <div className="search-field"><Search size={16}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search opponent, team or competition"/></div>
           <div className="filter-field"><Filter size={15}/><select value={clubFilter} onChange={e => setClubFilter(e.target.value)}>{clubs.map(c => <option key={c}>{c}</option>)}</select><ChevronDown size={14}/></div>
@@ -957,17 +967,16 @@ export default function App() {
         </div>
         <div className="archive-table">
           <div className="archive-head"><span>GOAL ID</span><span>DATE</span><span>TEAM</span><span>OPPONENT</span><span>TYPE</span><span>STATUS</span></div>
-          {filteredGoals.slice(0, 100).map(g => <button className={`archive-row ${String(g.id) === String(selectedId) ? "current" : ""}`} key={g.id} onClick={() => {setSelectedId(g.id);document.getElementById("goal-lab")?.scrollIntoView({behavior:"smooth"});}}>
+          {filteredGoals.slice(0, showCount).map(g => <button className={`archive-row ${String(g.id) === String(selectedId) ? "current" : ""}`} key={g.id} onClick={() => {setSelectedId(g.id); goPage("lab");}}>
             <b>#{g.id}</b><span>{g.date}</span><span>{g.club}</span><span>{g.opponent}</span><span>{g.type}</span><span className="row-status">{g.iconic ? `★ ICONIC #${g.iconicRank}` : g.isDemo === false ? "METADATA" : "DEMO"} <ArrowUpRight size={12}/></span>
           </button>)}
           {!filteredGoals.length && <div className="empty-state">No matching records. Import a CSV to populate the archive.</div>}
         </div>
-        <div className="archive-foot"><span>SHOWING {Math.min(100, filteredGoals.length)} OF {filteredGoals.length} RECORDS</span><span>{seedStatus || "PROJECT TARGET: 991 GOALS"}</span></div>
+        <div className="archive-foot"><span>SHOWING {Math.min(showCount, filteredGoals.length)} OF {filteredGoals.length} RECORDS</span>{showCount < filteredGoals.length && <button className="import-csv" onClick={() => setShowCount(c => c + 100)}>SHOW MORE</button>}<span>{seedStatus || "PROJECT TARGET: 991 GOALS"}</span></div>
         <small>Archive: 991 per-goal records, source-checked / review pending (messivsronaldo.app cross-checked vs Wikipedia). Video link per goal as listed by source; may not be official channel. Opta counts 990 (Al Faisaly dispute).</small>
         <small>Jersey context: Ronaldo was not always #7 — Sporting CP 28 · Real Madrid 2009-10 #9, then 7 · Portugal early 17, then 7 · Man Utd / Juventus / Al Nassr 7. Use club + season + number to suggest a human-confirmed track tag (GET /api/v1/jersey-context). Not face recognition, not automatic identity proof.</small>
-      </section>
-
-      <section className="content-section season-section">
+      </section>}
+      {page === "home" && <section className="content-section season-section">
         <SectionTitle eyebrow="05 / CAREER PATTERNS" title="THE LONG VIEW" detail="A chart component preview. Replace the sample values with a verified, sourced dataset before publication."/>
         <div className="chart-card">
           <div className="chart-heading"><div><span className="eyebrow">SEASONAL SCORING</span><h3>CAREER GOAL TIMELINE</h3></div><span className="chart-tag">SAMPLE DATA</span></div>
@@ -982,7 +991,7 @@ export default function App() {
             </AreaChart>
           </ResponsiveContainer>
         </div>
-      </section>
+      </section>}
 
       <footer className="footer">
         <div className="footer-brand"><span>7</span><b>CR7 INTELLIGENCE</b></div>
