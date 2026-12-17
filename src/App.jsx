@@ -1111,8 +1111,6 @@ export default function App() {
         <div className="archive-toolbar">
           <div className="search-field"><Search size={16}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search opponent, team or competition"/></div>
           <div className="filter-field"><Filter size={15}/><select value={clubFilter} onChange={e => setClubFilter(e.target.value)}>{clubs.map(c => <option key={c}>{c}</option>)}</select><ChevronDown size={14}/></div>
-          <label className="import-csv"><Download size={14}/> ADD CSV<input type="file" accept=".csv" hidden onChange={e => importCsv(e.target.files?.[0])}/></label>
-          <button className="import-csv" onClick={seedArchive}>REFRESH DATA</button>
           <button className="import-csv" aria-pressed={iconicOnly} style={iconicOnly ? {background:"rgba(216,182,117,.18)"} : {}} onClick={() => setIconicOnly(v => !v)}>★ ICONIC 60</button>
         </div>
         <div className="archive-table">
