@@ -187,7 +187,7 @@ function DatasetQaPanel({ jobId }) {
     <div className="qa-actions">
       <button onClick={() => run("synthetic")} disabled={!!busy}>{busy === "synthetic" ? "RUNNING…" : "RUN SYNTHETIC QA DEMO"}</button>
       <button onClick={() => run("job")} disabled={!!busy || !jobId}>{busy === "job" ? "RUNNING…" : "QA CURRENT JOB DATASET"}</button>
-      <label className="qa-upload">QA YOLO ZIP<input type="file" accept=".zip" hidden
+      <label className="qa-upload">QA ZIP FILE<input type="file" accept=".zip" hidden
         onChange={e => e.target.files?.[0] && run("zip", e.target.files[0])} /></label>
       <button onClick={checkTraining} disabled={!!busy}>{busy === "training" ? "CHECKING…" : "CHECK TRAINING READINESS"}</button>
       {report && <button onClick={downloadReport}>DOWNLOAD QA REPORT</button>}
@@ -231,7 +231,7 @@ function JerseyHistoryPanel() {
       <button key={l} onClick={() => setLevel(l)} disabled={level === l}>{l.toUpperCase()}</button>)}</div>
     <div className="qa-classes">{rows.map(([team, from, to, num, lvl], i) =>
       <span key={i}>{team} · {from}{to && to !== from ? ` – ${to}` : ""} · {lvl}<strong>#{num}</strong></span>)}</div>
-    <small>Identity hint API: GET /api/v1/identity/jersey-history · POST /api/v1/identity/jersey-hint — team aliases (Man Utd, Sporting Lisbon, Al-Nassr) supported. Not face recognition.</small>
+    <small>Jersey number ekta hint, identity proof na.</small>
   </div>;
 }
 
@@ -361,12 +361,12 @@ export default function App() {
       if (!s.model) s.model = await loadBrowserDetector();
     } catch (e) {
       setBrowserAi({ status: "error", count: 0, fps: 0 });
-      setNotice(`Browser AI model failed to load: ${e.message}. Check internet and retry.`);
+      setNotice("AI load hoilo na, internet check kore abar try koro.");
       return;
     }
     s.running = true; s.tracker.reset(); s.frames = 0; s.fpsAt = performance.now();
     setBrowserAi({ status: "running", count: 0, fps: 0 });
-    setNotice("LIVE BOX AI running in your browser — person/ball boxes per frame. General COCO model, not CR7 identity.");
+    setNotice("Live AI box on — player ar ball e box asbe.");
     const step = async () => {
       if (!s.running) return;
       const v = videoRef.current, cv = canvasRef.current;
@@ -816,10 +816,10 @@ export default function App() {
               <div className="scan-steps">{SCAN_PHASES.map(([label, at]) =>
                 <button key={label} className={scanPhase[0] === label ? "active" : ""} onClick={() => seekScan(at)}>{label}</button>)}</div>
               <p className="scan-phase-text"><em>{scanPhase[0]}</em> {scanPhase[2](selected)}</p>
-              <small className="scan-honest">Synced AI intelligence timeline over the goal video — no detection boxes inside YouTube (YouTube does not allow frame access). Live box AI works on local / stock demo video below.</small>
+              <small className="scan-honest">AI scan timeline — YouTube video te box bosano jay na, nijer video te live box hobe.</small>
               <b>LIVE INTELLIGENCE · t={currentTime.toFixed(1)}s</b>
               {insightsAt(selected, currentTime, liveDetections).map((x, i) => <span key={i}><em>{x.kind.toUpperCase()}</em> {x.text}</span>)}
-              <button onClick={loadStockDemo}>LOAD STOCK DEMO (OVERLAY PROOF)</button>
+              <button onClick={loadStockDemo}>LOAD DEMO VIDEO</button>
               {selected.videoUrl && <a href={selected.videoUrl} target="_blank" rel="noreferrer">OPEN GOAL #{selected.id} VIDEO LINK</a>}
               {selected.whyHeIsBest && <div className="why-best"><b>WHY HE IS THE BEST</b><p>{selected.whyHeIsBest}</p></div>}
               <button className="siuuu-button" onClick={() => { setSiuuu(false); requestAnimationFrame(() => setSiuuu(true)); setTimeout(() => setSiuuu(false), 2600); }}>SIUUU! CELEBRATE</button>
@@ -830,19 +830,19 @@ export default function App() {
             </div>
             <div className="backend-run-row browser-ai-row">
               <button className="run-analysis-button live-box-button" onClick={toggleBrowserAi} disabled={browserAi.status === "loading"}>
-                <ScanEye size={14}/>{browserAi.status === "loading" ? "LOADING AI MODEL…" : browserAi.status === "running" ? "STOP LIVE BOX AI" : "▶ LIVE BOX AI (BROWSER)"}
+                <ScanEye size={14}/>{browserAi.status === "loading" ? "AI LOADING…" : browserAi.status === "running" ? "STOP LIVE AI BOX" : "▶ LIVE AI BOX"}
               </button>
-              <span className="backend-state">{browserAi.status === "running" ? `LIVE · ${browserAi.count} BOX(ES) · ~${browserAi.fps} FPS` : browserAi.status === "error" ? "MODEL LOAD FAILED — RETRY" : videoUrl ? "PERSON / BALL BOXES ON THIS VIDEO" : "LOAD VIDEO OR STOCK DEMO FIRST"}</span>
+              <span className="backend-state">{browserAi.status === "running" ? `LIVE · ${browserAi.count} BOX(ES) · ~${browserAi.fps} FPS` : browserAi.status === "error" ? "LOAD FAILED — RETRY" : videoUrl ? "READY" : "LOAD A VIDEO FIRST"}</span>
             </div>
-            <p className="browser-ai-note">Browser AI · TensorFlow.js COCO-SSD general model running on your device — person/ball boxes with track # and confidence, no upload. Not football-trained, not CR7 identity; distant broadcast players/ball may be missed. YouTube goals keep the AI scan timeline (no boxes inside YouTube).</p>
+            <p className="browser-ai-note">Live boxes work on your own video. YouTube goals show the AI scan timeline.</p>
             {videoUrl && <div className="backend-run-row">
               <button className="run-analysis-button" onClick={runBackendAnalysis} disabled={analysisState === "uploading" || analysisState === "processing"}>
-                <ScanEye size={14}/>{analysisState === "uploading" ? "UPLOADING…" : analysisState === "processing" ? "PROCESSING…" : "RUN ANALYSIS (BACKEND)"}
+                <ScanEye size={14}/>{analysisState === "uploading" ? "UPLOADING…" : analysisState === "processing" ? "PROCESSING…" : "RUN ANALYSIS"}
               </button>
-              <span className="backend-state">{analysisState === "idle" ? "LOCAL API REQUIRED" : analysisState.toUpperCase()}</span>
+              <span className="backend-state">{analysisState === "idle" ? "READY" : analysisState.toUpperCase()}</span>
             </div>}
             {analysisResult?.result && <div className="backend-result">
-              <b>COMPUTER-VISION OUTPUT</b>
+              <b>ANALYSIS RESULT</b>
               <span>{analysisResult.result.sampled_frames ?? 0} evidence frames · {analysisResult.result.frames_per_second ?? 0} FPS sampling</span>
               <span>{analysisResult.result.detections?.length ?? 0} detections · {analysisResult.result.tracked_object_count ?? 0} tracked IDs · {analysisResult.result.detection_status || "detector not configured"}</span>
               <small>{analysisResult.result.detection_note || "No detection note available."}</small>
@@ -901,7 +901,7 @@ export default function App() {
                 <label className="review-wide">CORRECTED BOX (OPTIONAL)<input value={correctedBox} onChange={e => setCorrectedBox(e.target.value)} placeholder="x1, y1, x2, y2 — pixel coordinates"/></label>
                 <label className="review-wide">REVIEWER NOTE<input value={reviewerNote} onChange={e => setReviewerNote(e.target.value)} placeholder="Why is this correction needed?" maxLength={1000}/></label>
               </div>
-              <div className="review-action-row"><button className="review-save" disabled={reviewBusy} onClick={saveDetectionReview}>{reviewBusy ? "SAVING REVIEW…" : "SAVE HUMAN REVIEW"}</button><button className="dataset-export" disabled={exportBusy || detectionReviews.length === 0} onClick={exportReviewedDataset}>{exportBusy ? "EXPORTING…" : "EXPORT REVIEWED YOLO DATASET"}</button></div>
+              <div className="review-action-row"><button className="review-save" disabled={reviewBusy} onClick={saveDetectionReview}>{reviewBusy ? "SAVING REVIEW…" : "SAVE HUMAN REVIEW"}</button><button className="dataset-export" disabled={exportBusy || detectionReviews.length === 0} onClick={exportReviewedDataset}>{exportBusy ? "EXPORTING…" : "EXPORT DATASET"}</button></div>
               <small className="event-disclaimer">The visual editor lets you draw a corrected box. Export includes human-accepted detections only, with normalized YOLO labels and a provenance manifest. It does not train a model.</small>
             </div>}
             {analysisResult?.job_id && <div className="event-timeline">
