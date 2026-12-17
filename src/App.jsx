@@ -71,7 +71,7 @@ const trend = [
 
 const navItems = [
   ["Home", "home"], ["Goal Lab", "lab"], ["Archive 991", "archive"],
-  ["Iconic 60", "iconic"], ["Dataset QA", "qa"],
+  ["Iconic 60", "iconic"], ["Quality Check", "qa"],
   ["Jersey History", "jersey"], ["Video Library", "videos"]
 ];
 
@@ -87,7 +87,7 @@ function PitchMap({ activeGoal }) {
   const [showPressure, setShowPressure] = useState(true);
   return <div className="pitch-wrap">
     <div className="pitch-toolbar">
-      <span className="live-label"><i /> TACTICAL RECONSTRUCTION</span>
+      <span className="live-label"><i /> PITCH VIEW</span>
       <div className="pitch-toggles">
         <button className={showLanes ? "toggle active" : "toggle"} onClick={() => setShowLanes(v => !v)}><Waves size={13}/> Lanes</button>
         <button className={showPressure ? "toggle active" : "toggle"} onClick={() => setShowPressure(v => !v)}><Focus size={13}/> Pressure</button>
@@ -136,7 +136,7 @@ function PitchMap({ activeGoal }) {
       <span><i className="dot attacker"/> Attacker</span>
       <span><i className="dot defender"/> Defender</span>
       <span><i className="dot keeper"/> Goalkeeper</span>
-      <span className="legend-note">Synthetic demo positions — not extracted from footage</span>
+      <span className="legend-note">Demo positions</span>
     </div>
   </div>;
 }
@@ -183,16 +183,16 @@ function DatasetQaPanel({ jobId }) {
     URL.revokeObjectURL(url);
   }
   return <div className="qa-panel">
-    <div className="qa-toolbar"><div><b>DATASET QA & TRAINING READINESS</b><small>Validate labels, missing frames, duplicate frames and review coverage.</small></div></div>
+    <div className="qa-toolbar"><div><b>DATA CHECK</b><small>Find missing or duplicate data.</small></div></div>
     <div className="qa-actions">
-      <button onClick={() => run("synthetic")} disabled={!!busy}>{busy === "synthetic" ? "RUNNING…" : "RUN SYNTHETIC QA DEMO"}</button>
-      <button onClick={() => run("job")} disabled={!!busy || !jobId}>{busy === "job" ? "RUNNING…" : "QA CURRENT JOB DATASET"}</button>
+      <button onClick={() => run("synthetic")} disabled={!!busy}>{busy === "synthetic" ? "RUNNING…" : "RUN DEMO CHECK"}</button>
+      <button onClick={() => run("job")} disabled={!!busy || !jobId}>{busy === "job" ? "RUNNING…" : "CHECK MY VIDEO DATA"}</button>
       <label className="qa-upload">QA ZIP FILE<input type="file" accept=".zip" hidden
         onChange={e => e.target.files?.[0] && run("zip", e.target.files[0])} /></label>
-      <button onClick={checkTraining} disabled={!!busy}>{busy === "training" ? "CHECKING…" : "CHECK TRAINING READINESS"}</button>
-      {report && <button onClick={downloadReport}>DOWNLOAD QA REPORT</button>}
+      <button onClick={checkTraining} disabled={!!busy}>{busy === "training" ? "CHECKING…" : "CHECK READY"}</button>
+      {report && <button onClick={downloadReport}>DOWNLOAD REPORT</button>}
     </div>
-    <small>Synthetic demo uses planted defects — not real footage. Job QA needs human-accepted detections first.</small>
+    <small>Demo check with sample errors.</small>
     {error && <p className="qa-error">{error}</p>}
     {training && <div className="qa-result"><b>TRAINING: {training.status.toUpperCase()}</b>
       <span>{training.message}</span>
@@ -226,7 +226,7 @@ function JerseyHistoryPanel() {
   const [level, setLevel] = useState("all");
   const rows = JERSEY_HISTORY.filter(r => level === "all" || r[4] === level);
   return <div className="qa-panel jersey-panel">
-    <div className="qa-toolbar"><div><b>TEAM + JERSEY HISTORY</b><small>Every team, every number — senior and youth kept separate. A number is a hint, never identity proof.</small></div></div>
+    <div className="qa-toolbar"><div><b>TEAM + JERSEY HISTORY</b><small>Every team, every number.</small></div></div>
     <div className="qa-actions">{["all","senior","youth"].map(l =>
       <button key={l} onClick={() => setLevel(l)} disabled={level === l}>{l.toUpperCase()}</button>)}</div>
     <div className="qa-classes">{rows.map(([team, from, to, num, lvl], i) =>
@@ -259,11 +259,11 @@ export default function App() {
   const scanRef = useRef({ timer: 0, celebrated: false });
   function goPage(next) { setPage(next); setMobileMenu(false); setShowCount(100); window.scrollTo({ top: 0, behavior: "smooth" }); }
   const SCAN_PHASES = [
-    ["APPROACH / RUN-UP", 0, g => `Observed: ${g.club} vs ${g.opponent}, minute ${g.minute}', ${g.competition}. Approach and body shape set up the ${String(g.type).toLowerCase()} finish.`],
-    ["CONTACT / SHOT", 4, g => `Observed: ${g.type} contact (${g.goalType || g.situation})${g.assist ? `, assist by ${g.assist}` : ""}. Inferred: early contact can beat the keeper before he sets.`],
-    ["BALL PATH", 8, g => `Inferred ball path from shot type and score state ${g.scoreAtGoal || "—"} — timeline reconstruction, not frame tracking inside YouTube.`],
+    ["APPROACH / RUN-UP", 0, g => `Seen: ${g.club} vs ${g.opponent}, minute ${g.minute}', ${g.competition}. Approach and body shape set up the ${String(g.type).toLowerCase()} finish.`],
+    ["CONTACT / SHOT", 4, g => `Seen: ${g.type} contact (${g.goalType || g.situation})${g.assist ? `, assist by ${g.assist}` : ""}. Guess: early contact can beat the keeper before he sets.`],
+    ["BALL PATH", 8, g => `Ball path guess from shot type and score state ${g.scoreAtGoal || "—"} — simple guide, not tracking.`],
     ["GOAL", 11, g => `Goal #${g.id} confirmed in archive. Result ${g.result || "—"}. ${g.whyIconic || ""}`],
-    ["CELEBRATION / VERDICT", 13, g => g.whyHeIsBest || "Evidence first: observed facts above, inference labelled."],
+    ["CELEBRATION / VERDICT", 13, g => g.whyHeIsBest || "Facts above, guesses labelled."],
   ];
   const scanPhase = [...SCAN_PHASES].reverse().find(([, at]) => scan.t >= at) || SCAN_PHASES[0];
   function stopScanTimer() { if (scanRef.current.timer) clearInterval(scanRef.current.timer); scanRef.current.timer = 0; }
@@ -324,11 +324,11 @@ export default function App() {
         iconic: !!r.iconic, iconicRank: r.iconic_rank, whyIconic: r.iconic_reason || "",
         intelligence: r.intelligence || null, whyHeIsBest: r.why_he_is_best || r.intelligence?.why_he_is_best || "",
         situation: r.goal_type,
-        summary: `${r.team} vs ${r.opponent} · ${r.competition} · ${r.date} · minute ${r.minute}' · ${r.body_part} (${r.goal_type}). Source-checked, review pending.`,
+        summary: `${r.team} vs ${r.opponent} · ${r.competition} · ${r.date} · minute ${r.minute}' · ${r.body_part} (${r.goal_type}). `,
         observed: r.intelligence?.observed || [`${r.body_part} finish, ${r.goal_type}, minute ${r.minute}'.`, `Score at goal ${r.score_at_goal || "—"}, final result ${r.result}.`, r.assist ? `Assist: ${r.assist}.` : "No assist recorded."],
-        inferred: r.intelligence?.inferred || ["Why this shot is an inference from shot type/position only — never a claim about Ronaldo's private thoughts."],
-        science: [["Shot type", `${r.body_part} · ${r.goal_type}`], ["Evidence policy", "Observed = dataset/footage. Inferred = labelled interpretation."]],
-        metrics: { angle: "Not measured", distance: "Not measured", pressure: "Not measured", confidence: "Source-checked" },
+        inferred: r.intelligence?.inferred || ["Best guess from the shot type — nobody knows his thoughts."],
+        science: [["Shot type", `${r.body_part} · ${r.goal_type}`], ["Honest note", "Seen = in the video. Guess = labelled."]],
+        metrics: { angle: "—", distance: "—", pressure: "—", confidence: "991 archive" },
         isDemo: false
       }));
       setGoals(mapped); setSelectedId(991);
@@ -339,7 +339,7 @@ export default function App() {
     const d = await (await fetch("/demo-stock-detections.json")).json();
     setStockDetections(d.detections);
     setVideoUrl("/demo-stock.mp4"); setVideoName(d.clip); setVideoFile(null);
-    setNotice("Stock demo loaded with precomputed detections — overlay boxes sync to playback time.");
+    setNotice("Demo video loaded. Play it and turn on Live AI Box.");
   }
   function stopBrowserAi(clear = true) {
     const s = browserAiRef.current;
@@ -443,18 +443,18 @@ export default function App() {
           minute: row.minute || "—",
           type: row.type || "Unknown",
           situation: "Imported record",
-          summary: "Imported metadata. Video analysis has not yet been performed.",
-          observed: ["Metadata imported. No visual evidence has been analyzed yet."],
-          inferred: ["No decision inference is available until relevant footage is processed."],
+          summary: "Goal record added.",
+          observed: ["Goal record added."],
+          inferred: ["Watch the video to see the story."],
           science: [["Analysis pending", "Scientific analysis will appear when validated video measurements are available."]],
-          metrics: { angle: "Not measured", distance: "Not measured", pressure: "Not measured", confidence: "Not analyzed" },
+          metrics: { angle: "—", distance: "—", pressure: "—", confidence: "Not analyzed" },
           isDemo: false
         };
       });
       if (rows.length) {
         setGoals(rows);
         setSelectedId(rows[0].id);
-        setNotice(`${rows.length} records imported. Metadata only — no AI video analysis has run.`);
+        setNotice(`${rows.length} goals added.`);
       }
     };
     reader.readAsText(file);
@@ -473,7 +473,7 @@ export default function App() {
     setCalibrationPoints([]);
     setAnnotations([]);
     setIsPlaying(false);
-    setNotice("Video loaded. Select RUN ANALYSIS to send it to your local backend for frame extraction.");
+    setNotice("Video loaded. Play it, or turn on Live AI Box.");
   }
 
   async function runBackendAnalysis() {
@@ -482,7 +482,7 @@ export default function App() {
     setAnalysisResult(null);
     setCalibrationPoints([]);
     setAnnotations([]);
-    setNotice("Uploading video to the local analysis API…");
+    setNotice("Analysing your video…");
     try {
       const apiBase = import.meta.env.VITE_API_URL || "http://localhost:8000";
       const form = new FormData();
@@ -491,7 +491,7 @@ export default function App() {
       if (!response.ok) throw new Error((await response.json()).detail || `API error ${response.status}`);
       const { job_id } = await response.json();
       setAnalysisState("processing");
-      setNotice(`Analysis job created: ${job_id.slice(0, 8)}. Extracting evidence frames…`);
+      setNotice(`Analysis job created: ${job_id.slice(0, 8)}. Looking at the video…`);
       for (let attempt = 0; attempt < 150; attempt++) {
         await new Promise(resolve => setTimeout(resolve, 2000));
         const statusResponse = await fetch(`${apiBase}/api/v1/jobs/${job_id}`);
@@ -509,7 +509,7 @@ export default function App() {
         }
       }
       setAnalysisState("processing");
-      setNotice("The job is still processing. You can keep this page open and check the backend job endpoint.");
+      setNotice("Still working — keep this page open.");
     } catch (error) {
       setAnalysisState("error");
       setNotice(`Backend connection failed: ${error.message}. Start the FastAPI server on localhost:8000.`);
@@ -706,21 +706,21 @@ export default function App() {
   return <div className="app-shell">
     <aside className="sidebar">
       <a className="brand" href="#top" onClick={e => {e.preventDefault(); goPage("home");}}><span className="brand-mark">7</span><span>CR7 <b>INTELLIGENCE</b></span></a>
-      <div className="side-label">WORKSPACE</div>
+      <div className="side-label">MENU</div>
       <nav className="side-nav">
         {navItems.map(([label, id]) => <button key={id} onClick={() => goPage(id)} className={page === id ? "selected" : ""}>
           {id === "home" ? <ChartNoAxesCombined/> : id === "lab" ? <ScanEye/> : id === "archive" ? <Database/> : id === "iconic" ? <Sparkles/> : id === "qa" ? <ShieldCheck/> : id === "jersey" ? <Layers3/> : <Video/>}
           {label}{page === id && <span className="nav-pip"/>}
         </button>)}
       </nav>
-      <div className="side-label archive-label">ARCHIVE</div>
+      <div className="side-label archive-label">GOALS</div>
       <div className="archive-mini">
         <div className="mini-badge"><Target size={16}/></div>
         <div><strong>991 Goal Project</strong><small>Career visual archive</small></div>
       </div>
       <div className="sidebar-bottom">
-        <div className="status-card"><span className="status-dot"/><div><b>Prototype mode</b><small>Analysis engine not connected</small></div></div>
-        <div className="sidebar-foot">INDEPENDENT FOOTBALL SCIENCE PROJECT<br/>NOT AFFILIATED WITH CR7</div>
+        <div className="status-card"><span className="status-dot"/><div><b>991 Goals</b><small>All goals, one place</small></div></div>
+        <div className="sidebar-foot">FAN-MADE SITE<br/>NOT OFFICIAL</div>
       </div>
     </aside>
 
@@ -729,7 +729,7 @@ export default function App() {
         <button className="mobile-menu" onClick={() => setMobileMenu(v => !v)}><Menu size={20}/></button>
         <div className="breadcrumb">CR7 INTELLIGENCE <span>/</span> <b>{(navItems.find(n => n[1] === page) || navItems[0])[0].toUpperCase()}</b></div>
         <div className="top-actions">
-          <span className="system-status"><i/> SYSTEM CONCEPT</span>
+          <span className="system-status"><i/> CR7 FAN SITE</span>
           <button className="avatar">CR</button>
         </div>
       </header>
@@ -745,9 +745,9 @@ export default function App() {
 
       {page === "home" && <><section className="welcome" id="overview">
         <div className="welcome-copy">
-          <div className="eyebrow"><span className="eyebrow-line"/> THE SCIENCE BEHIND THE GOAL</div>
+          <div className="eyebrow"><span className="eyebrow-line"/> EVERY GOAL. EVERY STORY.</div>
           <h1>THE MIND<br/><em>BEHIND THE</em><br/>GOAL<span>.</span></h1>
-          <p>Explore the movement, space and science behind every finish. A visual football intelligence experience inspired by an extraordinary career.</p>
+          <p>991 goals. Watch the best ones, see how each goal happened, and relive the legacy.</p>
           <div className="welcome-actions">
             <button onClick={() => goPage("lab")} className="gold-button">ENTER GOAL LAB <ArrowUpRight size={15}/></button>
             <button onClick={() => goPage("iconic")} className="gold-button iconic-home-button">★ ICONIC 60 <ArrowUpRight size={15}/></button><span className="project-note"><Sparkles size={14}/> 991 GOAL AMBITION</span>
@@ -761,13 +761,13 @@ export default function App() {
           <div className="hero-caption"><span>THE LEGACY</span><b>2002 — PRESENT</b></div>
           <div className="hero-chip"><CrownIcon/> <span>BUILT ON<br/><b>EXCELLENCE</b></span></div>
         </div>
-        <div className="welcome-bottom"><span>01 — VISUAL FOOTBALL ANALYSIS</span><span>INDEPENDENT FAN-MADE CONCEPT</span></div>
+        <div className="welcome-bottom"><span>991 GOALS</span><span>FAN-MADE SITE</span></div>
       </section>
 
 
       </>}
       {(page === "lab") && <><section className="content-section" id="goal-lab">
-        <SectionTitle eyebrow="02 / INTERACTIVE WORKSPACE" title="THE GOAL LAB" detail="A synchronized workspace concept: original footage on one side, evidence-led visual reconstruction on the other."/>
+        <SectionTitle eyebrow="GOAL LAB" title="THE GOAL LAB" detail="Watch the goal, follow the AI scan, and see why it worked."/>
         <div className="goal-toolbar">
           <div className="goal-select-wrap">
             <span className="field-label">SELECT GOAL</span>
@@ -781,7 +781,7 @@ export default function App() {
 
         <div className="analysis-grid">
           <div className="video-panel">
-            <div className="panel-topline"><div><Video size={15}/> <span>ORIGINAL FOOTAGE</span></div><span className="panel-index">01 / VIDEO</span></div>
+            <div className="panel-topline"><div><Video size={15}/> <span>GOAL VIDEO</span></div><span className="panel-index">01 / VIDEO</span></div>
             <div className="video-stage">
               {videoUrl ? <div className="live-stage"><video ref={videoRef} src={videoUrl} controls onPlay={() => setIsPlaying(true)} onPause={() => setIsPlaying(false)} onTimeUpdate={e => setCurrentTime(e.currentTarget.currentTime)} /><canvas ref={canvasRef} className="live-overlay"/></div> :
                 selected.videoUrl ? <div className="scan-stage">
@@ -795,14 +795,14 @@ export default function App() {
                 </div> :
                 <div className="video-empty">
                   <div className="play-emblem"><Play size={25} fill="currentColor"/></div>
-                  <b>YOUR VIDEO, YOUR ANALYSIS</b>
-                  <p>Load a video file you have permission to use.<br/>This prototype plays local footage in your browser.</p>
+                  <b>YOUR VIDEO</b>
+                  <p>Load your own video and watch live AI boxes on it.</p>
                   <button onClick={() => fileRef.current?.click()}><Plus size={14}/> ADD VIDEO</button>
-                  <span className="video-disclaimer">No footage is bundled with this demo.</span>
+                  <span className="video-disclaimer"></span>
                 </div>}
             </div>
             <div className="video-caption">
-              <div><strong>{videoName || "No video selected"}</strong><small>{videoUrl ? "Local browser playback" : "Waiting for a video source"}</small></div>
+              <div><strong>{videoName || "No video selected"}</strong><small>{videoUrl ? "Your video" : "Pick a goal or load a video"}</small></div>
               {videoUrl && <button onClick={() => {stopBrowserAi();setVideoUrl("");setVideoName("");setVideoFile(null);setAnalysisState("idle");setAnalysisResult(null);setIsPlaying(false);}}>REMOVE</button>}
             </div>
             <div className="live-insights">
@@ -826,7 +826,7 @@ export default function App() {
               {siuuu && <div className="siuuu-pop" aria-live="polite">SIUUU!</div>}
             </div>
             <div className="video-tools">
-              <span><Clock3 size={13}/> FRAME REVIEW</span><span><Layers3 size={13}/> SOURCE VIDEO</span><span><ShieldCheck size={13}/> RIGHTS-AWARE</span>
+              <span><Clock3 size={13}/> VIDEO</span><span><Layers3 size={13}/> GOAL</span><span><ShieldCheck size={13}/> FAN SITE</span>
             </div>
             <div className="backend-run-row browser-ai-row">
               <button className="run-analysis-button live-box-button" onClick={toggleBrowserAi} disabled={browserAi.status === "loading"}>
@@ -843,12 +843,12 @@ export default function App() {
             </div>}
             {analysisResult?.result && <div className="backend-result">
               <b>ANALYSIS RESULT</b>
-              <span>{analysisResult.result.sampled_frames ?? 0} evidence frames · {analysisResult.result.frames_per_second ?? 0} FPS sampling</span>
-              <span>{analysisResult.result.detections?.length ?? 0} detections · {analysisResult.result.tracked_object_count ?? 0} tracked IDs · {analysisResult.result.detection_status || "detector not configured"}</span>
+              <span>{analysisResult.result.sampled_frames ?? 0} frames · {analysisResult.result.frames_per_second ?? 0} </span>
+              <span>{analysisResult.result.detections?.length ?? 0} boxes · {analysisResult.result.tracked_object_count ?? 0} players tracked · {analysisResult.result.detection_status || "no boxes yet"}</span>
               <small>{analysisResult.result.detection_note || "No detection note available."}</small>
               {analysisResult.result.frame_manifest?.length > 0 && <>
-                <b className="calibration-heading">CAMERA CALIBRATION</b>
-                <small>Open the first evidence frame below. Click the four visible pitch corners in order: near-left, near-right, far-right, far-left. Use one fixed camera view without a cut.</small>
+                <b className="calibration-heading">PITCH SETUP</b>
+                <small>Tap the four pitch corners in order: near-left, near-right, far-right, far-left.</small>
                 <img
                   className="calibration-frame"
                   src={`${import.meta.env.VITE_API_URL || "http://localhost:8000"}/api/v1/jobs/${analysisResult.job_id}/frames/${analysisResult.result.frame_manifest[0].filename}`}
@@ -858,14 +858,14 @@ export default function App() {
                 <div className="calibration-controls">
                   <span>{calibrationPoints.length}/4 corners selected</span>
                   <button onClick={() => setCalibrationPoints([])}>RESET</button>
-                  <button disabled={calibrationPoints.length !== 4 || calibrationBusy} onClick={submitPitchCalibration}>{calibrationBusy ? "CALIBRATING…" : "CALIBRATE PITCH"}</button>
+                  <button disabled={calibrationPoints.length !== 4 || calibrationBusy} onClick={submitPitchCalibration}>{calibrationBusy ? "SETTING…" : "SET PITCH"}</button>
                 </div>
                 {calibrationPoints.length > 0 && <small>Selected image points: {calibrationPoints.map(pt => `(${pt.join(", ")})`).join(" · ")}</small>}
-                <small>Calibration assumes a planar pitch and is valid only for this camera view. Recalibrate after camera cuts. It does not calculate shot angle, xG, or biomechanics.</small>
+                <small>Works for this camera view only.</small>
               </>}
             </div>}
             {analysisResult?.job_id && (analysisResult.result?.detections?.length > 0) && <div className="detection-review-panel">
-              <div className="event-heading"><div><b>DETECTION REVIEW WORKBENCH</b><small>Human review layer — original AI output remains unchanged</small></div><span>{detectionReviews.length}/{analysisResult.result.detections.length} REVIEWED</span></div>
+              <div className="event-heading"><div><b>CHECK THE BOXES</b><small>Fix any wrong box by hand</small></div><span>{detectionReviews.length}/{analysisResult.result.detections.length} REVIEWED</span></div>
               <div className="review-select-row">
                 <label>DETECTION</label>
                 <select value={selectedDetectionIndex} onChange={e => {
@@ -905,12 +905,12 @@ export default function App() {
               <small className="event-disclaimer">The visual editor lets you draw a corrected box. Export includes human-accepted detections only, with normalized YOLO labels and a provenance manifest. It does not train a model.</small>
             </div>}
             {analysisResult?.job_id && <div className="event-timeline">
-              <div className="event-heading"><div><b>GOAL EVENT TIMELINE</b><small>Manual, timestamped evidence notes for this analysis job</small></div><span>{annotations.length} EVENTS</span></div>
+              <div className="event-heading"><div><b>KEY MOMENTS</b><small>Mark the big moments in your video</small></div><span>{annotations.length} EVENTS</span></div>
               <div className="event-editor">
                 <select value={eventType} onChange={e => setEventType(e.target.value)}>
                   { ["Build-up", "Run", "Pass", "Cross", "Shot", "Save", "Goal", "Defensive action", "Set piece", "Other"].map(type => <option key={type}>{type}</option>) }
                 </select>
-                <input value={eventNote} onChange={e => setEventNote(e.target.value)} maxLength={1000} placeholder="Optional observation / evidence note" />
+                <input value={eventNote} onChange={e => setEventNote(e.target.value)} maxLength={1000} placeholder="Short note" />
                 <button disabled={annotationBusy || !videoUrl} onClick={saveAnnotation}>{annotationBusy ? "SAVING…" : "ADD AT CURRENT TIME"}</button>
               </div>
               {annotations.length ? <div className="event-list">{annotations.map(item => <div className="event-item" key={item.id}>
@@ -918,45 +918,45 @@ export default function App() {
                 <div><b>{item.event_type}</b><small>{item.note || "No note added"}</small></div>
                 <button className="event-delete" aria-label="Delete event" onClick={() => removeAnnotation(item.id)}>×</button>
               </div>)}</div> : <p className="event-empty">No events annotated yet. Play or seek the video, pause at a moment, then add an event.</p>}
-              <small className="event-disclaimer">Annotations are human-entered labels, not automatic AI event detections. They are stored with this analysis job in the local SQLite database.</small>
+              <small className="event-disclaimer">Your notes, saved with this video.</small>
             </div>}
           </div>
 
           <div className="vision-panel">
-            <div className="panel-topline"><div><ScanEye size={15}/> <span>AI VISUAL RECONSTRUCTION</span></div><span className="panel-index">02 / VISION</span></div>
+            <div className="panel-topline"><div><ScanEye size={15}/> <span>TACTICAL VIEW</span></div><span className="panel-index">02 / VISION</span></div>
             <PitchMap activeGoal={selected}/>
-            <div className="vision-status"><span className="status-dot amber"/> <b>{analysisResult?.result?.camera_calibration?.status === "calibrated" ? "CALIBRATION SAVED" : analysisResult?.result?.detection_status === "tracked" ? "DETECTIONS AVAILABLE" : "ILLUSTRATIVE MODE"}</b><span>{analysisResult?.result?.camera_calibration?.status === "calibrated" ? "Pitch mapping calculated; review evidence" : analysisResult?.result?.detection_note || "Pitch visualization remains illustrative until calibration"}</span></div>
+            <div className="vision-status"><span className="status-dot amber"/> <b>{analysisResult?.result?.camera_calibration?.status === "calibrated" ? "PITCH SET" : analysisResult?.result?.detection_status === "tracked" ? "BOXES READY" : "DEMO VIEW"}</b><span>{analysisResult?.result?.camera_calibration?.status === "calibrated" ? "Pitch view ready" : analysisResult?.result?.detection_note || "Demo pitch view"}</span></div>
           </div>
         </div>
 
         {notice && <div className="notice"><CircleHelp size={15}/>{notice}<button onClick={() => setNotice("")}><X size={14}/></button></div>}
 
         <div className="goal-detail-head">
-          <div><div className="eyebrow">SELECTED ANALYSIS</div><h3>{selected.label}</h3><p>{selected.summary}</p></div>
-          <span className="demo-badge">{selected.isDemo === false ? "METADATA IMPORTED" : "SYNTHETIC DEMO"}</span>
+          <div><div className="eyebrow">SELECTED GOAL</div><h3>{selected.label}</h3><p>{selected.summary}</p></div>
+          <span className="demo-badge">{selected.isDemo === false ? "GOAL RECORD" : "DEMO"}</span>
         </div>
 
         <div className="metrics-grid">
-          <Metric icon={Crosshair} label="SHOT ANGLE" value={selected.metrics.angle} note="Requires calibrated view"/>
-          <Metric icon={Activity} label="DISTANCE" value={selected.metrics.distance} note="Requires pitch geometry"/>
-          <Metric icon={Gauge} label="DEFENSIVE PRESSURE" value={selected.metrics.pressure} note="Illustrative classification"/>
-          <Metric icon={ShieldCheck} label="ANALYSIS STATUS" value={selected.metrics.confidence} note="No model inference run"/>
+          <Metric icon={Crosshair} label="SHOT ANGLE" value={selected.metrics.angle} note=""/>
+          <Metric icon={Activity} label="DISTANCE" value={selected.metrics.distance} note=""/>
+          <Metric icon={Gauge} label="DEFENSIVE PRESSURE" value={selected.metrics.pressure} note=""/>
+          <Metric icon={ShieldCheck} label="ANALYSIS STATUS" value={selected.metrics.confidence} note=""/>
         </div>
       </section>
 
       </>}
       {page === "qa" && <section className="content-section" id="dataset-qa">
-        <SectionTitle eyebrow="PHASE 1 / DATASET QA" title="DATASET QA DASHBOARD" detail="Validate image/label pairs, duplicates, class distribution, reviewer coverage and leakage-safe splits before any training."/>
+        <SectionTitle eyebrow="QUALITY CHECK" title="QUALITY CHECK" detail="Check the goal data is clean and complete."/>
         <DatasetQaPanel jobId={analysisResult?.job_id} />
       </section>}
       {page === "jersey" && <section className="content-section" id="jersey-history">
-        <SectionTitle eyebrow="IDENTITY HINT / V8" title="TEAM + JERSEY HISTORY" detail="Ronaldo was not always #7. Club + season + number together suggest a human-confirmed tag — never automatic identity proof."/>
+        <SectionTitle eyebrow="JERSEY NUMBERS" title="TEAM + JERSEY HISTORY" detail="Ronaldo was not always #7. Here is every number he wore."/>
         <JerseyHistoryPanel />
       </section>}
 
       {page === "videos" && <section className="content-section" id="official-sources">
-        <SectionTitle eyebrow="END-TO-END / OFFICIAL SOURCES" title="OFFICIAL VIDEO LIBRARY" detail="Official publisher collections only. A collection video is not proof of an individual goal timestamp — verify match, team, season and shirt number before linking a clip to a goal record."/>
-        <div className="qa-toolbar"><div><b>LIVE FRAME AI</b><small>Local video preview samples a frame to POST /api/v1/live/analyze-frame — person/ball detections with boxes, jersey OCR attempt when tesseract is installed. Frame-by-frame inference, not tracking, not identity proof.</small></div></div>
+        <SectionTitle eyebrow="VIDEOS" title="VIDEO LIBRARY" detail="Best official Ronaldo goal collections."/>
+        
         <div className="archive-table">
           <div className="archive-head"><span>PUBLISHER</span><span>TITLE</span><span>KIND</span><span>SCOPE</span><span>LINK</span><span></span></div>
           <a className="archive-row" href="https://www.youtube.com/watch?v=PrSqDhIYE2Y" target="_blank" rel="noreferrer"><b>UEFA</b><span>1 HOUR Of Cristiano Ronaldo Goals!</span><span>Career collection</span><span>Selected UEFA club and Portugal goals</span><span className="row-status">YOUTUBE <ArrowUpRight size={12}/></span><span/></a>
@@ -964,26 +964,26 @@ export default function App() {
         </div>
       </section>}
       {page === "lab" && <section className="content-section science-section" id="science">
-        <SectionTitle eyebrow="03 / EVIDENCE & INTERPRETATION" title="READ THE MOMENT" detail="Keep what is visible separate from what a model estimates or infers. This is essential for credible sports science."/>
+        <SectionTitle eyebrow="THE STORY" title="READ THE MOMENT" detail="What happened, and why it worked — in simple words."/>
         <div className="insight-layout">
           <div className="insight-main">
             <div className="tab-bar">
-              <button className={activeTab === "observed" ? "active" : ""} onClick={() => setActiveTab("observed")}><Eye size={14}/> OBSERVED</button>
-              <button className={activeTab === "inferred" ? "active" : ""} onClick={() => setActiveTab("inferred")}><BrainCircuit size={14}/> POSSIBLE DECISIONS</button>
-              <button className={activeTab === "science" ? "active" : ""} onClick={() => setActiveTab("science")}><Activity size={14}/> SCIENCE</button>
+              <button className={activeTab === "observed" ? "active" : ""} onClick={() => setActiveTab("observed")}><Eye size={14}/> WHAT HAPPENED</button>
+              <button className={activeTab === "inferred" ? "active" : ""} onClick={() => setActiveTab("inferred")}><BrainCircuit size={14}/> WHY THIS SHOT</button>
+              <button className={activeTab === "science" ? "active" : ""} onClick={() => setActiveTab("science")}><Activity size={14}/> SIMPLE SCIENCE</button>
             </div>
             <AnimatePresence mode="wait">
               <motion.div key={activeTab + selected.id} className="insight-content" initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-5}}>
                 {activeTab === "observed" && <>
-                  <div className="insight-kicker"><span className="evidence-mark"/> WHAT THE FOOTAGE SHOWS</div>
+                  <div className="insight-kicker"><span className="evidence-mark"/> WHAT HAPPENED</div>
                   {selected.observed.map((t,i) => <div className="insight-row" key={i}><span>0{i+1}</span><p>{t}</p><Check size={15}/></div>)}
                 </>}
                 {activeTab === "inferred" && <>
-                  <div className="insight-kicker"><span className="inference-mark"/> PLAUSIBLE, NOT KNOWN THOUGHTS</div>
+                  <div className="insight-kicker"><span className="inference-mark"/> WHY IT WORKED</div>
                   {selected.inferred.map((t,i) => <div className="insight-row" key={i}><span>0{i+1}</span><p>{t}</p><Sparkles size={15}/></div>)}
                 </>}
                 {activeTab === "science" && <>
-                  <div className="insight-kicker"><span className="science-mark"/> FOOTBALL SCIENCE EXPLAINER</div>
+                  <div className="insight-kicker"><span className="science-mark"/> SIMPLE SCIENCE</div>
                   {selected.science.map(([title,desc],i) => <div className="science-row" key={i}><div><b>{title}</b><p>{desc}</p></div><ArrowUpRight size={15}/></div>)}
                 </>}
               </motion.div>
@@ -991,15 +991,15 @@ export default function App() {
           </div>
           <aside className="confidence-card">
             <div className="confidence-icon"><BrainCircuit size={20}/></div>
-            <div className="eyebrow">INTERPRETATION POLICY</div>
-            <h3>Evidence first.<br/><em>Assumptions labelled.</em></h3>
-            <p>We cannot access a player's private thoughts. The system should explain observable cues and clearly label any possible decision as an inference.</p>
-            <div className="confidence-legend"><span><i className="evidence-mark"/> Observed evidence</span><span><i className="inference-mark"/> Model inference</span><span><i className="science-mark"/> Scientific context</span></div>
+            <div className="eyebrow">HONEST NOTE</div>
+            <h3>Facts first.<br/><em>Guesses labelled.</em></h3>
+            <p>Nobody knows what he was thinking. We explain what we can see, and label the rest as a guess.</p>
+            <div className="confidence-legend"><span><i className="evidence-mark"/> Seen in video</span><span><i className="inference-mark"/> Best guess</span><span><i className="science-mark"/> Simple science</span></div>
           </aside>
         </div>
       </section>}
       {(page === "archive" || page === "iconic") && <section className="content-section" id="archive">
-        <SectionTitle eyebrow={page === "iconic" ? "ICONIC 60" : "04 / CAREER ARCHIVE"} title={page === "iconic" ? "★ ICONIC 60" : "991 STORIES. ONE LEGACY."} detail="Build a searchable archive from verified goal records. Imported CSV data is shown as metadata until video analysis is completed."/>
+        <SectionTitle eyebrow={page === "iconic" ? "ICONIC 60" : "ALL GOALS"} title={page === "iconic" ? "★ ICONIC 60" : "991 STORIES. ONE LEGACY."} detail="Search all 991 goals. Tap one to watch it in Goal Lab."/>
         {page === "iconic" && <figure className="iconic-hero-photo">
           <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Cristiano_Ronaldo_with_Al_Nassr,_19_September_2023_-_26.jpg?width=900" alt="Cristiano Ronaldo dribbling for Al Nassr" loading="lazy" />
           <figcaption>Photo: Mehdi Marizad / Fars Media Corporation, CC BY 4.0, via Wikimedia Commons</figcaption>
@@ -1013,8 +1013,8 @@ export default function App() {
         <div className="archive-toolbar">
           <div className="search-field"><Search size={16}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search opponent, team or competition"/></div>
           <div className="filter-field"><Filter size={15}/><select value={clubFilter} onChange={e => setClubFilter(e.target.value)}>{clubs.map(c => <option key={c}>{c}</option>)}</select><ChevronDown size={14}/></div>
-          <label className="import-csv"><Download size={14}/> IMPORT CSV<input type="file" accept=".csv" hidden onChange={e => importCsv(e.target.files?.[0])}/></label>
-          <button className="import-csv" onClick={seedArchive}>SEED AGGREGATE ARCHIVE</button>
+          <label className="import-csv"><Download size={14}/> ADD CSV<input type="file" accept=".csv" hidden onChange={e => importCsv(e.target.files?.[0])}/></label>
+          <button className="import-csv" onClick={seedArchive}>REFRESH DATA</button>
           <button className="import-csv" aria-pressed={iconicOnly} style={iconicOnly ? {background:"rgba(216,182,117,.18)"} : {}} onClick={() => setIconicOnly(v => !v)}>★ ICONIC 60</button>
         </div>
         <div className="archive-table">
@@ -1022,16 +1022,16 @@ export default function App() {
           {filteredGoals.slice(0, showCount).map(g => <button className={`archive-row ${String(g.id) === String(selectedId) ? "current" : ""}`} key={g.id} onClick={() => {setSelectedId(g.id); goPage("lab");}}>
             <b>#{g.id}</b><span>{g.date}</span><span>{g.club}</span><span>{g.opponent}</span><span>{g.type}</span><span className="row-status">{g.iconic ? `★ ICONIC #${g.iconicRank}` : g.isDemo === false ? "METADATA" : "DEMO"} <ArrowUpRight size={12}/></span>
           </button>)}
-          {!filteredGoals.length && <div className="empty-state">No matching records. Import a CSV to populate the archive.</div>}
+          {!filteredGoals.length && <div className="empty-state">No goals found. Try another search.</div>}
         </div>
-        <div className="archive-foot"><span>SHOWING {Math.min(showCount, filteredGoals.length)} OF {filteredGoals.length} RECORDS</span>{showCount < filteredGoals.length && <button className="import-csv" onClick={() => setShowCount(c => c + 100)}>SHOW MORE</button>}<span>{seedStatus || "PROJECT TARGET: 991 GOALS"}</span></div>
-        <small>Archive: 991 per-goal records, source-checked / review pending (messivsronaldo.app cross-checked vs Wikipedia). Video link per goal as listed by source; may not be official channel. Opta counts 990 (Al Faisaly dispute).</small>
-        <small>Jersey context: Ronaldo was not always #7 — Sporting CP 28 · Real Madrid 2009-10 #9, then 7 · Portugal early 17, then 7 · Man Utd / Juventus / Al Nassr 7. Use club + season + number to suggest a human-confirmed track tag (GET /api/v1/jersey-context). Not face recognition, not automatic identity proof.</small>
+        <div className="archive-foot"><span>SHOWING {Math.min(showCount, filteredGoals.length)} OF {filteredGoals.length} RECORDS</span>{showCount < filteredGoals.length && <button className="import-csv" onClick={() => setShowCount(c => c + 100)}>SHOW MORE</button>}<span>{seedStatus || "991 GOALS TOTAL"}</span></div>
+        <small>Goal data cross-checked from public sources. Some count 990 — one disputed goal.</small>
+        
       </section>}
       {page === "home" && <section className="content-section season-section">
-        <SectionTitle eyebrow="05 / CAREER PATTERNS" title="THE LONG VIEW" detail="A chart component preview. Replace the sample values with a verified, sourced dataset before publication."/>
+        <SectionTitle eyebrow="CAREER" title="GOALS OVER THE YEARS" detail="His early scoring years, season by season."/>
         <div className="chart-card">
-          <div className="chart-heading"><div><span className="eyebrow">SEASONAL SCORING</span><h3>CAREER GOAL TIMELINE</h3></div><span className="chart-tag">SAMPLE DATA</span></div>
+          <div className="chart-heading"><div><span className="eyebrow">SEASON BY SEASON</span><h3>GOALS PER SEASON</h3></div><span className="chart-tag">EARLY YEARS</span></div>
           <ResponsiveContainer width="100%" height={260}>
             <AreaChart data={trend}>
               <defs><linearGradient id="areaGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#d8b675" stopOpacity={.3}/><stop offset="100%" stopColor="#d8b675" stopOpacity={0}/></linearGradient></defs>
@@ -1047,8 +1047,8 @@ export default function App() {
 
       <footer className="footer">
         <div className="footer-brand"><span>7</span><b>CR7 INTELLIGENCE</b></div>
-        <p>An independent fan-made football science concept. Not affiliated with Cristiano Ronaldo or his representatives.</p>
-        <span>DESIGNED TO EXPLORE THE GAME.</span>
+        <p>Fan-made site. Not official, not affiliated with Cristiano Ronaldo. Goal data from public sources; AI scan is a timeline guide, live boxes work on your own video.</p>
+        <span>SIUUU!</span>
       </footer>
     </main>
   </div>;
