@@ -256,6 +256,13 @@ export default function App() {
   const [embedBlocked, setEmbedBlocked] = useState(false);
   const scanRef = useRef({ timer: 0, celebrated: false });
   function goPage(next) { setPage(next); setMobileMenu(false); setShowCount(100); window.scrollTo({ top: 0, behavior: "smooth" }); if (next === "livebox" && !videoUrl) loadStockDemo(); if (next === "lab") { setEmbedOn(false); stopScanTimer(); setScan({ status: "idle", t: 0 }); } }
+  function changeClubFilter(team) {
+    setClubFilter(team); setIconicOnly(false); setQuery(""); setShowCount(100);
+    if (team !== "All teams") {
+      const first = goals.find(g => g.club === team && g.videoUrl);
+      if (first) selectGoal(first.id);
+    }
+  }
   function selectGoal(id) {
     stopBrowserAi();
     setVideoUrl(""); setVideoName(""); setVideoFile(null); setStockDetections([]);
@@ -1110,7 +1117,7 @@ export default function App() {
         </div>}
         <div className="archive-toolbar">
           <div className="search-field"><Search size={16}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search opponent, team or competition"/></div>
-          <div className="filter-field"><Filter size={15}/><select value={clubFilter} onChange={e => setClubFilter(e.target.value)}>{clubs.map(c => <option key={c}>{c}</option>)}</select><ChevronDown size={14}/></div>
+          <div className="filter-field"><Filter size={15}/><select value={clubFilter} onChange={e => changeClubFilter(e.target.value)}>{clubs.map(c => <option key={c}>{c}</option>)}</select><ChevronDown size={14}/></div>
           <button className="import-csv" aria-pressed={iconicOnly} style={iconicOnly ? {background:"rgba(216,182,117,.18)"} : {}} onClick={() => setIconicOnly(v => !v)}>★ ICONIC 60</button>
         </div>
         <div className="archive-table">
