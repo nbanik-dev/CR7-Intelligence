@@ -1,0 +1,22 @@
+# Render Blueprint — CR7 Intelligence API (free web service)
+# Boss: Render dashboard > New > Blueprint > select repo, or
+# New > Web Service > Docker, root directory = backend
+services:
+  - type: web
+    name: cr7-intelligence-api
+    runtime: docker
+    plan: free
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: CORS_ORIGINS
+        value: http://localhost:5173
+        # *.vercel.app already allowed by regex in code.
+        # Add your exact Vercel domain here after first deploy if needed.
+      - key: MAX_UPLOAD_MB
+        value: "100"
+      - key: CR7_RATE_LIMIT_PER_MIN
+        value: "120"
+      # - key: CR7_API_TOKEN   # optional; if set, mutating calls need X-API-Token
+      #   sync: false

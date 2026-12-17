@@ -1,0 +1,1813 @@
+{
+ "title": "Iconic 60 — 50 Real Madrid + Manchester United, 10 Portugal",
+ "criteria": "Famous/iconic moments: finals, El Clasico, hat-tricks, milestone goals, signature technique. Matched by date+opponent+minute to cr7_goals_991.json; unmatched listed, never invented.",
+ "count": 60,
+ "team_split": {
+  "Real Madrid": 30,
+  "Portugal": 10,
+  "Manchester United": 20
+ },
+ "unmatched": [],
+ "goals": [
+  {
+   "iconic_rank": 1,
+   "goal_number": 649,
+   "date": "2018-04-03",
+   "team": "Real Madrid",
+   "opponent": "Juventus",
+   "competition": "Champions League",
+   "minute": "64",
+   "why_iconic": "Juventus er biruddhe bicycle kick — career er shobcheye famous goal gulor ekta.",
+   "why_he_is_best": "Ei goal ta prove kore: athleticism ar technique ekshathe — ei boyosheo overhead kick e perfect contact, jeta khub kom player pare. Evidence: Real Madrid vs Juventus, Champions League, minute 64', Right foot (inside-open-play). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=c_JlCriK3fY&t=35s",
+   "intelligence": {
+    "observed": [
+     "Right foot finish, inside-open-play, minute 64'.",
+     "Score at goal 2–0, final result 3–0.",
+     "Assist: Dani Carvajal.",
+     "Shirt number 7 (Real Madrid, 2017-2018)."
+    ],
+    "inferred": [
+     "Inferred: Carvajal cross e body full rotate kore overhead contact, Buffon position neyar agei ball top corner e — timing ar athleticism ei shot ta banay."
+    ],
+    "measured": {
+     "minute": "64",
+     "score_at_goal": "2–0",
+     "result": "3–0",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 2,
+   "goal_number": 657,
+   "date": "2018-06-15",
+   "team": "Portugal",
+   "opponent": "Spain",
+   "competition": "World Cup",
+   "minute": "88",
+   "why_iconic": "World Cup e Spain er biruddhe hat-trick complete kora free-kick, 3-3 equalizer.",
+   "why_he_is_best": "Ei goal ta prove kore: set-piece mastery — bochorer por bochor free-kick weapon hishebe rekheche. Evidence: Portugal vs Spain, World Cup, minute 88', Right foot (free-kick). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=o6oCFuSMRPc&t=430s",
+   "intelligence": {
+    "observed": [
+     "Right foot finish, free-kick, minute 88'.",
+     "Score at goal 3–3, final result .",
+     "No assist recorded in dataset.",
+     "Shirt number 7 (Portugal, 2017-2018)."
+    ],
+    "inferred": [
+     "Inferred: wall er upor diye dip kora knuckleball trajectory, De Gea late react kore — placement power er cheye beshi kaj koreche."
+    ],
+    "measured": {
+     "minute": "88",
+     "score_at_goal": "3–3",
+     "result": "",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 3,
+   "goal_number": 102,
+   "date": "2008-01-30",
+   "team": "Manchester United",
+   "opponent": "Portsmouth",
+   "competition": "Premier League",
+   "minute": "12",
+   "why_iconic": "Portsmouth er biruddhe signature knuckleball free-kick.",
+   "why_he_is_best": "Ei goal ta prove kore: set-piece mastery — bochorer por bochor free-kick weapon hishebe rekheche. Evidence: Manchester United vs Portsmouth, Premier League, minute 12', Right foot (free-kick). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=JC90NBGC_bA&t=1658s",
+   "intelligence": {
+    "observed": [
+     "Right foot finish, free-kick, minute 12'.",
+     "Score at goal 2–0, final result 2–0.",
+     "No assist recorded in dataset.",
+     "Shirt number 7 (Manchester United, 2007-2008)."
+    ],
+    "inferred": [
+     "Inferred: minimal spin e ball unpredictable vabe move kore, keeper read korte pare nai."
+    ],
+    "measured": {
+     "minute": "12",
+     "score_at_goal": "2–0",
+     "result": "2–0",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 4,
+   "goal_number": 224,
+   "date": "2011-04-20",
+   "team": "Real Madrid",
+   "opponent": "Barcelona",
+   "competition": "Copa del Rey",
+   "minute": "103",
+   "why_iconic": "Copa del Rey final e Barcelona r biruddhe extra-time winning header.",
+   "why_he_is_best": "Ei goal ta prove kore: aerial dominance — leap timing ar hang-time defender der cheye alada level er. Evidence: Real Madrid vs Barcelona, Copa del Rey, minute 103', Header (inside-open-play). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=tkxgcJYI-FQ&t=630s",
+   "intelligence": {
+    "observed": [
+     "Header finish, inside-open-play, minute 103'.",
+     "Score at goal 1–0, final result 1–0.",
+     "Assist: Angel Di Maria.",
+     "Shirt number 7 (Real Madrid, 2010-2011)."
+    ],
+    "inferred": [
+     "Inferred: Di Maria cross e defender er age jump timing, header downward — Valdes er reach er baire."
+    ],
+    "measured": {
+     "minute": "103",
+     "score_at_goal": "1–0",
+     "result": "1–0",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 5,
+   "goal_number": 111,
+   "date": "2008-04-01",
+   "team": "Manchester United",
+   "opponent": "Roma",
+   "competition": "Champions League",
+   "minute": "39",
+   "why_iconic": "Roma r biruddhe towering Champions League header, onek uchu theke.",
+   "why_he_is_best": "Ei goal ta prove kore: aerial dominance — leap timing ar hang-time defender der cheye alada level er. Evidence: Manchester United vs Roma, Champions League, minute 39', Header (inside-open-play). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=JC90NBGC_bA&t=1918s",
+   "intelligence": {
+    "observed": [
+     "Header finish, inside-open-play, minute 39'.",
+     "Score at goal 1–0, final result 2–0.",
+     "Assist: Paul Scholes.",
+     "Shirt number 7 (Manchester United, 2007-2008)."
+    ],
+    "inferred": [
+     "Inferred: Scholes cross e late run ar leap height defender der cheye beshi, downward header e power ashe."
+    ],
+    "measured": {
+     "minute": "39",
+     "score_at_goal": "1–0",
+     "result": "2–0",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 6,
+   "goal_number": 140,
+   "date": "2009-04-15",
+   "team": "Manchester United",
+   "opponent": "FC Porto",
+   "competition": "Champions League",
+   "minute": "06",
+   "why_iconic": "Porto r biruddhe long-range strike, Puskas Award winner.",
+   "why_he_is_best": "Ei goal ta prove kore: complete forward — speed, positioning ar finishing ekshathe, tai jekono system ei goal pay. Evidence: Manchester United vs FC Porto, Champions League, minute 06', Right foot (outside-open-play). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=JC90NBGC_bA&t=2551s",
+   "intelligence": {
+    "observed": [
+     "Right foot finish, outside-open-play, minute 06'.",
+     "Score at goal 1–0, final result 1–0.",
+     "Assist: Anderson.",
+     "Shirt number 7 (Manchester United, 2008-2009)."
+    ],
+    "inferred": [
+     "Inferred: ball settle kore early strike, keeper line theke dure thakay top corner cover korte pare nai."
+    ],
+    "measured": {
+     "minute": "06",
+     "score_at_goal": "1–0",
+     "result": "1–0",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 7,
+   "goal_number": 295,
+   "date": "2012-04-21",
+   "team": "Real Madrid",
+   "opponent": "Barcelona",
+   "competition": "La Liga",
+   "minute": "73",
+   "why_iconic": "Camp Nou te El Clasico winner, 'calma' celebration.",
+   "why_he_is_best": "Ei goal ta prove kore: complete forward — speed, positioning ar finishing ekshathe, tai jekono system ei goal pay. Evidence: Real Madrid vs Barcelona, La Liga, minute 73', Right foot (inside-open-play). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=Iw1xeMPru4k&t=772s",
+   "intelligence": {
+    "observed": [
+     "Right foot finish, inside-open-play, minute 73'.",
+     "Score at goal 2–1, final result 2–1.",
+     "Assist: Mesut Ozil.",
+     "Shirt number 7 (Real Madrid, 2011-2012)."
+    ],
+    "inferred": [
+     "Inferred: Ozil through ball e first touch angle banay, Valdes egiye ashay near-post finish shohoj hoy."
+    ],
+    "measured": {
+     "minute": "73",
+     "score_at_goal": "2–1",
+     "result": "2–1",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 8,
+   "goal_number": 395,
+   "date": "2013-11-19",
+   "team": "Portugal",
+   "opponent": "Sweden",
+   "competition": "World Cup Qualifier",
+   "minute": "79",
+   "why_iconic": "Sweden playoff e hat-trick complete, Portugal ke World Cup e tola.",
+   "why_he_is_best": "Ei goal ta prove kore: relentless scoring — ek match ei bar bar box e pouche finish, hunger kokhono kome na. Evidence: Portugal vs Sweden, World Cup Qualifier, minute 79', Right foot (inside-open-play). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=lJDo7fE0BZ8&t=888s",
+   "intelligence": {
+    "observed": [
+     "Right foot finish, inside-open-play, minute 79'.",
+     "Score at goal 3–2, final result 3–2.",
+     "Assist: Joao Moutinho.",
+     "Shirt number 7 (Portugal, 2013-2014)."
+    ],
+    "inferred": [
+     "Inferred: counter-attack e speed diye defender alada kore, left-foot finish e keeper ke commit koray."
+    ],
+    "measured": {
+     "minute": "79",
+     "score_at_goal": "3–2",
+     "result": "3–2",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 9,
+   "goal_number": 117,
+   "date": "2008-05-21",
+   "team": "Manchester United",
+   "opponent": "Chelsea",
+   "competition": "Champions League",
+   "minute": "26",
+   "why_iconic": "Champions League final e Chelsea r biruddhe opening header.",
+   "why_he_is_best": "Ei goal ta prove kore: aerial dominance — leap timing ar hang-time defender der cheye alada level er. Evidence: Manchester United vs Chelsea, Champions League, minute 26', Header (inside-open-play). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=zzphIDv4vmI&t=134s",
+   "intelligence": {
+    "observed": [
+     "Header finish, inside-open-play, minute 26'.",
+     "Score at goal 1–0, final result <br>.",
+     "Assist: Wes Brown.",
+     "Shirt number 7 (Manchester United, 2007-2008)."
+    ],
+    "inferred": [
+     "Inferred: Brown cross e Essien er upor diye leap, far-post header Cech er reach er baire."
+    ],
+    "measured": {
+     "minute": "26",
+     "score_at_goal": "1–0",
+     "result": "<br>",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 10,
+   "goal_number": 600,
+   "date": "2017-06-03",
+   "team": "Real Madrid",
+   "opponent": "Juventus",
+   "competition": "Champions League",
+   "minute": "64",
+   "why_iconic": "Champions League final e Juventus er biruddhe second goal, 4-1 win.",
+   "why_he_is_best": "Ei goal ta prove kore: big-match player — final/semi-final er moto boro stage ei shobcheye beshi deliver kore. Evidence: Real Madrid vs Juventus, Champions League, minute 64', Right foot (inside-open-play). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=G4vcAxJA0-8&t=43s",
+   "intelligence": {
+    "observed": [
+     "Right foot finish, inside-open-play, minute 64'.",
+     "Score at goal 3–1, final result 4–1.",
+     "Assist: Luka Modric.",
+     "Shirt number 7 (Real Madrid, 2016-2017)."
+    ],
+    "inferred": [
+     "Inferred: Modric cutback e near-post run, Buffon ke wrong-foot kore first-time finish."
+    ],
+    "measured": {
+     "minute": "64",
+     "score_at_goal": "3–1",
+     "result": "4–1",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 11,
+   "goal_number": 538,
+   "date": "2016-04-12",
+   "team": "Real Madrid",
+   "opponent": "Wolfsburg",
+   "competition": "Champions League",
+   "minute": "77",
+   "why_iconic": "Wolfsburg er biruddhe hat-trick free-kick, 2-0 down theke comeback.",
+   "why_he_is_best": "Ei goal ta prove kore: set-piece mastery — bochorer por bochor free-kick weapon hishebe rekheche. Evidence: Real Madrid vs Wolfsburg, Champions League, minute 77', Right foot (free-kick). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=7Zi6HgeORvU&t=132s",
+   "intelligence": {
+    "observed": [
+     "Right foot finish, free-kick, minute 77'.",
+     "Score at goal 3–0, final result 3–0.",
+     "No assist recorded in dataset.",
+     "Shirt number 7 (Real Madrid, 2015-2016)."
+    ],
+    "inferred": [
+     "Inferred: low free-kick wall er niche diye, keeper jump expect korechilo — placement ei kaj."
+    ],
+    "measured": {
+     "minute": "77",
+     "score_at_goal": "3–0",
+     "result": "3–0",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 12,
+   "goal_number": 589,
+   "date": "2017-04-18",
+   "team": "Real Madrid",
+   "opponent": "Bayern Munich",
+   "competition": "Champions League",
+   "minute": "109",
+   "why_iconic": "Bayern er biruddhe hat-trick complete, Champions League 100+ goal era.",
+   "why_he_is_best": "Ei goal ta prove kore: relentless scoring — ek match ei bar bar box e pouche finish, hunger kokhono kome na. Evidence: Real Madrid vs Bayern Munich, Champions League, minute 109', Right foot (inside-open-play). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=aeapZzsujqc&t=4857s",
+   "intelligence": {
+    "observed": [
+     "Right foot finish, inside-open-play, minute 109'.",
+     "Score at goal 3–2, final result 4–2.",
+     "Assist: Marcelo.",
+     "Shirt number 7 (Real Madrid, 2016-2017)."
+    ],
+    "inferred": [
+     "Inferred: Marcelo cutback e open net, positioning defender der majhe gap khuje pay."
+    ],
+    "measured": {
+     "minute": "109",
+     "score_at_goal": "3–2",
+     "result": "4–2",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 13,
+   "goal_number": 424,
+   "date": "2014-05-24",
+   "team": "Real Madrid",
+   "opponent": "Atletico Madrid",
+   "competition": "Champions League",
+   "minute": "120",
+   "why_iconic": "Champions League final e La Decima seal kora penalty.",
+   "why_he_is_best": "Ei goal ta prove kore: clutch mentality — shobcheye boro pressure moment eo technique steady thake. Evidence: Real Madrid vs Atletico Madrid, Champions League, minute 120', Right foot (penalty). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=GJZtA3Esvy8&t=191s",
+   "intelligence": {
+    "observed": [
+     "Right foot finish, penalty, minute 120'.",
+     "Score at goal 4–1, final result 4–1.",
+     "No assist recorded in dataset.",
+     "Shirt number 7 (Real Madrid, 2013-2014)."
+    ],
+    "inferred": [
+     "Inferred: pressure moment e run-up steady rekhe corner placement — technique er cheye composure."
+    ],
+    "measured": {
+     "minute": "120",
+     "score_at_goal": "4–1",
+     "result": "4–1",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 14,
+   "goal_number": 500,
+   "date": "2015-09-30",
+   "team": "Real Madrid",
+   "opponent": "Malmo",
+   "competition": "Champions League",
+   "minute": "29",
+   "why_iconic": "Career er 500th goal, Malmo r biruddhe.",
+   "why_he_is_best": "Ei goal ta prove kore: longevity — doshok er por doshok top level e goal kore jawa, consistency tai ashol record. Evidence: Real Madrid vs Malmo, Champions League, minute 29', Right foot (inside-open-play). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=aeapZzsujqc&t=3989s",
+   "intelligence": {
+    "observed": [
+     "Right foot finish, inside-open-play, minute 29'.",
+     "Score at goal 1–0, final result 2–0.",
+     "Assist: Isco.",
+     "Shirt number 7 (Real Madrid, 2015-2016)."
+    ],
+    "inferred": [
+     "Inferred: Isco through ball e composed finish, milestone moment eo shot selection simple rakhe."
+    ],
+    "measured": {
+     "minute": "29",
+     "score_at_goal": "1–0",
+     "result": "2–0",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 15,
+   "goal_number": 605,
+   "date": "2017-08-13",
+   "team": "Real Madrid",
+   "opponent": "Barcelona",
+   "competition": "Supercopa de Espana",
+   "minute": "80",
+   "why_iconic": "Supercopa te Barcelona r biruddhe stunning long-range goal.",
+   "why_he_is_best": "Ei goal ta prove kore: complete forward — speed, positioning ar finishing ekshathe, tai jekono system ei goal pay. Evidence: Real Madrid vs Barcelona, Supercopa de Espana, minute 80', Right foot (inside-open-play). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=ClS9ul7ZM-w&t=84s",
+   "intelligence": {
+    "observed": [
+     "Right foot finish, inside-open-play, minute 80'.",
+     "Score at goal 2–1, final result 3–1.",
+     "Assist: Isco.",
+     "Shirt number 7 (Real Madrid, 2017-2018)."
+    ],
+    "inferred": [
+     "Inferred: Pique ke cut inside kore far top corner — defender backtrack koray shooting lane khule."
+    ],
+    "measured": {
+     "minute": "80",
+     "score_at_goal": "2–1",
+     "result": "3–1",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 16,
+   "goal_number": 548,
+   "date": "2016-07-06",
+   "team": "Portugal",
+   "opponent": "Wales",
+   "competition": "UEFA European Championships",
+   "minute": "50",
+   "why_iconic": "Euro semi-final e Wales er biruddhe header, Portugal final e.",
+   "why_he_is_best": "Ei goal ta prove kore: aerial dominance — leap timing ar hang-time defender der cheye alada level er. Evidence: Portugal vs Wales, UEFA European Championships, minute 50', Header (inside-open-play). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=eRwNXMDGz88&t=117s",
+   "intelligence": {
+    "observed": [
+     "Header finish, inside-open-play, minute 50'.",
+     "Score at goal 1–0, final result 2–0.",
+     "Assist: Raphael Guerreiro.",
+     "Shirt number 7 (Portugal, 2015-2016)."
+    ],
+    "inferred": [
+     "Inferred: Guerreiro cross e leap timing, defender der majhe theke highest point e contact."
+    ],
+    "measured": {
+     "minute": "50",
+     "score_at_goal": "1–0",
+     "result": "2–0",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 17,
+   "goal_number": 143,
+   "date": "2009-05-05",
+   "team": "Manchester United",
+   "opponent": "Arsenal",
+   "competition": "Champions League",
+   "minute": "11",
+   "why_iconic": "Arsenal er biruddhe long-range free-kick, UCL semi-final.",
+   "why_he_is_best": "Ei goal ta prove kore: set-piece mastery — bochorer por bochor free-kick weapon hishebe rekheche. Evidence: Manchester United vs Arsenal, Champions League, minute 11', Right foot (free-kick). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=mxWIy8q_vQw&t=192s",
+   "intelligence": {
+    "observed": [
+     "Right foot finish, free-kick, minute 11'.",
+     "Score at goal 2–0, final result 3–1.",
+     "No assist recorded in dataset.",
+     "Shirt number 7 (Manchester United, 2008-2009)."
+    ],
+    "inferred": [
+     "Inferred: distance theke power+ dip, Almunia position vul thakay near post diye dhuke."
+    ],
+    "measured": {
+     "minute": "11",
+     "score_at_goal": "2–0",
+     "result": "3–1",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 18,
+   "goal_number": 144,
+   "date": "2009-05-05",
+   "team": "Manchester United",
+   "opponent": "Arsenal",
+   "competition": "Champions League",
+   "minute": "61",
+   "why_iconic": "Arsenal counter-attack goal, Park-Ronaldo break.",
+   "why_he_is_best": "Ei goal ta prove kore: complete forward — speed, positioning ar finishing ekshathe, tai jekono system ei goal pay. Evidence: Manchester United vs Arsenal, Champions League, minute 61', Right foot (inside-open-play). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=mxWIy8q_vQw&t=625s",
+   "intelligence": {
+    "observed": [
+     "Right foot finish, inside-open-play, minute 61'.",
+     "Score at goal 3–0, final result 3–1.",
+     "Assist: Wayne Rooney.",
+     "Shirt number 7 (Manchester United, 2008-2009)."
+    ],
+    "inferred": [
+     "Inferred: Rooney low cross e full-speed run, first-time finish e defence recover korte pare nai."
+    ],
+    "measured": {
+     "minute": "61",
+     "score_at_goal": "3–0",
+     "result": "3–1",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 19,
+   "goal_number": 800,
+   "date": "2021-12-02",
+   "team": "Manchester United",
+   "opponent": "Arsenal",
+   "competition": "Premier League",
+   "minute": "52",
+   "why_iconic": "Career er 800th goal, Arsenal er biruddhe Old Trafford e.",
+   "why_he_is_best": "Ei goal ta prove kore: longevity — doshok er por doshok top level e goal kore jawa, consistency tai ashol record. Evidence: Manchester United vs Arsenal, Premier League, minute 52', Right foot (inside-open-play). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=NzlwQ7RzSPQ&t=115s",
+   "intelligence": {
+    "observed": [
+     "Right foot finish, inside-open-play, minute 52'.",
+     "Score at goal 2–1, final result 3–2.",
+     "Assist: Marcus Rashford.",
+     "Shirt number 7 (Manchester United, 2021-2022)."
+    ],
+    "inferred": [
+     "Inferred: Rashford cutback e penalty spot theke composed placement."
+    ],
+    "measured": {
+     "minute": "52",
+     "score_at_goal": "2–1",
+     "result": "3–2",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 20,
+   "goal_number": 593,
+   "date": "2017-05-02",
+   "team": "Real Madrid",
+   "opponent": "Atletico Madrid",
+   "competition": "Champions League",
+   "minute": "86",
+   "why_iconic": "Atletico r biruddhe UCL semi hat-trick complete kora goal.",
+   "why_he_is_best": "Ei goal ta prove kore: relentless scoring — ek match ei bar bar box e pouche finish, hunger kokhono kome na. Evidence: Real Madrid vs Atletico Madrid, Champions League, minute 86', Right foot (inside-open-play). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=yRIgLEYj66Q&t=150s",
+   "intelligence": {
+    "observed": [
+     "Right foot finish, inside-open-play, minute 86'.",
+     "Score at goal 3–0, final result 3–0.",
+     "Assist: Lucas Vazquez.",
+     "Shirt number 7 (Real Madrid, 2016-2017)."
+    ],
+    "inferred": [
+     "Inferred: Vazquez cutback e late arrival, defence ball-watch koray free finish."
+    ],
+    "measured": {
+     "minute": "86",
+     "score_at_goal": "3–0",
+     "result": "3–0",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 21,
+   "goal_number": 786,
+   "date": "2021-09-11",
+   "team": "Manchester United",
+   "opponent": "Newcastle United",
+   "competition": "Premier League",
+   "minute": "45+2",
+   "why_iconic": "Man Utd return match e Newcastle er biruddhe first goal.",
+   "why_he_is_best": "Ei goal ta prove kore: adaptability — notun/purono team, notun league, shob jaygay giye abar prove kore. Evidence: Manchester United vs Newcastle United, Premier League, minute 45+2', Right foot (inside-open-play). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=Ahnby2vUlxM&t=36s",
+   "intelligence": {
+    "observed": [
+     "Right foot finish, inside-open-play, minute 45+2'.",
+     "Score at goal 1–0, final result 4–1.",
+     "No assist recorded in dataset.",
+     "Shirt number 7 (Manchester United, 2021-2022)."
+    ],
+    "inferred": [
+     "Inferred: Greenwood shot rebound e keeper er kache theke react kore tap-in — positioning."
+    ],
+    "measured": {
+     "minute": "45+2",
+     "score_at_goal": "1–0",
+     "result": "4–1",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 22,
+   "goal_number": 11,
+   "date": "2004-05-22",
+   "team": "Manchester United",
+   "opponent": "Millwall",
+   "competition": "FA Cup",
+   "minute": "44",
+   "why_iconic": "FA Cup final e Millwall er biruddhe header, prothom boro trophy goal.",
+   "why_he_is_best": "Ei goal ta prove kore: aerial dominance — leap timing ar hang-time defender der cheye alada level er. Evidence: Manchester United vs Millwall, FA Cup, minute 44', Header (inside-open-play). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=JC90NBGC_bA&t=129s",
+   "intelligence": {
+    "observed": [
+     "Header finish, inside-open-play, minute 44'.",
+     "Score at goal 1–0, final result 3–0.",
+     "Assist: Gary Neville.",
+     "Shirt number 7 (Manchester United, 2003-2004)."
+    ],
+    "inferred": [
+     "Inferred: Neville cross e far-post arrival, young Ronaldo r aerial timing."
+    ],
+    "measured": {
+     "minute": "44",
+     "score_at_goal": "1–0",
+     "result": "3–0",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 23,
+   "goal_number": 146,
+   "date": "2009-08-29",
+   "team": "Real Madrid",
+   "opponent": "Deportivo La Coruna",
+   "competition": "La Liga",
+   "minute": "35",
+   "why_iconic": "Real Madrid debut goal, Deportivo r biruddhe penalty.",
+   "why_he_is_best": "Ei goal ta prove kore: clutch mentality — shobcheye boro pressure moment eo technique steady thake. Evidence: Real Madrid vs Deportivo La Coruna, La Liga, minute 35', Right foot (penalty). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=aeapZzsujqc&t=24s",
+   "intelligence": {
+    "observed": [
+     "Right foot finish, penalty, minute 35'.",
+     "Score at goal 2–1, final result 3–2.",
+     "No assist recorded in dataset.",
+     "Shirt number 9 (Real Madrid, 2009-2010)."
+    ],
+    "inferred": [
+     "Inferred: debut pressure e penalty placement corner e, keeper guess vul."
+    ],
+    "measured": {
+     "minute": "35",
+     "score_at_goal": "2–1",
+     "result": "3–2",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 24,
+   "goal_number": 148,
+   "date": "2009-09-15",
+   "team": "Real Madrid",
+   "opponent": "FC Zurich",
+   "competition": "Champions League",
+   "minute": "27",
+   "why_iconic": "Real Madrid er hoye prothom Champions League goal, free-kick.",
+   "why_he_is_best": "Ei goal ta prove kore: set-piece mastery — bochorer por bochor free-kick weapon hishebe rekheche. Evidence: Real Madrid vs FC Zurich, Champions League, minute 27', Right foot (free-kick). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=A-fQCbGvTyw",
+   "intelligence": {
+    "observed": [
+     "Right foot finish, free-kick, minute 27'.",
+     "Score at goal 1–0, final result 5–2.",
+     "No assist recorded in dataset.",
+     "Shirt number 9 (Real Madrid, 2009-2010)."
+    ],
+    "inferred": [
+     "Inferred: knuckleball technique Madrid eo prothom thekei weapon."
+    ],
+    "measured": {
+     "minute": "27",
+     "score_at_goal": "1–0",
+     "result": "5–2",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 25,
+   "goal_number": 344,
+   "date": "2013-02-13",
+   "team": "Real Madrid",
+   "opponent": "Manchester United",
+   "competition": "Champions League",
+   "minute": "30",
+   "why_iconic": "Purono club Man Utd er biruddhe Bernabeu te header.",
+   "why_he_is_best": "Ei goal ta prove kore: aerial dominance — leap timing ar hang-time defender der cheye alada level er. Evidence: Real Madrid vs Manchester United, Champions League, minute 30', Header (inside-open-play). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=aeapZzsujqc&t=2309s",
+   "intelligence": {
+    "observed": [
+     "Header finish, inside-open-play, minute 30'.",
+     "Score at goal 1–1, final result .",
+     "Assist: Angel Di Maria.",
+     "Shirt number 7 (Real Madrid, 2012-2013)."
+    ],
+    "inferred": [
+     "Inferred: Di Maria cross e Evra r upor diye hang-time header, De Gea reach pay nai."
+    ],
+    "measured": {
+     "minute": "30",
+     "score_at_goal": "1–1",
+     "result": "",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 26,
+   "goal_number": 423,
+   "date": "2014-05-04",
+   "team": "Real Madrid",
+   "opponent": "Valencia",
+   "competition": "La Liga",
+   "minute": "90",
+   "why_iconic": "Valencia r biruddhe backheel equalizer, 90th minute.",
+   "why_he_is_best": "Ei goal ta prove kore: improvisation — ball pichone ashle o ek muhurte solution ber kore, creativity pressure eo kaj kore. Evidence: Real Madrid vs Valencia, La Liga, minute 90', Right foot (inside-open-play). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=aeapZzsujqc&t=3165s",
+   "intelligence": {
+    "observed": [
+     "Right foot finish, inside-open-play, minute 90'.",
+     "Score at goal 2–2, final result .",
+     "Assist: Angel Di Maria.",
+     "Shirt number 7 (Real Madrid, 2013-2014)."
+    ],
+    "inferred": [
+     "Inferred: Di Maria cross pichone ashay improvised backheel, keeper near-post expect kore nai."
+    ],
+    "measured": {
+     "minute": "90",
+     "score_at_goal": "2–2",
+     "result": "",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 27,
+   "goal_number": 291,
+   "date": "2012-04-11",
+   "team": "Real Madrid",
+   "opponent": "Atletico Madrid",
+   "competition": "La Liga",
+   "minute": "24",
+   "why_iconic": "Atletico r biruddhe long-range free-kick, hat-trick match er shuru.",
+   "why_he_is_best": "Ei goal ta prove kore: set-piece mastery — bochorer por bochor free-kick weapon hishebe rekheche. Evidence: Real Madrid vs Atletico Madrid, La Liga, minute 24', Right foot (free-kick). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=aeapZzsujqc&t=1757s",
+   "intelligence": {
+    "observed": [
+     "Right foot finish, free-kick, minute 24'.",
+     "Score at goal 1–0, final result 4–1.",
+     "No assist recorded in dataset.",
+     "Shirt number 7 (Real Madrid, 2011-2012)."
+    ],
+    "inferred": [
+     "Inferred: ball dip kore far corner e, Courtois step niyew reach pay nai."
+    ],
+    "measured": {
+     "minute": "24",
+     "score_at_goal": "1–0",
+     "result": "4–1",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 28,
+   "goal_number": 654,
+   "date": "2018-05-19",
+   "team": "Real Madrid",
+   "opponent": "Villarreal",
+   "competition": "La Liga",
+   "minute": "32",
+   "why_iconic": "Real Madrid er hoye shesh goal (450th), Villarreal er biruddhe.",
+   "why_he_is_best": "Ei goal ta prove kore: aerial dominance — leap timing ar hang-time defender der cheye alada level er. Evidence: Real Madrid vs Villarreal, La Liga, minute 32', Header (inside-open-play). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=aeapZzsujqc&t=5755s",
+   "intelligence": {
+    "observed": [
+     "Header finish, inside-open-play, minute 32'.",
+     "Score at goal 2–0, final result .",
+     "Assist: Marcelo.",
+     "Shirt number 7 (Real Madrid, 2017-2018)."
+    ],
+    "inferred": [
+     "Inferred: Benzema header knockdown e close-range finish — box positioning."
+    ],
+    "measured": {
+     "minute": "32",
+     "score_at_goal": "2–0",
+     "result": "",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 29,
+   "goal_number": 807,
+   "date": "2022-03-12",
+   "team": "Manchester United",
+   "opponent": "Tottenham Hotspur",
+   "competition": "Premier League",
+   "minute": "81",
+   "why_iconic": "Tottenham er biruddhe hat-trick complete kora winning header.",
+   "why_he_is_best": "Ei goal ta prove kore: aerial dominance — leap timing ar hang-time defender der cheye alada level er. Evidence: Manchester United vs Tottenham Hotspur, Premier League, minute 81', Header (inside-open-play). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=AmHsd9NG_fs&t=107s",
+   "intelligence": {
+    "observed": [
+     "Header finish, inside-open-play, minute 81'.",
+     "Score at goal 3–2, final result 3–2.",
+     "Assist: Alex Telles.",
+     "Shirt number 7 (Manchester United, 2021-2022)."
+    ],
+    "inferred": [
+     "Inferred: Telles corner e leap ar downward header, Lloris line e atke jay."
+    ],
+    "measured": {
+     "minute": "81",
+     "score_at_goal": "3–2",
+     "result": "3–2",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 30,
+   "goal_number": 790,
+   "date": "2021-09-29",
+   "team": "Manchester United",
+   "opponent": "Villarreal",
+   "competition": "Champions League",
+   "minute": "90+5",
+   "why_iconic": "Villarreal er biruddhe 95th minute Champions League winner.",
+   "why_he_is_best": "Ei goal ta prove kore: clutch + fitness — match er shesh minute eo speed ar composure dutoi thake. Evidence: Manchester United vs Villarreal, Champions League, minute 90+5', Right foot (inside-open-play). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=JC90NBGC_bA&t=2852s",
+   "intelligence": {
+    "observed": [
+     "Right foot finish, inside-open-play, minute 90+5'.",
+     "Score at goal 2–1, final result 2–1.",
+     "Assist: Jesse Lingard.",
+     "Shirt number 7 (Manchester United, 2021-2022)."
+    ],
+    "inferred": [
+     "Inferred: Lingard knockdown e close range e composed finish, added-time pressure e."
+    ],
+    "measured": {
+     "minute": "90+5",
+     "score_at_goal": "2–1",
+     "result": "2–1",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 31,
+   "goal_number": 798,
+   "date": "2021-11-02",
+   "team": "Manchester United",
+   "opponent": "Atalanta",
+   "competition": "Champions League",
+   "minute": "90+1",
+   "why_iconic": "Atalanta r biruddhe stoppage-time volley equalizer.",
+   "why_he_is_best": "Ei goal ta prove kore: clutch + fitness — match er shesh minute eo speed ar composure dutoi thake. Evidence: Manchester United vs Atalanta, Champions League, minute 90+1', Right foot (outside-open-play). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=JC90NBGC_bA&t=2973s",
+   "intelligence": {
+    "observed": [
+     "Right foot finish, outside-open-play, minute 90+1'.",
+     "Score at goal 2–2, final result .",
+     "Assist: Mason Greenwood.",
+     "Shirt number 7 (Manchester United, 2021-2022)."
+    ],
+    "inferred": [
+     "Inferred: Greenwood layoff e first-time volley, body shape ball er upor rekhe low finish."
+    ],
+    "measured": {
+     "minute": "90+1",
+     "score_at_goal": "2–2",
+     "result": "",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 32,
+   "goal_number": 63,
+   "date": "2007-02-24",
+   "team": "Manchester United",
+   "opponent": "Fulham",
+   "competition": "Premier League",
+   "minute": "88",
+   "why_iconic": "Fulham er biruddhe solo run winner, title race e boro goal.",
+   "why_he_is_best": "Ei goal ta prove kore: clutch + fitness — match er shesh minute eo speed ar composure dutoi thake. Evidence: Manchester United vs Fulham, Premier League, minute 88', Right foot (inside-open-play). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=JC90NBGC_bA&t=910s",
+   "intelligence": {
+    "observed": [
+     "Right foot finish, inside-open-play, minute 88'.",
+     "Score at goal 2–1, final result 2–1.",
+     "Assist: Patrice Evra.",
+     "Shirt number 7 (Manchester United, 2006-2007)."
+    ],
+    "inferred": [
+     "Inferred: halfway theke dribble kore defender der beat, angle theke finish."
+    ],
+    "measured": {
+     "minute": "88",
+     "score_at_goal": "2–1",
+     "result": "2–1",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 33,
+   "goal_number": 68,
+   "date": "2007-04-10",
+   "team": "Manchester United",
+   "opponent": "Roma",
+   "competition": "Champions League",
+   "minute": "44",
+   "why_iconic": "Champions League e prothom goal, Roma 7-1 match e.",
+   "why_he_is_best": "Ei goal ta prove kore: complete forward — speed, positioning ar finishing ekshathe, tai jekono system ei goal pay. Evidence: Manchester United vs Roma, Champions League, minute 44', Right foot (inside-open-play). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=JC90NBGC_bA&t=986s",
+   "intelligence": {
+    "observed": [
+     "Right foot finish, inside-open-play, minute 44'.",
+     "Score at goal 4–0, final result 7–1.",
+     "Assist: Ryan Giggs.",
+     "Shirt number 7 (Manchester United, 2006-2007)."
+    ],
+    "inferred": [
+     "Inferred: Giggs pass e first-time finish, European stage e breakthrough."
+    ],
+    "measured": {
+     "minute": "44",
+     "score_at_goal": "4–0",
+     "result": "7–1",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 34,
+   "goal_number": 86,
+   "date": "2007-11-27",
+   "team": "Manchester United",
+   "opponent": "Sporting CP",
+   "competition": "Champions League",
+   "minute": "90+3",
+   "why_iconic": "Purono club Sporting er biruddhe stoppage-time free-kick winner.",
+   "why_he_is_best": "Ei goal ta prove kore: set-piece mastery — bochorer por bochor free-kick weapon hishebe rekheche. Evidence: Manchester United vs Sporting CP, Champions League, minute 90+3', Right foot (free-kick). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=JC90NBGC_bA&t=1299s",
+   "intelligence": {
+    "observed": [
+     "Right foot finish, free-kick, minute 90+3'.",
+     "Score at goal 2–1, final result 2–1.",
+     "No assist recorded in dataset.",
+     "Shirt number 7 (Manchester United, 2007-2008)."
+    ],
+    "inferred": [
+     "Inferred: knuckleball dip, keeper wall er pichone theke late dekhe."
+    ],
+    "measured": {
+     "minute": "90+3",
+     "score_at_goal": "2–1",
+     "result": "2–1",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 35,
+   "goal_number": 97,
+   "date": "2008-01-12",
+   "team": "Manchester United",
+   "opponent": "Newcastle United",
+   "competition": "Premier League",
+   "minute": "88",
+   "why_iconic": "Man Utd er hoye prothom hat-trick complete kora goal.",
+   "why_he_is_best": "Ei goal ta prove kore: weak-foot quality — left foot eo match-winning finish, tai defender ek dike force korte pare na. Evidence: Manchester United vs Newcastle United, Premier League, minute 88', Left foot (inside-open-play). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=k_1zhVm2FKc&t=194s",
+   "intelligence": {
+    "observed": [
+     "Left foot finish, inside-open-play, minute 88'.",
+     "Score at goal 5–0, final result 6–0.",
+     "No assist recorded in dataset.",
+     "Shirt number 7 (Manchester United, 2007-2008)."
+    ],
+    "inferred": [
+     "Inferred: Rooney backheel e open finish, hat-trick moment positioning diye ashe."
+    ],
+    "measured": {
+     "minute": "88",
+     "score_at_goal": "5–0",
+     "result": "6–0",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 36,
+   "goal_number": 109,
+   "date": "2008-03-23",
+   "team": "Manchester United",
+   "opponent": "Liverpool",
+   "competition": "Premier League",
+   "minute": "79",
+   "why_iconic": "Liverpool er biruddhe Old Trafford e header goal.",
+   "why_he_is_best": "Ei goal ta prove kore: aerial dominance — leap timing ar hang-time defender der cheye alada level er. Evidence: Manchester United vs Liverpool, Premier League, minute 79', Header (inside-open-play). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=JC90NBGC_bA&t=1867s",
+   "intelligence": {
+    "observed": [
+     "Header finish, inside-open-play, minute 79'.",
+     "Score at goal 2–0, final result 3–0.",
+     "Assist: Nani.",
+     "Shirt number 7 (Manchester United, 2007-2008)."
+    ],
+    "inferred": [
+     "Inferred: Rooney corner e near-post flick header, Reina react korte pare nai."
+    ],
+    "measured": {
+     "minute": "79",
+     "score_at_goal": "2–0",
+     "result": "3–0",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 37,
+   "goal_number": 110,
+   "date": "2008-03-29",
+   "team": "Manchester United",
+   "opponent": "Aston Villa",
+   "competition": "Premier League",
+   "minute": "16",
+   "why_iconic": "Aston Villa r biruddhe famous backheel goal.",
+   "why_he_is_best": "Ei goal ta prove kore: improvisation — ball pichone ashle o ek muhurte solution ber kore, creativity pressure eo kaj kore. Evidence: Manchester United vs Aston Villa, Premier League, minute 16', Right foot (inside-open-play). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=JC90NBGC_bA&t=1889s",
+   "intelligence": {
+    "observed": [
+     "Right foot finish, inside-open-play, minute 16'.",
+     "Score at goal 1–0, final result 4–0.",
+     "No assist recorded in dataset.",
+     "Shirt number 7 (Manchester United, 2007-2008)."
+    ],
+    "inferred": [
+     "Inferred: corner scramble e improvised backheel, defence ball expect kore nai oi direction e."
+    ],
+    "measured": {
+     "minute": "16",
+     "score_at_goal": "1–0",
+     "result": "4–0",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 38,
+   "goal_number": 142,
+   "date": "2009-04-25",
+   "team": "Manchester United",
+   "opponent": "Tottenham Hotspur",
+   "competition": "Premier League",
+   "minute": "68",
+   "why_iconic": "Tottenham er biruddhe 2-0 down theke comeback header.",
+   "why_he_is_best": "Ei goal ta prove kore: aerial dominance — leap timing ar hang-time defender der cheye alada level er. Evidence: Manchester United vs Tottenham Hotspur, Premier League, minute 68', Header (inside-open-play). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=JC90NBGC_bA&t=2600s",
+   "intelligence": {
+    "observed": [
+     "Header finish, inside-open-play, minute 68'.",
+     "Score at goal 3–2, final result 5–2.",
+     "Assist: Wayne Rooney.",
+     "Shirt number 7 (Manchester United, 2008-2009)."
+    ],
+    "inferred": [
+     "Inferred: Rooney cross e far-post header, momentum shift er goal."
+    ],
+    "measured": {
+     "minute": "68",
+     "score_at_goal": "3–2",
+     "result": "5–2",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 39,
+   "goal_number": 145,
+   "date": "2009-05-10",
+   "team": "Manchester United",
+   "opponent": "Manchester City",
+   "competition": "Premier League",
+   "minute": "17",
+   "why_iconic": "Manchester derby te free-kick goal.",
+   "why_he_is_best": "Ei goal ta prove kore: set-piece mastery — bochorer por bochor free-kick weapon hishebe rekheche. Evidence: Manchester United vs Manchester City, Premier League, minute 17', Right foot (free-kick). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=JC90NBGC_bA&t=2700s",
+   "intelligence": {
+    "observed": [
+     "Right foot finish, free-kick, minute 17'.",
+     "Score at goal 1–0, final result 2–0.",
+     "No assist recorded in dataset.",
+     "Shirt number 7 (Manchester United, 2008-2009)."
+    ],
+    "inferred": [
+     "Inferred: wall er pashe diye dip, Given position theke sore jay."
+    ],
+    "measured": {
+     "minute": "17",
+     "score_at_goal": "1–0",
+     "result": "2–0",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 40,
+   "goal_number": 211,
+   "date": "2011-01-09",
+   "team": "Real Madrid",
+   "opponent": "Villarreal",
+   "competition": "La Liga",
+   "minute": "79",
+   "why_iconic": "Villarreal er biruddhe hat-trick complete, 4-2 comeback win.",
+   "why_he_is_best": "Ei goal ta prove kore: weak-foot quality — left foot eo match-winning finish, tai defender ek dike force korte pare na. Evidence: Real Madrid vs Villarreal, La Liga, minute 79', Left foot (inside-open-play). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=ILfjjEH095g&t=230s",
+   "intelligence": {
+    "observed": [
+     "Left foot finish, inside-open-play, minute 79'.",
+     "Score at goal 3–2, final result 4–2.",
+     "No assist recorded in dataset.",
+     "Shirt number 7 (Real Madrid, 2010-2011)."
+    ],
+    "inferred": [
+     "Inferred: Kaka pass e left-foot finish, counter speed defence ke khule dey."
+    ],
+    "measured": {
+     "minute": "79",
+     "score_at_goal": "3–2",
+     "result": "4–2",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 41,
+   "goal_number": 228,
+   "date": "2011-05-07",
+   "team": "Real Madrid",
+   "opponent": "Sevilla",
+   "competition": "La Liga",
+   "minute": "75",
+   "why_iconic": "Sevilla r biruddhe four-goal match er shesh goal.",
+   "why_he_is_best": "Ei goal ta prove kore: relentless scoring — ek match ei bar bar box e pouche finish, hunger kokhono kome na. Evidence: Real Madrid vs Sevilla, La Liga, minute 75', Right foot (inside-open-play). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=5fS5Tr1B49o&t=4725s",
+   "intelligence": {
+    "observed": [
+     "Right foot finish, inside-open-play, minute 75'.",
+     "Score at goal 6–1, final result 6–2.",
+     "Assist: Karim Benzema.",
+     "Shirt number 7 (Real Madrid, 2010-2011)."
+    ],
+    "inferred": [
+     "Inferred: Benzema pass e open finish, movement diye marker hariye fele."
+    ],
+    "measured": {
+     "minute": "75",
+     "score_at_goal": "6–1",
+     "result": "6–2",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 42,
+   "goal_number": 318,
+   "date": "2012-10-03",
+   "team": "Real Madrid",
+   "opponent": "Ajax",
+   "competition": "Champions League",
+   "minute": "81",
+   "why_iconic": "Ajax er biruddhe hat-trick complete kora chip finish.",
+   "why_he_is_best": "Ei goal ta prove kore: weak-foot quality — left foot eo match-winning finish, tai defender ek dike force korte pare na. Evidence: Real Madrid vs Ajax, Champions League, minute 81', Left foot (inside-open-play). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=aeapZzsujqc&t=2020s",
+   "intelligence": {
+    "observed": [
+     "Left foot finish, inside-open-play, minute 81'.",
+     "Score at goal 4–1, final result 4–1.",
+     "Assist: Sami Khedira.",
+     "Shirt number 7 (Real Madrid, 2012-2013)."
+    ],
+    "inferred": [
+     "Inferred: Benzema backheel e keeper egiye ashay delicate chip."
+    ],
+    "measured": {
+     "minute": "81",
+     "score_at_goal": "4–1",
+     "result": "4–1",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 43,
+   "goal_number": 372,
+   "date": "2013-09-17",
+   "team": "Real Madrid",
+   "opponent": "Galatasaray",
+   "competition": "Champions League",
+   "minute": "90",
+   "why_iconic": "Galatasaray r biruddhe hat-trick complete, Istanbul e.",
+   "why_he_is_best": "Ei goal ta prove kore: weak-foot quality — left foot eo match-winning finish, tai defender ek dike force korte pare na. Evidence: Real Madrid vs Galatasaray, Champions League, minute 90', Left foot (inside-open-play). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=ibt76MQAXMU&t=415s",
+   "intelligence": {
+    "observed": [
+     "Left foot finish, inside-open-play, minute 90'.",
+     "Score at goal 6–1, final result 6–1.",
+     "Assist: Karim Benzema.",
+     "Shirt number 7 (Real Madrid, 2013-2014)."
+    ],
+    "inferred": [
+     "Inferred: counter e defender beat kore left-foot finish."
+    ],
+    "measured": {
+     "minute": "90",
+     "score_at_goal": "6–1",
+     "result": "6–1",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 44,
+   "goal_number": 422,
+   "date": "2014-04-29",
+   "team": "Real Madrid",
+   "opponent": "Bayern Munich",
+   "competition": "Champions League",
+   "minute": "90",
+   "why_iconic": "Bayern er biruddhe semi-final free-kick, Allianz e 4-0.",
+   "why_he_is_best": "Ei goal ta prove kore: set-piece mastery — bochorer por bochor free-kick weapon hishebe rekheche. Evidence: Real Madrid vs Bayern Munich, Champions League, minute 90', Right foot (free-kick). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=aeapZzsujqc&t=3155s",
+   "intelligence": {
+    "observed": [
+     "Right foot finish, free-kick, minute 90'.",
+     "Score at goal 4–0, final result 4–0.",
+     "No assist recorded in dataset.",
+     "Shirt number 7 (Real Madrid, 2013-2014)."
+    ],
+    "inferred": [
+     "Inferred: wall er niche diye low free-kick, Neuer jump expect korechilo."
+    ],
+    "measured": {
+     "minute": "90",
+     "score_at_goal": "4–0",
+     "result": "4–0",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 45,
+   "goal_number": 472,
+   "date": "2015-04-05",
+   "team": "Real Madrid",
+   "opponent": "Granada",
+   "competition": "La Liga",
+   "minute": "38",
+   "why_iconic": "Granada r biruddhe five-goal match er long-range strike.",
+   "why_he_is_best": "Ei goal ta prove kore: relentless scoring — ek match ei bar bar box e pouche finish, hunger kokhono kome na. Evidence: Real Madrid vs Granada, La Liga, minute 38', Right foot (outside-open-play). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=sUoZtgvCTIo&t=650s",
+   "intelligence": {
+    "observed": [
+     "Right foot finish, outside-open-play, minute 38'.",
+     "Score at goal 4–0, final result 9–1.",
+     "Assist: Gareth Bale.",
+     "Shirt number 7 (Real Madrid, 2014-2015)."
+    ],
+    "inferred": [
+     "Inferred: distance theke early shot, keeper set howar agei ball corner e."
+    ],
+    "measured": {
+     "minute": "38",
+     "score_at_goal": "4–0",
+     "result": "9–1",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 46,
+   "goal_number": 494,
+   "date": "2015-09-12",
+   "team": "Real Madrid",
+   "opponent": "Espanyol",
+   "competition": "La Liga",
+   "minute": "20",
+   "why_iconic": "Espanyol er biruddhe five-goal match, hat-trick complete 20 minute e.",
+   "why_he_is_best": "Ei goal ta prove kore: weak-foot quality — left foot eo match-winning finish, tai defender ek dike force korte pare na. Evidence: Real Madrid vs Espanyol, La Liga, minute 20', Left foot (inside-open-play). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=8lAPjPQd9PU&t=1661s",
+   "intelligence": {
+    "observed": [
+     "Left foot finish, inside-open-play, minute 20'.",
+     "Score at goal 3–0, final result 6–0.",
+     "Assist: Gareth Bale.",
+     "Shirt number 7 (Real Madrid, 2015-2016)."
+    ],
+    "inferred": [
+     "Inferred: Bale cross e left-foot finish, early hat-trick positioning."
+    ],
+    "measured": {
+     "minute": "20",
+     "score_at_goal": "3–0",
+     "result": "6–0",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 47,
+   "goal_number": 512,
+   "date": "2015-12-08",
+   "team": "Real Madrid",
+   "opponent": "Malmo",
+   "competition": "Champions League",
+   "minute": "59",
+   "why_iconic": "Malmo r biruddhe four-goal match er shesh goal.",
+   "why_he_is_best": "Ei goal ta prove kore: relentless scoring — ek match ei bar bar box e pouche finish, hunger kokhono kome na. Evidence: Real Madrid vs Malmo, Champions League, minute 59', Right foot (inside-open-play). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=aeapZzsujqc&t=4141s",
+   "intelligence": {
+    "observed": [
+     "Right foot finish, inside-open-play, minute 59'.",
+     "Score at goal 6–0, final result 8–0.",
+     "Assist: Isco.",
+     "Shirt number 7 (Real Madrid, 2015-2016)."
+    ],
+    "inferred": [
+     "Inferred: Isco pass e composed finish, box e movement."
+    ],
+    "measured": {
+     "minute": "59",
+     "score_at_goal": "6–0",
+     "result": "8–0",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 48,
+   "goal_number": 346,
+   "date": "2013-02-26",
+   "team": "Real Madrid",
+   "opponent": "Barcelona",
+   "competition": "Copa del Rey",
+   "minute": "57",
+   "why_iconic": "Camp Nou te Copa semi te Barcelona r biruddhe second goal.",
+   "why_he_is_best": "Ei goal ta prove kore: weak-foot quality — left foot eo match-winning finish, tai defender ek dike force korte pare na. Evidence: Real Madrid vs Barcelona, Copa del Rey, minute 57', Left foot (inside-open-play). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=aeapZzsujqc&t=2330s",
+   "intelligence": {
+    "observed": [
+     "Left foot finish, inside-open-play, minute 57'.",
+     "Score at goal 2–0, final result 3–1.",
+     "No assist recorded in dataset.",
+     "Shirt number 7 (Real Madrid, 2012-2013)."
+    ],
+    "inferred": [
+     "Inferred: Di Maria shot rebound/post theke left-foot finish, counter speed."
+    ],
+    "measured": {
+     "minute": "57",
+     "score_at_goal": "2–0",
+     "result": "3–1",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 49,
+   "goal_number": 271,
+   "date": "2012-01-25",
+   "team": "Real Madrid",
+   "opponent": "Barcelona",
+   "competition": "Copa del Rey",
+   "minute": "68",
+   "why_iconic": "Camp Nou te Copa del Rey te Barcelona r biruddhe goal.",
+   "why_he_is_best": "Ei goal ta prove kore: complete forward — speed, positioning ar finishing ekshathe, tai jekono system ei goal pay. Evidence: Real Madrid vs Barcelona, Copa del Rey, minute 68', Right foot (inside-open-play). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=aeapZzsujqc&t=1497s",
+   "intelligence": {
+    "observed": [
+     "Right foot finish, inside-open-play, minute 68'.",
+     "Score at goal 1–2, final result .",
+     "Assist: Mesut Ozil.",
+     "Shirt number 7 (Real Madrid, 2011-2012)."
+    ],
+    "inferred": [
+     "Inferred: Ozil through ball e Valdes er pashe diye finish."
+    ],
+    "measured": {
+     "minute": "68",
+     "score_at_goal": "1–2",
+     "result": "",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 50,
+   "goal_number": 468,
+   "date": "2015-03-10",
+   "team": "Real Madrid",
+   "opponent": "Schalke",
+   "competition": "Champions League",
+   "minute": "45",
+   "why_iconic": "Schalke r biruddhe header, European goal record er dike.",
+   "why_he_is_best": "Ei goal ta prove kore: aerial dominance — leap timing ar hang-time defender der cheye alada level er. Evidence: Real Madrid vs Schalke, Champions League, minute 45', Header (inside-open-play). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=aeapZzsujqc&t=3663s",
+   "intelligence": {
+    "observed": [
+     "Header finish, inside-open-play, minute 45'.",
+     "Score at goal 2–2, final result 3–4.",
+     "Assist: Fabio Coentrão.",
+     "Shirt number 7 (Real Madrid, 2014-2015)."
+    ],
+    "inferred": [
+     "Inferred: Coentrao cross e leap header, defender er age contact."
+    ],
+    "measured": {
+     "minute": "45",
+     "score_at_goal": "2–2",
+     "result": "3–4",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 51,
+   "goal_number": 612,
+   "date": "2017-09-26",
+   "team": "Real Madrid",
+   "opponent": "Borussia Dortmund",
+   "competition": "Champions League",
+   "minute": "79",
+   "why_iconic": "Dortmund er biruddhe second goal, away win.",
+   "why_he_is_best": "Ei goal ta prove kore: complete forward — speed, positioning ar finishing ekshathe, tai jekono system ei goal pay. Evidence: Real Madrid vs Borussia Dortmund, Champions League, minute 79', Right foot (inside-open-play). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=aeapZzsujqc&t=5158s",
+   "intelligence": {
+    "observed": [
+     "Right foot finish, inside-open-play, minute 79'.",
+     "Score at goal 3–1, final result 3–1.",
+     "Assist: Luka Modric.",
+     "Shirt number 7 (Real Madrid, 2017-2018)."
+    ],
+    "inferred": [
+     "Inferred: Bale cross e first-time finish, near-post run."
+    ],
+    "measured": {
+     "minute": "79",
+     "score_at_goal": "3–1",
+     "result": "3–1",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 52,
+   "goal_number": 639,
+   "date": "2018-03-06",
+   "team": "Real Madrid",
+   "opponent": "Paris Saint-Germain",
+   "competition": "Champions League",
+   "minute": "51",
+   "why_iconic": "PSG r biruddhe Paris e header, UCL knockout win.",
+   "why_he_is_best": "Ei goal ta prove kore: aerial dominance — leap timing ar hang-time defender der cheye alada level er. Evidence: Real Madrid vs Paris Saint-Germain, Champions League, minute 51', Header (inside-open-play). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=JyRP_IVNkLQ&t=78s",
+   "intelligence": {
+    "observed": [
+     "Header finish, inside-open-play, minute 51'.",
+     "Score at goal 1–0, final result 2–1.",
+     "Assist: Lucas Vazquez.",
+     "Shirt number 7 (Real Madrid, 2017-2018)."
+    ],
+    "inferred": [
+     "Inferred: Vazquez cross e far-post header, keeper cross misjudge kore."
+    ],
+    "measured": {
+     "minute": "51",
+     "score_at_goal": "1–0",
+     "result": "2–1",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 53,
+   "goal_number": 275,
+   "date": "2012-02-12",
+   "team": "Real Madrid",
+   "opponent": "Levante",
+   "competition": "La Liga",
+   "minute": "57",
+   "why_iconic": "Levante r biruddhe long-range hat-trick goal.",
+   "why_he_is_best": "Ei goal ta prove kore: relentless scoring — ek match ei bar bar box e pouche finish, hunger kokhono kome na. Evidence: Real Madrid vs Levante, La Liga, minute 57', Right foot (outside-open-play). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=aeapZzsujqc&t=1543s",
+   "intelligence": {
+    "observed": [
+     "Right foot finish, outside-open-play, minute 57'.",
+     "Score at goal 3–1, final result 4–2.",
+     "Assist: Fabio Coentrão.",
+     "Shirt number 7 (Real Madrid, 2011-2012)."
+    ],
+    "inferred": [
+     "Inferred: distance theke dipping shot, keeper line theke egiye chilo."
+    ],
+    "measured": {
+     "minute": "57",
+     "score_at_goal": "3–1",
+     "result": "4–2",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 54,
+   "goal_number": 44,
+   "date": "2006-06-17",
+   "team": "Portugal",
+   "opponent": "Iran",
+   "competition": "World Cup",
+   "minute": "80",
+   "why_iconic": "World Cup e prothom goal, Iran er biruddhe penalty.",
+   "why_he_is_best": "Ei goal ta prove kore: clutch mentality — shobcheye boro pressure moment eo technique steady thake. Evidence: Portugal vs Iran, World Cup, minute 80', Right foot (penalty). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=1SlQeS9eeDo&t=95s",
+   "intelligence": {
+    "observed": [
+     "Right foot finish, penalty, minute 80'.",
+     "Score at goal 2–0, final result 2–0.",
+     "No assist recorded in dataset.",
+     "Shirt number 17 (Portugal, 2005-2006)."
+    ],
+    "inferred": [
+     "Inferred: young Ronaldo penalty placement e composure dekhay."
+    ],
+    "measured": {
+     "minute": "80",
+     "score_at_goal": "2–0",
+     "result": "2–0",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 55,
+   "goal_number": 303,
+   "date": "2012-06-17",
+   "team": "Portugal",
+   "opponent": "Netherlands",
+   "competition": "UEFA European Championships",
+   "minute": "74",
+   "why_iconic": "Euro 2012 te Netherlands er biruddhe winning goal.",
+   "why_he_is_best": "Ei goal ta prove kore: complete forward — speed, positioning ar finishing ekshathe, tai jekono system ei goal pay. Evidence: Portugal vs Netherlands, UEFA European Championships, minute 74', Right foot (inside-open-play). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=lCnwK3kecNA&t=178s",
+   "intelligence": {
+    "observed": [
+     "Right foot finish, inside-open-play, minute 74'.",
+     "Score at goal 2–1, final result 2–1.",
+     "Assist: Nani.",
+     "Shirt number 7 (Portugal, 2011-2012)."
+    ],
+    "inferred": [
+     "Inferred: Nani cross e dummy/cut kore keeper ke bosiye finish."
+    ],
+    "measured": {
+     "minute": "74",
+     "score_at_goal": "2–1",
+     "result": "2–1",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 56,
+   "goal_number": 304,
+   "date": "2012-06-21",
+   "team": "Portugal",
+   "opponent": "Czech Republic",
+   "competition": "UEFA European Championships",
+   "minute": "79",
+   "why_iconic": "Euro quarter-final e Czech der biruddhe diving header winner.",
+   "why_he_is_best": "Ei goal ta prove kore: aerial dominance — leap timing ar hang-time defender der cheye alada level er. Evidence: Portugal vs Czech Republic, UEFA European Championships, minute 79', Header (inside-open-play). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=1SlQeS9eeDo&t=319s",
+   "intelligence": {
+    "observed": [
+     "Header finish, inside-open-play, minute 79'.",
+     "Score at goal 1–0, final result 1–0.",
+     "Assist: Joao Moutinho.",
+     "Shirt number 7 (Portugal, 2011-2012)."
+    ],
+    "inferred": [
+     "Inferred: Moutinho cross e low diving header, defender ball-watch kore."
+    ],
+    "measured": {
+     "minute": "79",
+     "score_at_goal": "1–0",
+     "result": "1–0",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 57,
+   "goal_number": 546,
+   "date": "2016-06-22",
+   "team": "Portugal",
+   "opponent": "Hungary",
+   "competition": "UEFA European Championships",
+   "minute": "50",
+   "why_iconic": "Euro 2016 te Hungary r biruddhe backheel goal.",
+   "why_he_is_best": "Ei goal ta prove kore: improvisation — ball pichone ashle o ek muhurte solution ber kore, creativity pressure eo kaj kore. Evidence: Portugal vs Hungary, UEFA European Championships, minute 50', Right foot (inside-open-play). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=c_L_ITqcZOQ&t=309s",
+   "intelligence": {
+    "observed": [
+     "Right foot finish, inside-open-play, minute 50'.",
+     "Score at goal 2–2, final result .",
+     "Assist: Joao Mario.",
+     "Shirt number 7 (Portugal, 2015-2016)."
+    ],
+    "inferred": [
+     "Inferred: Joao Mario cross pichone, improvised backheel near post e."
+    ],
+    "measured": {
+     "minute": "50",
+     "score_at_goal": "2–2",
+     "result": "",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 58,
+   "goal_number": 687,
+   "date": "2019-06-05",
+   "team": "Portugal",
+   "opponent": "Switzerland",
+   "competition": "UEFA Nations League",
+   "minute": "25",
+   "why_iconic": "Nations League semi te Switzerland er biruddhe free-kick, hat-trick match.",
+   "why_he_is_best": "Ei goal ta prove kore: set-piece mastery — bochorer por bochor free-kick weapon hishebe rekheche. Evidence: Portugal vs Switzerland, UEFA Nations League, minute 25', Right foot (free-kick). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=1SlQeS9eeDo&t=777s",
+   "intelligence": {
+    "observed": [
+     "Right foot finish, free-kick, minute 25'.",
+     "Score at goal 1–0, final result 3–1.",
+     "No assist recorded in dataset.",
+     "Shirt number 7 (Portugal, 2018-2019)."
+    ],
+    "inferred": [
+     "Inferred: wall er pashe diye curl, Sommer reach pay nai."
+    ],
+    "measured": {
+     "minute": "25",
+     "score_at_goal": "1–0",
+     "result": "3–1",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 59,
+   "goal_number": 700,
+   "date": "2019-10-14",
+   "team": "Portugal",
+   "opponent": "Ukraine",
+   "competition": "Euros Qualifier",
+   "minute": "72",
+   "why_iconic": "Career er 700th goal, Ukraine er biruddhe penalty.",
+   "why_he_is_best": "Ei goal ta prove kore: clutch mentality — shobcheye boro pressure moment eo technique steady thake. Evidence: Portugal vs Ukraine, Euros Qualifier, minute 72', Right foot (penalty). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=1SlQeS9eeDo&t=865s",
+   "intelligence": {
+    "observed": [
+     "Right foot finish, penalty, minute 72'.",
+     "Score at goal 1–2, final result 1–2.",
+     "No assist recorded in dataset.",
+     "Shirt number 7 (Portugal, 2019-2020)."
+    ],
+    "inferred": [
+     "Inferred: milestone penalty te placement steady."
+    ],
+    "measured": {
+     "minute": "72",
+     "score_at_goal": "1–2",
+     "result": "1–2",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  },
+  {
+   "iconic_rank": 60,
+   "goal_number": 785,
+   "date": "2021-09-01",
+   "team": "Portugal",
+   "opponent": "Republic of Ireland",
+   "competition": "World Cup Qualifier",
+   "minute": "90+6",
+   "why_iconic": "Ireland er biruddhe stoppage-time winning header, international record match.",
+   "why_he_is_best": "Ei goal ta prove kore: aerial dominance — leap timing ar hang-time defender der cheye alada level er. Evidence: Portugal vs Republic of Ireland, World Cup Qualifier, minute 90+6', Header (inside-open-play). (Opinion/inferred — goal er evidence theke, fake stat na.)",
+   "video_url": "https://www.youtube.com/watch?v=aS1E_ejn7Po&t=251s",
+   "intelligence": {
+    "observed": [
+     "Header finish, inside-open-play, minute 90+6'.",
+     "Score at goal 2–1, final result 2–1.",
+     "Assist: Joao Mario.",
+     "Shirt number 7 (Portugal, 2021-2022)."
+    ],
+    "inferred": [
+     "Inferred: Mario Rui cross e far-post leap header, added-time pressure e timing."
+    ],
+    "measured": {
+     "minute": "90+6",
+     "score_at_goal": "2–1",
+     "result": "2–1",
+     "note": "Dataset facts only — no invented speed/xG."
+    },
+    "evidence_policy": "Observed = dataset. Inferred = labelled interpretation, never Ronaldo's private thoughts."
+   }
+  }
+ ]
+}

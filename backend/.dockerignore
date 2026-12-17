@@ -1,0 +1,6 @@
+storage/
+models/*.pt
+__pycache__/
+*.pyc
+.venv/
+*.sqlite3
