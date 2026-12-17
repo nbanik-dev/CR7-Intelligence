@@ -317,6 +317,8 @@ export default function App() {
   const canvasRef = useRef(null);
   const [browserAi, setBrowserAi] = useState({ status: "idle", count: 0, fps: 0 });
   const [liveBoxes, setLiveBoxes] = useState([]);
+  const [liveAnalysis, setLiveAnalysis] = useState(null);
+  const prevBoxesRef = useRef({ at: 0, map: {} });
   const browserAiRef = useRef({ running: false, starting: false, suppressed: false, model: null, tracker: new SimpleTracker(), raf: 0, lastUi: 0, frames: 0, fpsAt: 0 });
   // Load the real per-goal 991 archive (public/cr7_goals_991.json)
   useEffect(() => {
@@ -362,7 +364,7 @@ export default function App() {
       const c = canvasRef.current;
       c.getContext("2d").clearRect(0, 0, c.width, c.height);
     }
-    setBrowserAi({ status: "idle", count: 0, fps: 0 }); setLiveBoxes([]);
+    setBrowserAi({ status: "idle", count: 0, fps: 0 }); setLiveBoxes([]); setLiveAnalysis(null); prevBoxesRef.current = { at: 0, map: {} };
   }
   async function toggleBrowserAi() {
     const s = browserAiRef.current;
@@ -402,7 +404,18 @@ export default function App() {
           if (now - s.lastUi > 500) {
             const fps = Math.round(s.frames * 1000 / Math.max(1, now - s.fpsAt));
             s.frames = 0; s.fpsAt = now; s.lastUi = now;
-            setBrowserAi({ status: "running", count: dets.length, fps }); setLiveBoxes(dets.map(d=>({class:d.class,track_id:d.track_id,cx:(d.bbox[0]+d.bbox[2]/2)/(v.videoWidth||1280),cy:(d.bbox[1]+d.bbox[3]/2)/(v.videoHeight||720)})));
+            setBrowserAi({ status: "running", count: dets.length, fps });
+            const boxes = dets.map(d=>({class:d.class,track_id:d.track_id,confidence:d.confidence,cx:(d.bbox[0]+d.bbox[2]/2)/(v.videoWidth||1280),cy:(d.bbox[1]+d.bbox[3]/2)/(v.videoHeight||720)}));
+            setLiveBoxes(boxes);
+            const prev = prevBoxesRef.current, dt = Math.max(0.1,(now-prev.at)/1000);
+            let fastest = 0, dirX = 0, moved = 0;
+            for (const b of boxes) { const q = prev.map[b.track_id]; if (q) { const dx=b.cx-q.cx, dy=b.cy-q.cy, sp=Math.hypot(dx,dy)/dt; if (sp>fastest) fastest=sp; dirX+=dx; if (sp>0.02) moved++; } }
+            prevBoxesRef.current = { at: now, map: Object.fromEntries(boxes.map(b=>[b.track_id,b])) };
+            const players = boxes.filter(b=>b.class==="person").length, balls = boxes.filter(b=>b.class==="ball").length;
+            const speedLabel = !boxes.length ? "—" : fastest < 0.03 ? "Still" : fastest < 0.12 ? "Slow" : fastest < 0.3 ? "Medium" : "Fast";
+            const direction = Math.abs(dirX) < 0.01 ? "Holding position" : dirX > 0 ? "Moving right →" : "← Moving left";
+            setLiveAnalysis({ players, balls, speedLabel, direction, moved,
+              summary: !boxes.length ? "Looking for the player and ball…" : `${players} player${players===1?"":"s"}${balls?` and the ball`:""} in view. ${direction}. Movement looks ${speedLabel.toLowerCase()}.` });
           }
         } catch { /* transient frame error: keep looping */ }
       }
@@ -994,6 +1007,20 @@ export default function App() {
             <div className="vision-status"><span className="status-dot amber"/> <b>{page === "livebox" ? (browserAi.status === "running" ? `${liveBoxes.length} LIVE BOX(ES)` : "LIVE AI BOX") : "AI SCAN"}</b><span>{page === "livebox" ? "Same boxes as on the video" : "Moves with the scan"}</span></div>
           </div>
         </div>
+
+        {page === "livebox" && <div className="live-analysis-panel">
+          <div className="panel-topline"><div><Activity size={15}/> <span>ANALYSIS</span></div><span className="panel-index">{browserAi.status === "running" ? "● LIVE" : "READY"}</span></div>
+          {liveAnalysis ? <>
+            <div className="live-analysis-grid">
+              <div><small>PLAYERS SEEN</small><b>{liveAnalysis.players}</b></div>
+              <div><small>BALL</small><b>{liveAnalysis.balls ? "Seen" : "Not seen"}</b></div>
+              <div><small>MOVEMENT</small><b>{liveAnalysis.direction}</b></div>
+              <div><small>SPEED</small><b>{liveAnalysis.speedLabel}</b></div>
+            </div>
+            <p className="live-analysis-summary">{liveAnalysis.summary}</p>
+            <p className="live-analysis-note">Speed is a rough guide from the screen — real speed needs the camera distance, so no fake km/h number.</p>
+          </> : <p className="live-analysis-summary">Play the demo or your video — analysis will appear here live: players, ball, movement and speed.</p>}
+        </div>}
 
         {notice && <div className="notice"><CircleHelp size={15}/>{notice}<button onClick={() => setNotice("")}><X size={14}/></button></div>}
 

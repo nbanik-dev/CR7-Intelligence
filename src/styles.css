@@ -254,3 +254,12 @@
 @media(max-width:600px){.goal-actions{gap:6px}.goal-action{height:32px;padding:0 10px;font-size:10px}.goal-actions-status{flex-basis:100%}}
 
 .video-blocked-note{color:#fff;font-weight:700;background:rgba(0,0,0,.55);padding:8px 14px;border-radius:999px}
+
+.live-analysis-panel{margin-top:12px;background:#111419;border:1px solid var(--line)}
+.live-analysis-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line)}
+.live-analysis-grid>div{background:#14181e;padding:14px 16px}
+.live-analysis-grid small{display:block;font-size:8px;letter-spacing:1.2px;color:#8a8f98;font-weight:700}
+.live-analysis-grid b{display:block;margin-top:6px;font-size:18px;color:#e8dfc8}
+.live-analysis-summary{margin:0;padding:14px 16px 4px;font-size:14px;line-height:1.6;color:#f0eadc}
+.live-analysis-note{margin:0;padding:2px 16px 14px;font-size:11px;color:#8a8f98}
+@media(max-width:700px){.live-analysis-grid{grid-template-columns:repeat(2,1fr)}}
