@@ -1055,7 +1055,7 @@ export default function App() {
         <div className="chart-card">
           <div className="chart-heading"><div><span className="eyebrow">SEASON BY SEASON</span><h3>GOALS PER SEASON</h3></div><span className="chart-tag">2002/03 — 2026/27 · 991 GOALS</span></div>
           <div className="season-chart-scroll">
-          <ResponsiveContainer width="100%" height={340} minWidth={920}>
+          <ResponsiveContainer width="100%" height={340}>
             <AreaChart data={trend} margin={{top:24,right:12,bottom:8,left:0}}>
               <defs><linearGradient id="areaGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#d8b675" stopOpacity={.35}/><stop offset="100%" stopColor="#d8b675" stopOpacity={0}/></linearGradient></defs>
               <CartesianGrid stroke="#292c31" vertical={false}/>
