@@ -74,7 +74,7 @@ Criteria: finals, El Clasico, hat-trick, milestone goal, signature technique. Pr
 - Observed: Header finish, inside-open-play, minute 26'. Score at goal 1–0, final result <br>. Assist: Wes Brown. Shirt number 7 (Manchester United, 2007-2008).
 - Inferred: Inferred: Brown cross e Essien er upor diye leap, far-post header Cech er reach er baire.
 - WHY HE IS THE BEST: Ei goal ta prove kore: aerial dominance — leap timing ar hang-time defender der cheye alada level er. Evidence: Manchester United vs Chelsea, Champions League, minute 26', Header (inside-open-play). (Opinion/inferred — goal er evidence theke, fake stat na.)
-- Video: https://www.youtube.com/watch?v=zzphIDv4vmI&t=134s
+- Video: https://www.youtube.com/watch?v=Qbyxtqzg_wI
 
 ## 10. Goal #600 — Real Madrid vs Juventus (2017-06-03)
 - Competition: Champions League · Minute 64'

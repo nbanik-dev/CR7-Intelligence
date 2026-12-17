@@ -264,12 +264,13 @@ export default function App() {
   const [showCount, setShowCount] = useState(100);
   const [siuuu, setSiuuu] = useState(false);
   const [scan, setScan] = useState({ status: "idle", t: 0 });
+  const [embedOn, setEmbedOn] = useState(false);
   const scanRef = useRef({ timer: 0, celebrated: false });
   function goPage(next) { setPage(next); setMobileMenu(false); setShowCount(100); window.scrollTo({ top: 0, behavior: "smooth" }); }
   function selectGoal(id) {
     stopBrowserAi();
     setVideoUrl(""); setVideoName(""); setVideoFile(null); setStockDetections([]);
-    setSelectedId(id); setPage("lab"); setMobileMenu(false);
+    setSelectedId(id); setEmbedOn(false); stopScanTimer(); setScan({ status: "idle", t: 0 }); setPage("lab"); setMobileMenu(false);
     setNotice(`Goal #${id} loaded — video and AI scan ready. Press PLAY SCAN.`);
     setTimeout(() => document.getElementById("goal-player")?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
   }
@@ -800,7 +801,15 @@ export default function App() {
             <div className="video-stage">
               {videoUrl ? <div className="live-stage"><video ref={videoRef} src={videoUrl} crossOrigin="anonymous" autoPlay muted loop playsInline preload="auto" controls onPlay={() => setIsPlaying(true)} onPause={() => setIsPlaying(false)} onTimeUpdate={e => setCurrentTime(e.currentTarget.currentTime)} /><canvas ref={canvasRef} className="live-overlay"/></div> :
                 selected.videoUrl ? <div className="scan-stage">
-                  <iframe key={selected.id} className="goal-embed" src={youtubeEmbed(selected.videoUrl)} title={`Goal #${selected.id} video`} allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowFullScreen />
+                  {embedOn ? <iframe key={selected.id} className="goal-embed" src={youtubeEmbed(selected.videoUrl)} title={`Goal #${selected.id} video`} allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowFullScreen /> :
+                  <div className="video-facade">
+                    <img src={youtubeThumb(selected.videoUrl)} alt={`Goal #${selected.id} vs ${selected.opponent}`} />
+                    <div className="video-facade-actions">
+                      <button onClick={() => setEmbedOn(true)}>▶ PLAY VIDEO</button>
+                      <a href={selected.videoUrl} target="_blank" rel="noreferrer">WATCH ON YOUTUBE</a>
+                    </div>
+                  </div>}
+                  {embedOn && <button className="video-fallback-link" onClick={() => setEmbedOn(false)}>Video not playing?</button>}
                   <div className={`scan-hud ${scan.status}`} aria-hidden="true">
                     <span className="scan-corner tl"/><span className="scan-corner tr"/><span className="scan-corner bl"/><span className="scan-corner br"/>
                     {scan.status !== "idle" && <span className="scan-line" style={{ top: `${8 + (scan.t / 15) * 80}%` }}/>}
@@ -821,6 +830,10 @@ export default function App() {
               {videoUrl && <button onClick={() => {stopBrowserAi();setVideoUrl("");setVideoName("");setVideoFile(null);setAnalysisState("idle");setAnalysisResult(null);setIsPlaying(false);}}>REMOVE</button>}
             </div>
             <div className="live-insights">
+              {scan.status === "idle" ? <>
+                <b>{selected.label}</b>
+                <div className="scan-controls"><button onClick={() => playScan()}>▶ PLAY SCAN</button></div>
+              </> : <>
               {selected.iconic && <div className="iconic-banner">★ ICONIC #{selected.iconicRank} — {selected.whyIconic}</div>}
               <div className="scan-controls">
                 {scan.status === "running"
@@ -828,17 +841,16 @@ export default function App() {
                   : <button onClick={() => playScan()}>{scan.status === "paused" ? "▶ RESUME SCAN" : scan.status === "done" ? "↻ REPLAY SCAN" : "▶ PLAY SCAN"}</button>}
                 <span>{scanPhase[0]} · {scan.t.toFixed(1)}s / 15s</span>
               </div>
-              <div className="scan-steps">{SCAN_PHASES.map(([label, at]) =>
+              <div className="scan-steps">{SCAN_PHASES.filter(([, at]) => scan.t >= at).map(([label, at]) =>
                 <button key={label} className={scanPhase[0] === label ? "active" : ""} onClick={() => seekScan(at)}>{label}</button>)}</div>
               <p className="scan-phase-text"><em>{scanPhase[0]}</em> {scanPhase[2](selected)}</p>
-              <small className="scan-honest">AI scan timeline — boxes cannot go inside a YouTube video; live boxes work on your own video.</small>
-              <b>LIVE INTELLIGENCE · t={currentTime.toFixed(1)}s</b>
-              {insightsAt(selected, currentTime, liveDetections).map((x, i) => <span key={i}><em>{x.kind.toUpperCase()}</em> {x.text}</span>)}
-              <button onClick={loadStockDemo}>LOAD DEMO VIDEO</button>
-              {selected.videoUrl && <a href={selected.videoUrl} target="_blank" rel="noreferrer">OPEN GOAL #{selected.id} VIDEO LINK</a>}
-              {selected.whyHeIsBest && <div className="why-best"><b>WHY HE IS THE BEST</b><p>{selected.whyHeIsBest}</p></div>}
-              <button className="siuuu-button" onClick={() => { setSiuuu(false); requestAnimationFrame(() => setSiuuu(true)); setTimeout(() => setSiuuu(false), 2600); }}>SIUUU! CELEBRATE</button>
+              <b>LIVE INTELLIGENCE</b>
+              {insightsAt(selected, currentTime, liveDetections).slice(0, SCAN_PHASES.filter(([, at]) => scan.t >= at).length).map((x, i) => <span key={i}><em>{x.kind.toUpperCase()}</em> {x.text}</span>)}
+              {selected.videoUrl && <a href={selected.videoUrl} target="_blank" rel="noreferrer">WATCH ON YOUTUBE</a>}
+              {scan.t >= 13 && selected.whyHeIsBest && <div className="why-best"><b>WHY HE IS THE BEST</b><p>{selected.whyHeIsBest}</p></div>}
+              {scan.t >= 11 && <button className="siuuu-button" onClick={() => { setSiuuu(false); requestAnimationFrame(() => setSiuuu(true)); setTimeout(() => setSiuuu(false), 2600); }}>SIUUU! CELEBRATE</button>}
               {siuuu && <div className="siuuu-pop" aria-live="polite">SIUUU!</div>}
+              </>}
             </div>
             <div className="video-tools">
               <span><Clock3 size={13}/> VIDEO</span><span><Layers3 size={13}/> GOAL</span><span><ShieldCheck size={13}/> FAN SITE</span>
