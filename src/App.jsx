@@ -258,7 +258,7 @@ export default function App() {
   }
   const [activeTab, setActiveTab] = useState("observed");
   const [mobileMenu, setMobileMenu] = useState(false);
-  const [page, setPage] = useState("home");
+  const [page, setPage] = useState(() => window.location.pathname.startsWith("/developer") ? "qa" : "home");
   const [showCount, setShowCount] = useState(100);
   const [siuuu, setSiuuu] = useState(false);
   const [scan, setScan] = useState({ status: "idle", t: 0 });
@@ -958,7 +958,7 @@ export default function App() {
       </section>
 
       </>}
-      {page === "qa" && <section className="content-section" id="dataset-qa">
+      {page === "qa" && <section className="content-section" id="dataset-qa"><div className="iconic-banner">DEVELOPER TOOLS — not part of the fan site. <a href="/" style={{color:"#e6c47e"}}>Back to fan site</a></div>
         <SectionTitle eyebrow="QUALITY CHECK" title="QUALITY CHECK" detail="Check the goal data is clean and complete."/>
         <DatasetQaPanel jobId={analysisResult?.job_id} />
       </section>}
