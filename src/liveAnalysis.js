@@ -14,10 +14,20 @@ export function activeDetections(detections, t, windowSec = 0.26) {
 export const GOAL_CLIP_SECONDS = 15;
 export function goalSegment(url, clipSeconds = GOAL_CLIP_SECONDS) {
   const t = String(url || "").match(/[?&](?:t|start)=(\d+)s?/);
-  const start = t ? Number(t[1]) : 0;
-  const seconds = Math.max(4, Math.min(GOAL_CLIP_SECONDS, clipSeconds || GOAL_CLIP_SECONDS));
-  return { start, end: start + seconds, seconds };
+  const goalAt = t ? Number(t[1]) : 0;
+  // Timestamp marks the goal moment: start 9s before it (approach), end
+  // clipSeconds after it (capped before the next goal in a compilation).
+  const start = Math.max(0, goalAt - 9);
+  const after = Math.max(2, Math.min(6, clipSeconds || 6));
+  const end = goalAt + after;
+  return { start, end, seconds: end - start, goalAt };
 }
+// Scan position (0-15 scale) from the ACTUAL player time — never a free timer.
+export function scanTAt(playerTime, segment) {
+  if (!segment || playerTime == null || playerTime < segment.start) return 0;
+  return Math.max(0, Math.min(15, ((playerTime - segment.start) / segment.seconds) * 15));
+}
+export const SIUU_AT = 9.5; // after goal moment (9s into a full segment)
 export function youtubeEmbed(url, clipSeconds) {
   if (!url) return "";
   const m = String(url).match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{6,})/);

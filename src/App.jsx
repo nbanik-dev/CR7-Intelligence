@@ -8,7 +8,7 @@ import {
   Search, ShieldCheck, SlidersHorizontal, Sparkles, Target, Upload,
   Video, Waves, X, Zap
 } from "lucide-react";
-import { activeDetections, insightsAt, youtubeEmbed } from "./liveAnalysis.js";
+import { activeDetections, insightsAt, youtubeEmbed, goalSegment, scanTAt, SIUU_AT } from "./liveAnalysis.js";
 import { loadBrowserDetector, filterDetections, SimpleTracker, drawDetections } from "./browserDetection.js";
 import {
   Area, AreaChart, CartesianGrid, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis
@@ -91,7 +91,7 @@ function PitchMap({ activeGoal, scan, localMode, liveBoxes = [] }) {
   const f = b[0] === a[0] ? 0 : Math.min(1, Math.max(0,(t-a[0])/(b[0]-a[0])));
   const pos = i => a[i] + (b[i]-a[i])*f;
   const [ax,ay,dx,dy,kx,ky,bx,by] = [pos(1),pos(2),pos(3),pos(4),pos(5),pos(6),pos(7),pos(8)];
-  const phase = localMode ? "YOUR VIDEO" : t >= 13 ? "CELEBRATION" : t >= 11 ? "GOAL!" : t >= 8 ? "BALL PATH" : t >= 4 ? "CONTACT / SHOT" : scan?.status === "idle" ? "PRESS PLAY SCAN" : "APPROACH / RUN-UP";
+  const phase = localMode ? "YOUR VIDEO" : t >= 12 ? "CELEBRATION" : t >= 9.5 ? "GOAL!" : t >= 8.5 ? "BALL PATH" : t >= 7.5 ? "CONTACT / SHOT" : scan?.status === "idle" ? "PRESS PLAY SCAN" : "APPROACH / RUN-UP";
   return <div className="pitch-wrap">
     <div className="pitch-toolbar">
       <span className="live-label"><i /> LIVE TACTICAL VIEW · {phase}</span>
@@ -273,10 +273,10 @@ export default function App() {
   }
   const SCAN_PHASES = [
     ["APPROACH / RUN-UP", 0, g => `Seen: ${g.club} vs ${g.opponent}, minute ${g.minute}', ${g.competition}. Approach and body shape set up the ${String(g.type).toLowerCase()} finish.`],
-    ["CONTACT / SHOT", 4, g => `Seen: ${g.type} contact (${g.goalType || g.situation})${g.assist ? `, assist by ${g.assist}` : ""}. Guess: early contact can beat the keeper before he sets.`],
-    ["BALL PATH", 8, g => `Ball path guess from shot type and score state ${g.scoreAtGoal || g.result || "the match"} — simple guide, not tracking.`],
-    ["GOAL", 11, g => `Goal #${g.id} confirmed in archive. Result ${g.result || "confirmed"}. ${g.whyIconic || ""}`],
-    ["CELEBRATION / VERDICT", 13, g => g.whyHeIsBest || "Facts above, guesses labelled."],
+    ["CONTACT / SHOT", 7.5, g => `Seen: ${g.type} contact (${g.goalType || g.situation})${g.assist ? `, assist by ${g.assist}` : ""}. Guess: early contact can beat the keeper before he sets.`],
+    ["BALL PATH", 8.5, g => `Ball path guess from shot type and score state ${g.scoreAtGoal || g.result || "the match"} — simple guide, not tracking.`],
+    ["GOAL", 9.5, g => `Goal #${g.id} confirmed in archive. Result ${g.result || "confirmed"}. ${g.whyIconic || ""}`],
+    ["CELEBRATION / VERDICT", 12, g => g.whyHeIsBest || "Facts above, guesses labelled."],
   ];
   const scanPhase = [...SCAN_PHASES].reverse().find(([, at]) => scan.t >= at) || SCAN_PHASES[0];
   function stopScanTimer() { if (scanRef.current.timer) clearInterval(scanRef.current.timer); scanRef.current.timer = 0; }
@@ -289,15 +289,15 @@ export default function App() {
     setScan({ status: "running", t });
     scanRef.current.timer = setInterval(() => {
       t = Math.min(15, +(t + 0.1 * 15 / (scanRef.current.clipSeconds || 15)).toFixed(2));
-      if (t >= 11 && !scanRef.current.celebrated) { scanRef.current.celebrated = true; setSiuuu(true); setTimeout(() => setSiuuu(false), 2600); }
+      if (t >= SIUU_AT && !scanRef.current.celebrated) { scanRef.current.celebrated = true; setSiuuu(true); setTimeout(() => setSiuuu(false), 2600); }
       if (t >= 15) { stopScanTimer(); setScan({ status: "done", t: 15 }); setEmbedOn(false); setNotice("Goal clip finished — tap REPLAY GOAL to watch again."); }
       else setScan({ status: "running", t });
     }, 100);
   }
   function ytCommand(func) { const pl = ytPlayerRef.current; try { if (pl?.[func]) { pl[func](); return; } } catch {} const f = document.getElementById("goal-youtube-player"); f?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args: [] }), "*"); }
   function pauseScan() { stopScanTimer(); setScan(v => ({ status: "paused", t: v.t })); ytCommand("pauseVideo"); }
-  function resumeScan() { if (!embedOn) setEmbedOn(true); ytCommand("playVideo"); playScan(); }
-  function seekScan(t) { stopScanTimer(); if (t < 11) scanRef.current.celebrated = false; setScan({ status: "paused", t }); }
+  function resumeScan() { if (!embedOn) setEmbedOn(true); else ytCommand("playVideo"); }
+  function seekScan(t) { stopScanTimer(); if (t < SIUU_AT) scanRef.current.celebrated = false; setScan({ status: "paused", t }); const seg = goalSegment(selected?.videoUrl, selected?.clipSeconds); try { ytPlayerRef.current?.seekTo(seg.start + (t / 15) * seg.seconds, true); ytPlayerRef.current?.pauseVideo(); } catch {} }
   const [videoUrl, setVideoUrl] = useState("");
   const [videoName, setVideoName] = useState("");
   const [videoFile, setVideoFile] = useState(null);
@@ -459,14 +459,18 @@ export default function App() {
   useEffect(() => {
     if (!embedOn || embedBlocked) return;
     let player;
-    let scanStarted = false;
-    const startScanOnce = () => { if (!scanStarted) { scanStarted = true; playScan(0); } };
-    const fallback = setTimeout(startScanOnce, 3000);
-    const init = () => { if (window.YT?.Player && document.getElementById("goal-youtube-player")) player = ytPlayerRef.current = new window.YT.Player("goal-youtube-player", { events: { onStateChange: e => { if (e.data === 1) { clearTimeout(fallback); startScanOnce(); } if (e.data === 2) { stopScanTimer(); setScan(v => v.status === "running" ? { status: "paused", t: v.t } : v); } if (e.data === 0) { clearTimeout(fallback); stopScanTimer(); setScan({ status: "done", t: 15 }); setEmbedOn(false); } }, onError: () => { clearTimeout(fallback); setEmbedBlocked(true); setEmbedOn(false); } } }); };
+    const seg = goalSegment(selected?.videoUrl, selected?.clipSeconds);
+    const syncFromPlayer = () => { try { const cur = player?.getCurrentTime?.(); if (cur == null) return; const t = scanTAt(cur, seg);
+      if (cur >= seg.goalAt + 0.5 && !scanRef.current.celebrated) { scanRef.current.celebrated = true; setSiuuu(true); setTimeout(() => setSiuuu(false), 2600); }
+      setScan({ status: "running", t }); } catch {} };
+    const init = () => { if (window.YT?.Player && document.getElementById("goal-youtube-player")) player = ytPlayerRef.current = new window.YT.Player("goal-youtube-player", { events: { onStateChange: e => {
+      if (e.data === 1) { stopScanTimer(); syncFromPlayer(); scanRef.current.timer = setInterval(syncFromPlayer, 200); }
+      if (e.data === 2 || e.data === 3) { stopScanTimer(); setScan(v => v.status === "running" ? { status: "paused", t: v.t } : v); }
+      if (e.data === 0) { stopScanTimer(); setScan({ status: "done", t: 15 }); setEmbedOn(false); } }, onError: () => { stopScanTimer(); setEmbedBlocked(true); setEmbedOn(false); } } }); };
     if (window.YT?.Player) init();
     else { const prev = window.onYouTubeIframeAPIReady; window.onYouTubeIframeAPIReady = () => { prev?.(); init(); };
       if (!document.querySelector('script[src*="youtube.com/iframe_api"]')) { const sc = document.createElement("script"); sc.src = "https://www.youtube.com/iframe_api"; document.body.appendChild(sc); } }
-    return () => { clearTimeout(fallback); try { player?.destroy?.(); } catch {} };
+    return () => { stopScanTimer(); try { player?.destroy?.(); } catch {} };
   }, [embedOn, embedBlocked, selectedId]);
   const loadedCount = goals.filter(g => !g.isDemo).length;
   // Auto-start the AI scan for EVERY goal (not just #991) whenever a goal is
@@ -915,8 +919,8 @@ export default function App() {
               <b>LIVE INTELLIGENCE</b>
               {insightsAt(selected, currentTime, liveDetections).slice(0, SCAN_PHASES.filter(([, at]) => scan.t >= at).length).map((x, i) => <span key={i}><em>{x.kind.toUpperCase()}</em> {x.text}</span>)}
               {selected.videoUrl && <a href={selected.videoUrl} target="_blank" rel="noreferrer">WATCH ON YOUTUBE</a>}
-              {scan.t >= 13 && selected.whyHeIsBest && <div className="why-best"><b>WHY HE IS THE BEST</b><p>{selected.whyHeIsBest}</p></div>}
-              {scan.t >= 11 && <button className="siuuu-button" onClick={() => { setSiuuu(false); requestAnimationFrame(() => setSiuuu(true)); setTimeout(() => setSiuuu(false), 2600); }}>SIUUU! CELEBRATE</button>}
+              {scan.t >= 12 && selected.whyHeIsBest && <div className="why-best"><b>WHY HE IS THE BEST</b><p>{selected.whyHeIsBest}</p></div>}
+              {scan.t >= SIUU_AT && <button className="siuuu-button" onClick={() => { setSiuuu(false); requestAnimationFrame(() => setSiuuu(true)); setTimeout(() => setSiuuu(false), 2600); }}>SIUUU! CELEBRATE</button>}
               {siuuu && <div className="siuuu-pop" aria-live="polite">SIUUU!</div>}
               </>}
             </div>}
