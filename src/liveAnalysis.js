@@ -12,16 +12,17 @@ export function activeDetections(detections, t, windowSec = 0.26) {
 }
 
 export const GOAL_CLIP_SECONDS = 15;
-export function goalSegment(url) {
+export function goalSegment(url, clipSeconds = GOAL_CLIP_SECONDS) {
   const t = String(url || "").match(/[?&](?:t|start)=(\d+)s?/);
   const start = t ? Number(t[1]) : 0;
-  return { start, end: start + GOAL_CLIP_SECONDS };
+  const seconds = Math.max(4, Math.min(GOAL_CLIP_SECONDS, clipSeconds || GOAL_CLIP_SECONDS));
+  return { start, end: start + seconds, seconds };
 }
-export function youtubeEmbed(url) {
+export function youtubeEmbed(url, clipSeconds) {
   if (!url) return "";
   const m = String(url).match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{6,})/);
   if (!m) return "";
-  const { start, end } = goalSegment(url);
+  const { start, end } = goalSegment(url, clipSeconds);
   // One goal only: end stops the compilation at this goal's segment.
   return `https://www.youtube-nocookie.com/embed/${m[1]}?playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&autoplay=1&enablejsapi=1&start=${start}&end=${end}`;
 }

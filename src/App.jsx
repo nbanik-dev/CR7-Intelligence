@@ -280,7 +280,7 @@ export default function App() {
     let t = start;
     setScan({ status: "running", t });
     scanRef.current.timer = setInterval(() => {
-      t = Math.min(15, +(t + 0.1).toFixed(2));
+      t = Math.min(15, +(t + 0.1 * 15 / (scanRef.current.clipSeconds || 15)).toFixed(2));
       if (t >= 11 && !scanRef.current.celebrated) { scanRef.current.celebrated = true; setSiuuu(true); setTimeout(() => setSiuuu(false), 2600); }
       if (t >= 15) { stopScanTimer(); setScan({ status: "done", t: 15 }); setEmbedOn(false); setNotice("Goal clip finished — tap REPLAY GOAL to watch again."); }
       else setScan({ status: "running", t });
@@ -322,12 +322,16 @@ export default function App() {
   useEffect(() => {
     fetch("/cr7_goals_991.json").then(r => r.ok ? r.json() : []).then(rows => {
       if (!rows.length) return;
+      const startsByVideo = {};
+      for (const r of rows) { const vid = (r.video_url.match(/[?&]v=([\w-]+)/) || [])[1]; const ts = Number((r.video_url.match(/[?&]t=(\d+)/) || [])[1] || 0); (startsByVideo[vid] ||= []).push(ts); }
+      Object.values(startsByVideo).forEach(a => a.sort((x, y) => x - y));
+      const clipSecondsFor = r => { const vid = (r.video_url.match(/[?&]v=([\w-]+)/) || [])[1]; const ts = Number((r.video_url.match(/[?&]t=(\d+)/) || [])[1] || 0); const next = (startsByVideo[vid] || []).find(x => x > ts); return next ? Math.max(4, Math.min(15, next - ts - 1)) : 15; };
       const mapped = rows.map(r => ({
         id: r.goal_number, label: `Goal #${r.goal_number} vs ${r.opponent}`,
         date: r.date, season: r.season, club: r.team, opponent: r.opponent,
         competition: r.competition, minute: r.minute, type: r.body_part,
         goalType: r.goal_type, assist: r.assist, shirt: r.shirt_number,
-        scoreAtGoal: r.score_at_goal, result: r.result, videoUrl: r.video_url,
+        scoreAtGoal: r.score_at_goal, result: r.result, videoUrl: r.video_url, clipSeconds: clipSecondsFor(r),
         iconic: !!r.iconic, iconicRank: r.iconic_rank, whyIconic: r.iconic_reason || "",
         intelligence: r.intelligence || null, whyHeIsBest: r.why_he_is_best || r.intelligence?.why_he_is_best || "",
         situation: r.goal_type,
@@ -448,7 +452,7 @@ export default function App() {
   useEffect(() => {
     // Scan must NOT start before the video plays: reset on goal/page change,
     // start only from the PLAY tap / YouTube PLAYING event below.
-    stopScanTimer(); scanRef.current.celebrated = false; setScan({ status: "idle", t: 0 });
+    stopScanTimer(); scanRef.current.celebrated = false; scanRef.current.clipSeconds = selected?.clipSeconds || 15; setScan({ status: "idle", t: 0 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedId, page]);
   const filteredGoals = useMemo(() => goals.filter(g => {
@@ -841,7 +845,7 @@ export default function App() {
             <div className="video-stage">
               {page === "livebox" && videoUrl ? <div className="live-stage"><video ref={videoRef} src={videoUrl} crossOrigin="anonymous" autoPlay muted loop playsInline preload="auto" controls onPlay={() => { setIsPlaying(true); if (!browserAiRef.current.suppressed) startBrowserAi(); }} onPause={() => setIsPlaying(false)} onTimeUpdate={e => setCurrentTime(e.currentTarget.currentTime)} /><canvas ref={canvasRef} className="live-overlay"/></div> :
                 page === "lab" && selected.videoUrl ? <div className="scan-stage">
-                  {embedOn && !embedBlocked && !EMBED_BLOCKED_IDS.has(youtubeId(selected.videoUrl)) ? <iframe key={selected.id} id="goal-youtube-player" className="goal-embed" src={youtubeEmbed(selected.videoUrl)} title={`Goal #${selected.id} video`} allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowFullScreen /> :
+                  {embedOn && !embedBlocked && !EMBED_BLOCKED_IDS.has(youtubeId(selected.videoUrl)) ? <iframe key={selected.id} id="goal-youtube-player" className="goal-embed" src={youtubeEmbed(selected.videoUrl, selected.clipSeconds)} title={`Goal #${selected.id} video`} allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowFullScreen /> :
                   <div className="video-facade">
                     <img src={youtubeThumb(selected.videoUrl)} alt={`Goal #${selected.id} vs ${selected.opponent}`} />
                     <div className="video-facade-actions">
