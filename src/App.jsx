@@ -834,11 +834,7 @@ export default function App() {
           </button>
           <span className="goal-actions-status">{browserAi.status === "running" ? `Live · ${browserAi.count} box(es) · ~${browserAi.fps} fps` : browserAi.status === "error" ? "Load failed — retry" : videoUrl ? "Ready" : "Load a video or demo first"}</span>
         </div>
-
-        <div className="demo-video-panel">
-          <div className="panel-topline"><div><Video size={15}/> <span>DEMO VIDEO</span></div><span className="panel-index">TRY LIVE AI BOX</span></div>
-          <video className="demo-video" src="/demo-video.mp4" poster="/demo-poster.jpg" autoPlay muted loop playsInline controls preload="auto" />
-        </div></>}
+</>}
         <div className="analysis-grid">
           <div className="video-panel" id="goal-player">
             <div className="panel-topline"><div><Video size={15}/> <span>{page === "livebox" ? "YOUR VIDEO" : "GOAL VIDEO"}</span></div><span className="panel-index">01 / VIDEO</span></div>
