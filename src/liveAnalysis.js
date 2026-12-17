@@ -12,9 +12,20 @@ export function activeDetections(detections, t, windowSec = 0.26) {
 }
 
 export const GOAL_CLIP_SECONDS = 18;
+export const SIUU_AT = 9.5; // scan-scale goal moment
+// Hand-checked segment overrides (boss QA, frame-checked): source timestamp
+// is NOT always clip start. Goal #991: t=1084 is already AFTER the goal
+// (ball in net ~1079.8, crowd/replay after) — old segment 1082-1100 showed
+// crowd while scan/tactics played approach/shot. Real segment below.
+const SEGMENT_OVERRIDES = {
+  "ziCibhCGvfk:1084": { start: 1075, end: 1095, goalTime: 1079.8 },
+};
 export function goalSegment(url, clipSeconds = 16) {
   const t = String(url || "").match(/[?&](?:t|start)=(\d+)s?/);
   const goalAt = t ? Number(t[1]) : 0;
+  const vid = (String(url || "").match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{6,})/) || [])[1];
+  const ov = SEGMENT_OVERRIDES[`${vid}:${goalAt}`];
+  if (ov) return { ...ov, seconds: ov.end - ov.start, goalAt };
   // Source timestamp marks the START of the goal clip/build-up, not the goal
   // moment (boss QA: ending at t+6 cut videos before the goal). Start just
   // before it and run long enough to include goal + celebration, capped
@@ -22,28 +33,39 @@ export function goalSegment(url, clipSeconds = 16) {
   const start = Math.max(0, goalAt - 2);
   const after = Math.max(4, Math.min(16, clipSeconds || 16));
   const end = goalAt + after;
-  return { start, end, seconds: end - start, goalAt };
+  const seconds = end - start;
+  return { start, end, seconds, goalAt, goalTime: start + (SIUU_AT / 15) * seconds };
 }
 // Scan position (0-15 scale) from the ACTUAL player time — never a free timer.
+// Piecewise so the real goal moment always lands at SIUU_AT (9.5): approach/
+// contact/ball-path before it, celebration after — tactics share this clock.
 export function scanTAt(playerTime, segment) {
-  if (!segment || playerTime == null || playerTime < segment.start) return 0;
-  return Math.max(0, Math.min(15, ((playerTime - segment.start) / segment.seconds) * 15));
+  if (!segment || playerTime == null || playerTime <= segment.start) return 0;
+  if (playerTime >= segment.end) return 15;
+  const gt = segment.goalTime ?? (segment.start + (SIUU_AT / 15) * segment.seconds);
+  if (playerTime <= gt) return ((playerTime - segment.start) / Math.max(0.1, gt - segment.start)) * SIUU_AT;
+  return SIUU_AT + ((playerTime - gt) / Math.max(0.1, segment.end - gt)) * (15 - SIUU_AT);
 }
-export const SIUU_AT = 9.5; // scan-scale goal moment (63% of segment)
+export function scanPlayerTime(scanT, segment) {
+  const gt = segment.goalTime ?? (segment.start + (SIUU_AT / 15) * segment.seconds);
+  if (scanT <= SIUU_AT) return segment.start + (scanT / SIUU_AT) * (gt - segment.start);
+  return gt + ((scanT - SIUU_AT) / (15 - SIUU_AT)) * (segment.end - gt);
+}
 // Single phase clock shared by scan HUD, intelligence and tactical pitch.
 export const SCAN_PHASE_AT = [["APPROACH / RUN-UP",0],["CONTACT / SHOT",7.5],["BALL PATH",8.5],["GOAL",9.5],["CELEBRATION / VERDICT",12]];
 export function scanPhaseAt(t){ let cur=SCAN_PHASE_AT[0][0]; for(const [label,at] of SCAN_PHASE_AT) if(t>=at) cur=label; return cur; }
 // Player time at which SIUU fires — always inside the segment, even for
 // shortened compilation clips (previously goalAt+9 was past the end for
 // 95 goals, so SIUU/GOAL never fired or fired out of sync).
-export function siuuPlayerTime(segment){ return segment.start + (SIUU_AT/15)*segment.seconds; }
-export function youtubeEmbed(url, clipSeconds) {
+export function siuuPlayerTime(segment){ return segment.goalTime ?? (segment.start + (SIUU_AT/15)*segment.seconds); }
+export function youtubeEmbed(url, clipSeconds, nonce = 0) {
   if (!url) return "";
   const m = String(url).match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{6,})/);
   if (!m) return "";
   const { start, end } = goalSegment(url, clipSeconds);
   // One goal only: end stops the compilation at this goal's segment.
-  return `https://www.youtube-nocookie.com/embed/${m[1]}?playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&autoplay=1&enablejsapi=1&start=${start}&end=${end}`;
+  // nonce cache-busts replay remounts so player cannot resume from 0:00.
+  return `https://www.youtube-nocookie.com/embed/${m[1]}?playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&autoplay=1&enablejsapi=1&start=${start}&end=${end}${nonce ? `&_r=${nonce}` : ""}`;
 }
 
 export function insightsAt(goal, t, detections) {

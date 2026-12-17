@@ -8,7 +8,7 @@ import {
   Search, ShieldCheck, SlidersHorizontal, Sparkles, Target, Upload,
   Video, Waves, X, Zap
 } from "lucide-react";
-import { activeDetections, insightsAt, youtubeEmbed, goalSegment, scanTAt, scanPhaseAt, tacticalScenario, SIUU_AT } from "./liveAnalysis.js";
+import { activeDetections, insightsAt, youtubeEmbed, goalSegment, scanTAt, scanPlayerTime, scanPhaseAt, tacticalScenario, SIUU_AT } from "./liveAnalysis.js";
 import { loadBrowserDetector, filterDetections, SimpleTracker, drawDetections } from "./browserDetection.js";
 import {
   Area, AreaChart, CartesianGrid, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis
@@ -293,40 +293,17 @@ export default function App() {
   function pauseScan() { stopScanTimer(); setScan(v => ({ status: "paused", t: v.t })); ytCommand("pauseVideo"); }
   function resumeScan() { if (!embedOn) setEmbedOn(true); else ytCommand("playVideo"); }
   function replayGoal() {
+    // Boss QA: replay still restarted from video beginning via player API.
+    // Always destroy player + remount iframe (new key + cache-bust nonce)
+    // with start/end segment params — never seek/loadVideoById.
     stopScanTimer(); scanRef.current.celebrated = false; setSiuuu(false);
     setScan({ status: "idle", t: 0 }); setEmbedBlocked(false);
-    const seg = goalSegment(selected?.videoUrl, selected?.clipSeconds);
-    const pl = ytPlayerRef.current;
-    const vid = youtubeId(selected?.videoUrl);
-    // Boss QA: seekTo() on an ENDED player (embed has an `end` param)
-    // restarts the whole video from 0:00, not the goal segment.
-    // loadVideoById with start/end reloads exactly the goal segment.
-    if (embedOn && vid && pl?.loadVideoById) {
-      try {
-        pl.loadVideoById({ videoId: vid, startSeconds: seg.start, endSeconds: seg.end });
-        if (scanRef.current.sync) { stopScanTimer(); scanRef.current.timer = setInterval(scanRef.current.sync, 100); }
-        setNotice("Replaying goal — AI scan restarting with the video.");
-        // Verify the player really landed at the segment start; if it
-        // restarted from the beginning, force a fresh iframe instead.
-        setTimeout(() => {
-          try {
-            const cur = ytPlayerRef.current?.getCurrentTime?.();
-            if (cur != null && seg.start > 2 && cur < seg.start - 2) {
-              ytPlayerRef.current = null; setEmbedOn(false);
-              setTimeout(() => { setEmbedNonce(n => n + 1); setEmbedOn(true); }, 60);
-            }
-          } catch {}
-        }, 1500);
-        return;
-      } catch {}
-    }
-    // Force a fresh iframe (new key) so autoplay restarts the segment from
-    // the beginning; scan starts on the YouTube PLAYING event.
+    try { ytPlayerRef.current?.destroy?.(); } catch {}
     ytPlayerRef.current = null; setEmbedOn(false);
-    setTimeout(() => { setEmbedNonce(n => n + 1); setEmbedOn(true); }, 60);
+    setTimeout(() => { setEmbedNonce(n => n + 1); setEmbedOn(true); }, 120);
     setNotice("Replaying goal — AI scan restarting with the video.");
   }
-  function seekScan(t) { stopScanTimer(); if (t < SIUU_AT) scanRef.current.celebrated = false; setScan({ status: "paused", t }); const seg = goalSegment(selected?.videoUrl, selected?.clipSeconds); try { ytPlayerRef.current?.seekTo(seg.start + (t / 15) * seg.seconds, true); ytPlayerRef.current?.pauseVideo(); } catch {} }
+  function seekScan(t) { stopScanTimer(); if (t < SIUU_AT) scanRef.current.celebrated = false; setScan({ status: "paused", t }); const seg = goalSegment(selected?.videoUrl, selected?.clipSeconds); try { ytPlayerRef.current?.seekTo(scanPlayerTime(t, seg), true); ytPlayerRef.current?.pauseVideo(); } catch {} }
   const [videoUrl, setVideoUrl] = useState("");
   const [videoName, setVideoName] = useState("");
   const [videoFile, setVideoFile] = useState(null);
@@ -903,7 +880,7 @@ export default function App() {
             <div className="video-stage">
               {page === "livebox" && videoUrl ? <div className="live-stage"><video ref={videoRef} src={videoUrl} crossOrigin="anonymous" autoPlay muted loop playsInline preload="auto" controls onPlay={() => { setIsPlaying(true); if (!browserAiRef.current.suppressed) startBrowserAi(); }} onPause={() => setIsPlaying(false)} onTimeUpdate={e => setCurrentTime(e.currentTarget.currentTime)} /><canvas ref={canvasRef} className="live-overlay"/></div> :
                 page === "lab" && selected.videoUrl ? <div className="scan-stage">
-                  {embedOn && !embedBlocked && !EMBED_BLOCKED_IDS.has(youtubeId(selected.videoUrl)) ? <iframe key={`${selected.id}-${embedNonce}`} id="goal-youtube-player" className="goal-embed" src={youtubeEmbed(selected.videoUrl, selected.clipSeconds)} title={`Goal #${selected.id} video`} allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowFullScreen /> :
+                  {embedOn && !embedBlocked && !EMBED_BLOCKED_IDS.has(youtubeId(selected.videoUrl)) ? <iframe key={`${selected.id}-${embedNonce}`} id="goal-youtube-player" className="goal-embed" src={youtubeEmbed(selected.videoUrl, selected.clipSeconds, embedNonce)} title={`Goal #${selected.id} video`} allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowFullScreen /> :
                   <div className="video-facade">
                     <img src={youtubeThumb(selected.videoUrl)} alt={`Goal #${selected.id} vs ${selected.opponent}`} />
                     <div className="video-facade-actions">
