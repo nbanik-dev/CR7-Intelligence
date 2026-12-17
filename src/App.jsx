@@ -377,7 +377,7 @@ export default function App() {
     } catch (e) {
       s.starting = false;
       setBrowserAi({ status: "error", count: 0, fps: 0 });
-      setNotice("AI could not load. Check your internet and try again.");
+      setNotice("Live AI Box could not load (slow network or phone GPU). Tap Live AI Box again to retry — demo video keeps playing.");
       return;
     }
     s.starting = false;

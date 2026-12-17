@@ -7,10 +7,19 @@ export function loadBrowserDetector() {
   if (!detectorPromise) {
     detectorPromise = (async () => {
       const tf = await import("@tensorflow/tfjs");
-      await tf.ready();
       const cocoSsd = await import("@tensorflow-models/coco-ssd");
-      // lite_mobilenet_v2 = fastest variant, best for live phone playback
-      return cocoSsd.load({ base: "lite_mobilenet_v2" });
+      const load = () => Promise.race([
+        cocoSsd.load({ base: "lite_mobilenet_v2" }),
+        new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 45000)),
+      ]);
+      try {
+        await tf.ready();
+        return await load();
+      } catch (firstError) {
+        // WebGL fails on some phones/browsers: fall back to CPU and retry once.
+        try { await tf.setBackend("cpu"); await tf.ready(); } catch { /* keep original error path */ }
+        return load();
+      }
     })();
     detectorPromise.catch(() => { detectorPromise = null; });
   }
