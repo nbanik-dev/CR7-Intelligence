@@ -255,7 +255,33 @@ export default function App() {
   const [page, setPage] = useState("home");
   const [showCount, setShowCount] = useState(100);
   const [siuuu, setSiuuu] = useState(false);
+  const [scan, setScan] = useState({ status: "idle", t: 0 });
+  const scanRef = useRef({ timer: 0, celebrated: false });
   function goPage(next) { setPage(next); setMobileMenu(false); setShowCount(100); window.scrollTo({ top: 0, behavior: "smooth" }); }
+  const SCAN_PHASES = [
+    ["APPROACH / RUN-UP", 0, g => `Observed: ${g.club} vs ${g.opponent}, minute ${g.minute}', ${g.competition}. Approach and body shape set up the ${String(g.type).toLowerCase()} finish.`],
+    ["CONTACT / SHOT", 4, g => `Observed: ${g.type} contact (${g.goalType || g.situation})${g.assist ? `, assist by ${g.assist}` : ""}. Inferred: early contact can beat the keeper before he sets.`],
+    ["BALL PATH", 8, g => `Inferred ball path from shot type and score state ${g.scoreAtGoal || "—"} — timeline reconstruction, not frame tracking inside YouTube.`],
+    ["GOAL", 11, g => `Goal #${g.id} confirmed in archive. Result ${g.result || "—"}. ${g.whyIconic || ""}`],
+    ["CELEBRATION / VERDICT", 13, g => g.whyHeIsBest || "Evidence first: observed facts above, inference labelled."],
+  ];
+  const scanPhase = [...SCAN_PHASES].reverse().find(([, at]) => scan.t >= at) || SCAN_PHASES[0];
+  function stopScanTimer() { if (scanRef.current.timer) clearInterval(scanRef.current.timer); scanRef.current.timer = 0; }
+  function playScan(from = null) {
+    stopScanTimer();
+    const start = from !== null ? from : (scan.status === "paused" ? scan.t : 0);
+    if (start === 0) scanRef.current.celebrated = false;
+    let t = start;
+    setScan({ status: "running", t });
+    scanRef.current.timer = setInterval(() => {
+      t = Math.min(15, +(t + 0.1).toFixed(2));
+      if (t >= 11 && !scanRef.current.celebrated) { scanRef.current.celebrated = true; setSiuuu(true); setTimeout(() => setSiuuu(false), 2600); }
+      if (t >= 15) { stopScanTimer(); setScan({ status: "done", t: 15 }); }
+      else setScan({ status: "running", t });
+    }, 100);
+  }
+  function pauseScan() { stopScanTimer(); setScan(v => ({ status: "paused", t: v.t })); }
+  function seekScan(t) { stopScanTimer(); if (t < 11) scanRef.current.celebrated = false; setScan({ status: "paused", t }); }
   const [videoUrl, setVideoUrl] = useState("");
   const [videoName, setVideoName] = useState("");
   const [videoFile, setVideoFile] = useState(null);
@@ -387,6 +413,7 @@ export default function App() {
 
   const selected = goals.find(g => String(g.id) === String(selectedId)) || goals[0];
   const loadedCount = goals.filter(g => !g.isDemo).length;
+  useEffect(() => { stopScanTimer(); scanRef.current.celebrated = false; setScan({ status: "idle", t: 0 }); }, [selectedId]);
   const filteredGoals = useMemo(() => goals.filter(g => {
     const text = `${g.id} ${g.label} ${g.club} ${g.opponent} ${g.competition} ${g.date} ${g.season}`.toLowerCase();
     return text.includes(query.toLowerCase()) &&
@@ -723,7 +750,7 @@ export default function App() {
           <p>Explore the movement, space and science behind every finish. A visual football intelligence experience inspired by an extraordinary career.</p>
           <div className="welcome-actions">
             <button onClick={() => goPage("lab")} className="gold-button">ENTER GOAL LAB <ArrowUpRight size={15}/></button>
-            <span className="project-note"><Sparkles size={14}/> 991 GOAL AMBITION</span>
+            <button onClick={() => goPage("iconic")} className="gold-button iconic-home-button">★ ICONIC 60 <ArrowUpRight size={15}/></button><span className="project-note"><Sparkles size={14}/> 991 GOAL AMBITION</span>
           </div>
         </div>
         <div className="hero-art" aria-label="Abstract CR7 number artwork">
@@ -761,7 +788,15 @@ export default function App() {
             <div className="panel-topline"><div><Video size={15}/> <span>ORIGINAL FOOTAGE</span></div><span className="panel-index">01 / VIDEO</span></div>
             <div className="video-stage">
               {videoUrl ? <div className="live-stage"><video ref={videoRef} src={videoUrl} controls onPlay={() => setIsPlaying(true)} onPause={() => setIsPlaying(false)} onTimeUpdate={e => setCurrentTime(e.currentTarget.currentTime)} /><canvas ref={canvasRef} className="live-overlay"/></div> :
-                selected.videoUrl ? <iframe className="goal-embed" src={youtubeEmbed(selected.videoUrl)} title={`Goal #${selected.id} video`} allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowFullScreen /> :
+                selected.videoUrl ? <div className="scan-stage">
+                  <iframe className="goal-embed" src={youtubeEmbed(selected.videoUrl)} title={`Goal #${selected.id} video`} allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowFullScreen />
+                  <div className={`scan-hud ${scan.status}`} aria-hidden="true">
+                    <span className="scan-corner tl"/><span className="scan-corner tr"/><span className="scan-corner bl"/><span className="scan-corner br"/>
+                    {scan.status !== "idle" && <span className="scan-line" style={{ top: `${8 + (scan.t / 15) * 80}%` }}/>}
+                    <span className="scan-chip">{scan.status === "running" ? "● AI SCANNING" : scan.status === "done" ? "✓ SCAN COMPLETE" : "AI SCAN READY"} · {scanPhase[0]}</span>
+                    <span className="scan-progress"><i style={{ width: `${(scan.t / 15) * 100}%` }}/></span>
+                  </div>
+                </div> :
                 <div className="video-empty">
                   <div className="play-emblem"><Play size={25} fill="currentColor"/></div>
                   <b>YOUR VIDEO, YOUR ANALYSIS</b>
@@ -775,6 +810,17 @@ export default function App() {
               {videoUrl && <button onClick={() => {stopBrowserAi();setVideoUrl("");setVideoName("");setVideoFile(null);setAnalysisState("idle");setAnalysisResult(null);setIsPlaying(false);}}>REMOVE</button>}
             </div>
             <div className="live-insights">
+              {selected.iconic && <div className="iconic-banner">★ ICONIC #{selected.iconicRank} — {selected.whyIconic}</div>}
+              <div className="scan-controls">
+                {scan.status === "running"
+                  ? <button onClick={pauseScan}>❚❚ PAUSE SCAN</button>
+                  : <button onClick={() => playScan()}>{scan.status === "paused" ? "▶ RESUME SCAN" : scan.status === "done" ? "↻ REPLAY SCAN" : "▶ PLAY SCAN"}</button>}
+                <span>{scanPhase[0]} · {scan.t.toFixed(1)}s / 15s</span>
+              </div>
+              <div className="scan-steps">{SCAN_PHASES.map(([label, at]) =>
+                <button key={label} className={scanPhase[0] === label ? "active" : ""} onClick={() => seekScan(at)}>{label}</button>)}</div>
+              <p className="scan-phase-text"><em>{scanPhase[0]}</em> {scanPhase[2](selected)}</p>
+              <small className="scan-honest">Synced AI intelligence timeline over the goal video — no detection boxes inside YouTube (YouTube does not allow frame access). Live box AI works on local / stock demo video below.</small>
               <b>LIVE INTELLIGENCE · t={currentTime.toFixed(1)}s</b>
               {insightsAt(selected, currentTime, liveDetections).map((x, i) => <span key={i}><em>{x.kind.toUpperCase()}</em> {x.text}</span>)}
               <button onClick={loadStockDemo}>LOAD STOCK DEMO (OVERLAY PROOF)</button>
@@ -958,6 +1004,12 @@ export default function App() {
       </section>}
       {(page === "archive" || page === "iconic") && <section className="content-section" id="archive">
         <SectionTitle eyebrow={page === "iconic" ? "ICONIC 60" : "04 / CAREER ARCHIVE"} title={page === "iconic" ? "★ ICONIC 60" : "991 STORIES. ONE LEGACY."} detail="Build a searchable archive from verified goal records. Imported CSV data is shown as metadata until video analysis is completed."/>
+        {page === "iconic" && <div className="iconic-grid">
+          {goals.filter(g => g.iconic).sort((a, b) => a.iconicRank - b.iconicRank).slice(0, 10).map(g =>
+            <button key={g.id} className="iconic-card" onClick={() => { setSelectedId(g.id); goPage("lab"); }}>
+              <b>★ #{g.iconicRank}</b><span>Goal #{g.id} vs {g.opponent}</span><small>{g.club} · {g.date} · {g.type}</small><small>{g.whyIconic}</small>
+            </button>)}
+        </div>}
         <div className="archive-toolbar">
           <div className="search-field"><Search size={16}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search opponent, team or competition"/></div>
           <div className="filter-field"><Filter size={15}/><select value={clubFilter} onChange={e => setClubFilter(e.target.value)}>{clubs.map(c => <option key={c}>{c}</option>)}</select><ChevronDown size={14}/></div>
