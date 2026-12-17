@@ -258,11 +258,8 @@ export default function App() {
   const scanRef = useRef({ timer: 0, celebrated: false });
   function goPage(next) { setPage(next); setMobileMenu(false); setShowCount(100); window.scrollTo({ top: 0, behavior: "smooth" }); if (next === "livebox" && !videoUrl) loadStockDemo(); if (next === "lab") { setEmbedOn(false); stopScanTimer(); setScan({ status: "idle", t: 0 }); } }
   function changeClubFilter(team) {
+    // Browsing a team stays in Archive — never jump to Goal Lab.
     setClubFilter(team); setIconicOnly(false); setQuery(""); setShowCount(100);
-    if (team !== "All teams") {
-      const first = goals.find(g => g.club === team && g.videoUrl);
-      if (first) selectGoal(first.id);
-    }
   }
   function selectGoal(id) {
     stopBrowserAi();
@@ -1124,7 +1121,7 @@ export default function App() {
         </div>
       </section>}
       {(page === "archive" || page === "iconic") && <section className="content-section" id="archive">
-        <SectionTitle eyebrow={page === "iconic" ? "ICONIC 60" : "ALL GOALS"} title={page === "iconic" ? "★ ICONIC 60" : "991 STORIES. ONE LEGACY."} detail="Search all 991 goals. Tap one to watch it in Goal Lab."/>
+        <SectionTitle eyebrow={page === "iconic" ? "ICONIC 60" : "ALL GOALS"} title={page === "iconic" ? "★ ICONIC 60" : "991 STORIES. ONE LEGACY."} detail="Browse all 991 goals here. Tap a row to select it, then Open in Goal Lab to watch."/>
         {page === "iconic" && <figure className="iconic-hero-photo">
           <img src="/ronaldo-hero.webp" alt="Cristiano Ronaldo dribbling for Al Nassr" loading="lazy" />
           <figcaption>Photo: Mehdi Marizad / Fars Media Corporation, CC BY 4.0, via Wikimedia Commons</figcaption>
@@ -1141,10 +1138,11 @@ export default function App() {
           <button className="import-csv" aria-pressed={iconicOnly} style={iconicOnly ? {background:"rgba(216,182,117,.18)"} : {}} onClick={() => setIconicOnly(v => !v)}>★ ICONIC 60</button>
         </div>
         <div className="archive-table">
-          <div className="archive-head"><span>GOAL ID</span><span>DATE</span><span>TEAM</span><span>OPPONENT</span><span>TYPE</span><span>STATUS</span></div>
-          {filteredGoals.slice(0, showCount).map(g => <button className={`archive-row ${String(g.id) === String(selectedId) ? "current" : ""}`} key={g.id} onClick={() => selectGoal(g.id)}>
-            <b>#{g.id}</b><span>{g.date}</span><span>{g.club}</span><span>{g.opponent}</span><span>{g.type}</span><span className="row-status">{g.iconic ? `★ ICONIC #${g.iconicRank}` : g.isDemo === false ? "METADATA" : "DEMO"} <ArrowUpRight size={12}/></span>
-          </button>)}
+          <div className="archive-head"><span>GOAL ID</span><span>DATE</span><span>TEAM</span><span>OPPONENT</span><span>TYPE</span><span>STATUS</span><span></span></div>
+          {filteredGoals.slice(0, showCount).map(g => <div className={`archive-row ${String(g.id) === String(selectedId) ? "current" : ""}`} key={g.id} onClick={() => setSelectedId(g.id)} role="button" tabIndex={0} onKeyDown={e => { if (e.key === "Enter") setSelectedId(g.id); }}>
+            <b>#{g.id}</b><span>{g.date}</span><span>{g.club}</span><span>{g.opponent}</span><span className="archive-type">{g.type}</span><span className="row-status">{g.iconic ? `★ ICONIC #${g.iconicRank}` : g.isDemo === false ? "METADATA" : "DEMO"}</span>
+            <button className="archive-open" onClick={e => { e.stopPropagation(); selectGoal(g.id); }}>OPEN IN GOAL LAB <ArrowUpRight size={12}/></button>
+          </div>)}
           {!filteredGoals.length && <div className="empty-state">No goals found. Try another search.</div>}
         </div>
         <div className="archive-foot"><span>SHOWING {Math.min(showCount, filteredGoals.length)} OF {filteredGoals.length} RECORDS</span>{showCount < filteredGoals.length && <button className="import-csv" onClick={() => setShowCount(c => c + 100)}>SHOW MORE</button>}<span>{seedStatus || "991 GOALS TOTAL"}</span></div>
