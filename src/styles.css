@@ -252,3 +252,5 @@
 .goal-actions-status{margin-left:2px;color:#858891;font-size:11px}
 .demo-video-panel{padding-bottom:0}
 @media(max-width:600px){.goal-actions{gap:6px}.goal-action{height:32px;padding:0 10px;font-size:10px}.goal-actions-status{flex-basis:100%}}
+
+.video-blocked-note{color:#fff;font-weight:700;background:rgba(0,0,0,.55);padding:8px 14px;border-radius:999px}

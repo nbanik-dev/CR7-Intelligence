@@ -216,6 +216,8 @@ function JerseyHistoryPanel() {
 }
 
 
+const EMBED_BLOCKED_IDS = new Set(["zxM3KzS1LOY", "EDmkXqJYzKk"]); // AFC Hub: embed blocked by rights holder
+function youtubeId(url) { const m = String(url || "").match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{6,})/); return m ? m[1] : ""; }
 function youtubeThumb(url) {
   const m = String(url || "").match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{6,})/);
   return m ? `https://img.youtube.com/vi/${m[1]}/hqdefault.jpg` : "https://commons.wikimedia.org/wiki/Special:FilePath/Cristiano_Ronaldo_with_Al_Nassr,_19_September_2023_-_26.jpg?width=900";
@@ -252,14 +254,15 @@ export default function App() {
   const [siuuu, setSiuuu] = useState(false);
   const [scan, setScan] = useState({ status: "idle", t: 0 });
   const [embedOn, setEmbedOn] = useState(false);
+  const [embedBlocked, setEmbedBlocked] = useState(false);
   const scanRef = useRef({ timer: 0, celebrated: false });
-  function goPage(next) { setPage(next); setMobileMenu(false); setShowCount(100); window.scrollTo({ top: 0, behavior: "smooth" }); if (next === "livebox" && !videoUrl) loadStockDemo(); if (next === "lab" && scan.status === "idle") { setEmbedOn(true); playScan(0); } }
+  function goPage(next) { setPage(next); setMobileMenu(false); setShowCount(100); window.scrollTo({ top: 0, behavior: "smooth" }); if (next === "livebox" && !videoUrl) loadStockDemo(); if (next === "lab" && scan.status === "idle") { setEmbedOn(false); playScan(0); } }
   function selectGoal(id) {
     stopBrowserAi();
     setVideoUrl(""); setVideoName(""); setVideoFile(null); setStockDetections([]);
     setSelectedId(id); setPage("lab"); setMobileMenu(false);
-    setEmbedOn(true); playScan(0);
-    setNotice(`Goal #${id} loaded — video playing, AI scan on.`);
+    setEmbedOn(false); setEmbedBlocked(false); playScan(0);
+    setNotice(`Goal #${id} loaded — AI scan on. Tap PLAY VIDEO to watch.`);
     setTimeout(() => document.getElementById("goal-player")?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
   }
   const SCAN_PHASES = [
@@ -272,7 +275,6 @@ export default function App() {
   const scanPhase = [...SCAN_PHASES].reverse().find(([, at]) => scan.t >= at) || SCAN_PHASES[0];
   function stopScanTimer() { if (scanRef.current.timer) clearInterval(scanRef.current.timer); scanRef.current.timer = 0; }
   function playScan(from = null) {
-    setEmbedOn(true);
     stopScanTimer();
     const start = from !== null ? from : (scan.status === "paused" ? scan.t : 0);
     if (start === 0) scanRef.current.celebrated = false;
@@ -427,6 +429,15 @@ export default function App() {
   const fileRef = useRef(null);
 
   const selected = goals.find(g => String(g.id) === String(selectedId)) || goals[0];
+  useEffect(() => {
+    if (!embedOn || embedBlocked) return;
+    let player;
+    const init = () => { if (window.YT?.Player && document.getElementById("goal-youtube-player")) player = new window.YT.Player("goal-youtube-player", { events: { onError: () => { setEmbedBlocked(true); setEmbedOn(false); } } }); };
+    if (window.YT?.Player) init();
+    else { const prev = window.onYouTubeIframeAPIReady; window.onYouTubeIframeAPIReady = () => { prev?.(); init(); };
+      if (!document.querySelector('script[src*="youtube.com/iframe_api"]')) { const sc = document.createElement("script"); sc.src = "https://www.youtube.com/iframe_api"; document.body.appendChild(sc); } }
+    return () => { try { player?.destroy?.(); } catch {} };
+  }, [embedOn, embedBlocked, selectedId]);
   const loadedCount = goals.filter(g => !g.isDemo).length;
   useEffect(() => { stopScanTimer(); scanRef.current.celebrated = false; setScan({ status: "idle", t: 0 }); }, [selectedId]);
   const filteredGoals = useMemo(() => goals.filter(g => {
@@ -823,15 +834,16 @@ export default function App() {
             <div className="video-stage">
               {page === "livebox" && videoUrl ? <div className="live-stage"><video ref={videoRef} src={videoUrl} crossOrigin="anonymous" autoPlay muted loop playsInline preload="auto" controls onPlay={() => { setIsPlaying(true); if (!browserAiRef.current.suppressed) startBrowserAi(); }} onPause={() => setIsPlaying(false)} onTimeUpdate={e => setCurrentTime(e.currentTarget.currentTime)} /><canvas ref={canvasRef} className="live-overlay"/></div> :
                 page === "lab" && selected.videoUrl ? <div className="scan-stage">
-                  {embedOn ? <iframe key={selected.id} className="goal-embed" src={youtubeEmbed(selected.videoUrl)} title={`Goal #${selected.id} video`} allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowFullScreen /> :
+                  {embedOn && !embedBlocked && !EMBED_BLOCKED_IDS.has(youtubeId(selected.videoUrl)) ? <iframe key={selected.id} id="goal-youtube-player" className="goal-embed" src={youtubeEmbed(selected.videoUrl)} title={`Goal #${selected.id} video`} allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowFullScreen /> :
                   <div className="video-facade">
                     <img src={youtubeThumb(selected.videoUrl)} alt={`Goal #${selected.id} vs ${selected.opponent}`} />
                     <div className="video-facade-actions">
-                      <button onClick={() => { setEmbedOn(true); playScan(0); }}>▶ PLAY VIDEO + AI SCAN</button>
-                      <a href={selected.videoUrl} target="_blank" rel="noreferrer">WATCH ON YOUTUBE</a>
+                      {(embedBlocked || EMBED_BLOCKED_IDS.has(youtubeId(selected.videoUrl)))
+                        ? <><span className="video-blocked-note">This video opens on YouTube</span><a href={selected.videoUrl} target="_blank" rel="noreferrer">▶ WATCH ON YOUTUBE</a><button onClick={() => playScan(0)}>↻ REPLAY AI SCAN</button></>
+                        : <><button onClick={() => { setEmbedOn(true); playScan(0); }}>▶ PLAY VIDEO + AI SCAN</button><a href={selected.videoUrl} target="_blank" rel="noreferrer">WATCH ON YOUTUBE</a></>}
                     </div>
                   </div>}
-                  {embedOn && <button className="video-fallback-link" onClick={() => setEmbedOn(false)}>Video not playing?</button>}
+                  {embedOn && !embedBlocked && <button className="video-fallback-link" onClick={() => { setEmbedOn(false); setEmbedBlocked(true); }}>Video not playing?</button>}
                   <div className={`scan-hud ${scan.status}`} aria-hidden="true">
                     <span className="scan-corner tl"/><span className="scan-corner tr"/><span className="scan-corner bl"/><span className="scan-corner br"/>
                     {scan.status !== "idle" && <><span className="scan-line" style={{ top: `${8 + (scan.t / 15) * 80}%` }}/>}
