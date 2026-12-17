@@ -764,12 +764,6 @@ export default function App() {
         <div className="welcome-bottom"><span>01 — VISUAL FOOTBALL ANALYSIS</span><span>INDEPENDENT FAN-MADE CONCEPT</span></div>
       </section>
 
-      <section className="overview-strip">
-        <div><span>PROJECT TARGET</span><strong>991</strong><small>goals to explore</small></div>
-        <div><span>RECORDS LOADED</span><strong>{loadedCount}</strong><small>per-goal records, review pending</small></div>
-        <div><span>VIDEO SOURCE</span><strong>{videoUrl ? "01" : "—"}</strong><small>{videoUrl ? "local video loaded" : "awaiting footage"}</small></div>
-        <div><span>ANALYSIS ENGINE</span><strong className={analysisResult?.status === "calibrated" || analysisResult?.status === "detection_complete" ? "ready" : "pending"}>{analysisResult?.status ? analysisResult.status.toUpperCase() : "READY"}</strong><small>local CV backend</small></div>
-      </section>
 
       </>}
       {(page === "lab") && <><section className="content-section" id="goal-lab">
