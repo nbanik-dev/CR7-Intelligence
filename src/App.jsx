@@ -63,7 +63,7 @@ const demoGoals = [
 
 
 const navItems = [
-  ["Home", "home"], ["Goal Lab", "lab"], ["Archive 991", "archive"],
+  ["Home", "home"], ["Goal Lab", "lab"], ["Live AI Box", "livebox"], ["Archive 991", "archive"],
   ["Iconic 60", "iconic"],
   ["Jersey History", "jersey"], ["Video Library", "videos"]
 ];
@@ -75,7 +75,7 @@ function SectionTitle({ eyebrow, title, detail }) {
   </div>;
 }
 
-function PitchMap({ activeGoal, scan }) {
+function PitchMap({ activeGoal, scan, localMode }) {
   const [showLanes, setShowLanes] = useState(true);
   const [showPressure, setShowPressure] = useState(true);
   const t = scan?.t || 0;
@@ -91,7 +91,7 @@ function PitchMap({ activeGoal, scan }) {
   const f = b[0] === a[0] ? 0 : Math.min(1, Math.max(0,(t-a[0])/(b[0]-a[0])));
   const pos = i => a[i] + (b[i]-a[i])*f;
   const [ax,ay,dx,dy,kx,ky,bx,by] = [pos(1),pos(2),pos(3),pos(4),pos(5),pos(6),pos(7),pos(8)];
-  const phase = t >= 13 ? "CELEBRATION" : t >= 11 ? "GOAL!" : t >= 8 ? "BALL PATH" : t >= 4 ? "CONTACT / SHOT" : scan?.status === "idle" ? "PRESS PLAY SCAN" : "APPROACH / RUN-UP";
+  const phase = localMode ? "YOUR VIDEO" : t >= 13 ? "CELEBRATION" : t >= 11 ? "GOAL!" : t >= 8 ? "BALL PATH" : t >= 4 ? "CONTACT / SHOT" : scan?.status === "idle" ? "PRESS PLAY SCAN" : "APPROACH / RUN-UP";
   return <div className="pitch-wrap">
     <div className="pitch-toolbar">
       <span className="live-label"><i /> LIVE TACTICAL VIEW · {phase}</span>
@@ -117,7 +117,7 @@ function PitchMap({ activeGoal, scan }) {
         <text x={ax-32} y={ay-20}>ATTACKER</text><text x={dx-34} y={dy-18}>DEFENDER</text><text x={kx-28} y={ky-20}>KEEPER</text>
       </g>
     </svg>
-    <div className="pitch-legend"><span><i className="dot attacker"/> Attacker</span><span><i className="dot defender"/> Defender</span><span><i className="dot keeper"/> Goalkeeper</span><span className="legend-note">Moves with PLAY SCAN</span></div>
+    <div className="pitch-legend"><span><i className="dot attacker"/> Attacker</span><span><i className="dot defender"/> Defender</span><span><i className="dot keeper"/> Goalkeeper</span>{!localMode && <span className="legend-note">Moves with PLAY SCAN</span>}</div>
   </div>;
 }
 
@@ -338,7 +338,7 @@ export default function App() {
     }).catch(() => {});
   }, []);
   async function loadStockDemo() {
-    stopBrowserAi();
+    stopBrowserAi(); stopScanTimer(); setScan({ status: "idle", t: 0 }); setSiuuu(false);
     const d = await (await fetch("/demo-stock-detections.json")).json();
     setStockDetections(d.detections);
     setVideoUrl("/demo-video.mp4"); setVideoName(d.clip); setVideoFile(null);
@@ -465,7 +465,7 @@ export default function App() {
 
   function loadVideo(file) {
     if (!file) return;
-    stopBrowserAi();
+    stopBrowserAi(); stopScanTimer(); setScan({ status: "idle", t: 0 }); setSiuuu(false);
     if (videoUrl && videoUrl.startsWith("blob:")) URL.revokeObjectURL(videoUrl);
     const url = URL.createObjectURL(file);
     setVideoUrl(url);
@@ -769,9 +769,11 @@ export default function App() {
 
 
       </>}
-      {(page === "lab") && <><section className="content-section" id="goal-lab">
-        <SectionTitle eyebrow="GOAL LAB" title="THE GOAL LAB" detail="Watch the goal, follow the AI scan, and see why it worked."/>
-        <div className="goal-toolbar">
+      {(page === "lab" || page === "livebox") && <><section className="content-section" id={page === "livebox" ? "live-ai-box" : "goal-lab"}>
+        {page === "livebox"
+          ? <SectionTitle eyebrow="LIVE AI BOX" title="LIVE AI BOX" detail="Load the demo or your own video and watch live boxes on the player and ball."/>
+          : <SectionTitle eyebrow="GOAL LAB" title="THE GOAL LAB" detail="Watch the goal, follow the AI scan, and see why it worked."/>}
+        {page === "lab" && <div className="goal-toolbar">
           <div className="goal-select-wrap">
             <span className="field-label">SELECT GOAL</span>
             <select value={selectedId} onChange={e => selectGoal(e.target.value)}>
@@ -779,21 +781,27 @@ export default function App() {
             </select>
           </div>
           <div className="goal-meta">{selected.iconic && <span>★ ICONIC #{selected.iconicRank}</span>}<span>{selected.club}</span><i/> <span>{selected.competition}</span><i/> <span>{selected.season}</span></div>
-          <label className="upload-button"><Upload size={14}/> LOAD VIDEO<input ref={fileRef} type="file" accept="video/*" hidden onChange={e => loadVideo(e.target.files?.[0])}/></label>
+        </div>}
+
+        {page === "livebox" && <><div className="goal-actions" aria-label="Video actions">
+          <label className="goal-action action-load"><Upload size={13}/> Load Video<input ref={fileRef} type="file" accept="video/*" hidden onChange={e => loadVideo(e.target.files?.[0])}/></label>
+          <button className="goal-action action-demo" onClick={loadStockDemo}><Play size={13}/> Load Demo</button>
+          <button className="goal-action action-live" onClick={toggleBrowserAi} disabled={browserAi.status === "loading"}>
+            <ScanEye size={13}/>{browserAi.status === "loading" ? "AI Loading…" : browserAi.status === "running" ? "Stop Live AI Box" : "Live AI Box"}
+          </button>
+          <span className="goal-actions-status">{browserAi.status === "running" ? `Live · ${browserAi.count} box(es) · ~${browserAi.fps} fps` : browserAi.status === "error" ? "Load failed — retry" : videoUrl ? "Ready" : "Load a video or demo first"}</span>
         </div>
 
         <div className="demo-video-panel">
-          <div className="panel-topline"><div><Video size={15}/> <span>DEMO VIDEO</span></div><span className="panel-index">LIVE AI BOX DEMO</span></div>
+          <div className="panel-topline"><div><Video size={15}/> <span>DEMO VIDEO</span></div><span className="panel-index">TRY LIVE AI BOX</span></div>
           <video className="demo-video" src="/demo-video.mp4" poster="/demo-poster.jpg" autoPlay muted loop playsInline controls preload="auto" />
-          <p>Demo clip playing above. Load it in the player to try Live AI Box on it.</p>
-          <button onClick={loadStockDemo}>LOAD DEMO IN PLAYER</button>
-        </div>
+        </div></>}
         <div className="analysis-grid">
           <div className="video-panel" id="goal-player">
-            <div className="panel-topline"><div><Video size={15}/> <span>GOAL VIDEO</span></div><span className="panel-index">01 / VIDEO</span></div>
+            <div className="panel-topline"><div><Video size={15}/> <span>{page === "livebox" ? "YOUR VIDEO" : "GOAL VIDEO"}</span></div><span className="panel-index">01 / VIDEO</span></div>
             <div className="video-stage">
-              {videoUrl ? <div className="live-stage"><video ref={videoRef} src={videoUrl} crossOrigin="anonymous" autoPlay muted loop playsInline preload="auto" controls onPlay={() => setIsPlaying(true)} onPause={() => setIsPlaying(false)} onTimeUpdate={e => setCurrentTime(e.currentTarget.currentTime)} /><canvas ref={canvasRef} className="live-overlay"/></div> :
-                selected.videoUrl ? <div className="scan-stage">
+              {page === "livebox" && videoUrl ? <div className="live-stage"><video ref={videoRef} src={videoUrl} crossOrigin="anonymous" autoPlay muted loop playsInline preload="auto" controls onPlay={() => setIsPlaying(true)} onPause={() => setIsPlaying(false)} onTimeUpdate={e => setCurrentTime(e.currentTarget.currentTime)} /><canvas ref={canvasRef} className="live-overlay"/></div> :
+                page === "lab" && selected.videoUrl ? <div className="scan-stage">
                   {embedOn ? <iframe key={selected.id} className="goal-embed" src={youtubeEmbed(selected.videoUrl)} title={`Goal #${selected.id} video`} allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowFullScreen /> :
                   <div className="video-facade">
                     <img src={youtubeThumb(selected.videoUrl)} alt={`Goal #${selected.id} vs ${selected.opponent}`} />
@@ -813,16 +821,16 @@ export default function App() {
                 <div className="video-empty">
                   <div className="play-emblem"><Play size={25} fill="currentColor"/></div>
                   <b>YOUR VIDEO</b>
-                  <p>Load your own video and watch live AI boxes on it.</p>
-                  <button onClick={() => fileRef.current?.click()}><Plus size={14}/> ADD VIDEO</button>
+                  <p>{page === "livebox" ? "Load the demo or your own video and watch live AI boxes on it." : "Pick a goal above to watch it here."}</p>
+                  {page === "livebox" && <button onClick={loadStockDemo}><Play size={14}/> LOAD DEMO</button>}
                   <span className="video-disclaimer"></span>
                 </div>}
             </div>
             <div className="video-caption">
-              <div><strong>{videoName || selected.label}</strong><small>{videoUrl ? "Your video" : `Goal #${selected.id} · ${selected.club} vs ${selected.opponent}`}</small></div>
-              {videoUrl && <button onClick={() => {stopBrowserAi();setVideoUrl("");setVideoName("");setVideoFile(null);setAnalysisState("idle");setAnalysisResult(null);setIsPlaying(false);}}>REMOVE</button>}
+              <div><strong>{page === "livebox" ? (videoName || "Demo video") : selected.label}</strong><small>{page === "livebox" ? "Your video" : `Goal #${selected.id} · ${selected.club} vs ${selected.opponent}`}</small></div>
+              {page === "livebox" && videoUrl && <button onClick={() => {stopBrowserAi();setVideoUrl("");setVideoName("");setVideoFile(null);setAnalysisState("idle");setAnalysisResult(null);setIsPlaying(false);}}>REMOVE</button>}
             </div>
-            <div className="live-insights">
+            {page === "lab" && <div className="live-insights">
               {scan.status === "idle" ? <>
                 <b>{selected.label}</b>
                 <div className="scan-controls"><button onClick={() => playScan()}>▶ PLAY SCAN</button></div>
@@ -844,18 +852,12 @@ export default function App() {
               {scan.t >= 11 && <button className="siuuu-button" onClick={() => { setSiuuu(false); requestAnimationFrame(() => setSiuuu(true)); setTimeout(() => setSiuuu(false), 2600); }}>SIUUU! CELEBRATE</button>}
               {siuuu && <div className="siuuu-pop" aria-live="polite">SIUUU!</div>}
               </>}
-            </div>
+            </div>}
             <div className="video-tools">
               <span><Clock3 size={13}/> VIDEO</span><span><Layers3 size={13}/> GOAL</span><span><ShieldCheck size={13}/> FAN SITE</span>
             </div>
-            <div className="backend-run-row browser-ai-row">
-              <button className="run-analysis-button live-box-button" onClick={toggleBrowserAi} disabled={browserAi.status === "loading"}>
-                <ScanEye size={14}/>{browserAi.status === "loading" ? "AI LOADING…" : browserAi.status === "running" ? "STOP LIVE AI BOX" : "▶ LIVE AI BOX"}
-              </button>
-              <span className="backend-state">{browserAi.status === "running" ? `LIVE · ${browserAi.count} BOX(ES) · ~${browserAi.fps} FPS` : browserAi.status === "error" ? "LOAD FAILED — RETRY" : videoUrl ? "READY" : "LOAD A VIDEO FIRST"}</span>
-            </div>
-            <p className="browser-ai-note">Live boxes work on your own video. YouTube goals show the AI scan timeline.</p>
-            {videoUrl && <div className="backend-run-row">
+            {page === "livebox" && <p className="browser-ai-note">Boxes appear on the player and ball in your video.</p>}
+            {page === "livebox" && videoUrl && <div className="backend-run-row">
               <button className="run-analysis-button" onClick={runBackendAnalysis} disabled={analysisState === "uploading" || analysisState === "processing"}>
                 <ScanEye size={14}/>{analysisState === "uploading" ? "UPLOADING…" : analysisState === "processing" ? "PROCESSING…" : "RUN ANALYSIS"}
               </button>
@@ -944,14 +946,14 @@ export default function App() {
 
           <div className="vision-panel">
             <div className="panel-topline"><div><ScanEye size={15}/> <span>TACTICAL VIEW</span></div><span className="panel-index">02 / VISION</span></div>
-            <PitchMap activeGoal={selected} scan={scan}/>
+            <PitchMap activeGoal={selected} scan={page === "livebox" ? { status: "idle", t: 0 } : scan} localMode={page === "livebox"}/>
             <div className="vision-status"><span className="status-dot amber"/> <b>{analysisResult?.result?.camera_calibration?.status === "calibrated" ? "PITCH SET" : analysisResult?.result?.detection_status === "tracked" ? "BOXES READY" : "DEMO VIEW"}</b><span>{analysisResult?.result?.camera_calibration?.status === "calibrated" ? "Pitch view ready" : analysisResult?.result?.detection_note || "Demo pitch view"}</span></div>
           </div>
         </div>
 
         {notice && <div className="notice"><CircleHelp size={15}/>{notice}<button onClick={() => setNotice("")}><X size={14}/></button></div>}
 
-        {scan.status !== "idle" && <><div className="goal-detail-head">
+        {page === "lab" && scan.status !== "idle" && <><div className="goal-detail-head">
           <div><div className="eyebrow">SELECTED GOAL</div><h3>{selected.label}</h3><p>{selected.summary}</p></div>
           <span className="demo-badge">{selected.isDemo === false ? "GOAL RECORD" : "DEMO"}</span>
         </div>

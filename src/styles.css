@@ -238,3 +238,17 @@
 .page-tabs{scrollbar-width:none}.page-tabs::-webkit-scrollbar{display:none}
 
 .archive-mini,.status-card{width:100%;text-align:left;cursor:pointer;font:inherit;color:inherit}.project-note{background:none;border:0;cursor:pointer;font:inherit}
+
+/* Goal Lab: small separate video actions */
+.goal-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.goal-action{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;border-radius:999px;font:inherit;font-size:11px;font-weight:700;letter-spacing:.04em;cursor:pointer;white-space:nowrap;transition:border-color .15s,background .15s,color .15s}
+.goal-action:disabled{opacity:.55;cursor:wait}
+.action-load{background:transparent;border:1px solid rgba(216,182,117,.55);color:var(--gold)}
+.action-load:hover{background:rgba(216,182,117,.12)}
+.action-demo{background:#191c22;border:1px solid #343943;color:#e9e6df}
+.action-demo:hover{border-color:#8a6d3b;color:#fff}
+.action-live{background:#7ee2a8;border:1px solid #4caf7d;color:#102016}
+.action-live:hover{background:#93edb8}
+.goal-actions-status{margin-left:2px;color:#858891;font-size:11px}
+.demo-video-panel{padding-bottom:0}
+@media(max-width:600px){.goal-actions{gap:6px}.goal-action{height:32px;padding:0 10px;font-size:10px}.goal-actions-status{flex-basis:100%}}
