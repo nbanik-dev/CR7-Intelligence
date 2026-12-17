@@ -273,6 +273,7 @@ export default function App() {
   ];
   const scanPhase = [...SCAN_PHASES].reverse().find(([, at]) => scan.t >= at) || SCAN_PHASES[0];
   function stopScanTimer() { if (scanRef.current.timer) clearInterval(scanRef.current.timer); scanRef.current.timer = 0; }
+  const ytPlayerRef = useRef(null);
   function playScan(from = null) {
     stopScanTimer();
     const start = from !== null ? from : (scan.status === "paused" ? scan.t : 0);
@@ -286,7 +287,9 @@ export default function App() {
       else setScan({ status: "running", t });
     }, 100);
   }
-  function pauseScan() { stopScanTimer(); setScan(v => ({ status: "paused", t: v.t })); }
+  function ytCommand(func) { const pl = ytPlayerRef.current; try { if (pl?.[func]) { pl[func](); return; } } catch {} const f = document.getElementById("goal-youtube-player"); f?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args: [] }), "*"); }
+  function pauseScan() { stopScanTimer(); setScan(v => ({ status: "paused", t: v.t })); ytCommand("pauseVideo"); }
+  function resumeScan() { if (!embedOn) setEmbedOn(true); ytCommand("playVideo"); playScan(); }
   function seekScan(t) { stopScanTimer(); if (t < 11) scanRef.current.celebrated = false; setScan({ status: "paused", t }); }
   const [videoUrl, setVideoUrl] = useState("");
   const [videoName, setVideoName] = useState("");
@@ -452,7 +455,7 @@ export default function App() {
     let scanStarted = false;
     const startScanOnce = () => { if (!scanStarted) { scanStarted = true; playScan(0); } };
     const fallback = setTimeout(startScanOnce, 3000);
-    const init = () => { if (window.YT?.Player && document.getElementById("goal-youtube-player")) player = new window.YT.Player("goal-youtube-player", { events: { onStateChange: e => { if (e.data === 1) { clearTimeout(fallback); startScanOnce(); } if (e.data === 0) { clearTimeout(fallback); stopScanTimer(); setScan({ status: "done", t: 15 }); setEmbedOn(false); } }, onError: () => { clearTimeout(fallback); setEmbedBlocked(true); setEmbedOn(false); } } }); };
+    const init = () => { if (window.YT?.Player && document.getElementById("goal-youtube-player")) player = ytPlayerRef.current = new window.YT.Player("goal-youtube-player", { events: { onStateChange: e => { if (e.data === 1) { clearTimeout(fallback); startScanOnce(); } if (e.data === 2) { stopScanTimer(); setScan(v => v.status === "running" ? { status: "paused", t: v.t } : v); } if (e.data === 0) { clearTimeout(fallback); stopScanTimer(); setScan({ status: "done", t: 15 }); setEmbedOn(false); } }, onError: () => { clearTimeout(fallback); setEmbedBlocked(true); setEmbedOn(false); } } }); };
     if (window.YT?.Player) init();
     else { const prev = window.onYouTubeIframeAPIReady; window.onYouTubeIframeAPIReady = () => { prev?.(); init(); };
       if (!document.querySelector('script[src*="youtube.com/iframe_api"]')) { const sc = document.createElement("script"); sc.src = "https://www.youtube.com/iframe_api"; document.body.appendChild(sc); } }
@@ -896,7 +899,7 @@ export default function App() {
               <div className="scan-controls">
                 {scan.status === "running"
                   ? <button onClick={pauseScan}>❚❚ PAUSE SCAN</button>
-                  : <button onClick={() => scan.status === "done" ? setEmbedOn(true) : playScan()}>{scan.status === "paused" ? "▶ RESUME SCAN" : scan.status === "done" ? "↻ REPLAY GOAL" : "▶ PLAY SCAN"}</button>}
+                  : <button onClick={() => scan.status === "done" ? setEmbedOn(true) : resumeScan()}>{scan.status === "paused" ? "▶ RESUME SCAN" : scan.status === "done" ? "↻ REPLAY GOAL" : "▶ PLAY SCAN"}</button>}
                 <span>{scanPhase[0]} · {scan.t.toFixed(1)}s / 15s</span>
               </div>
               <div className="scan-steps">{SCAN_PHASES.filter(([, at]) => scan.t >= at).map(([label, at]) =>
