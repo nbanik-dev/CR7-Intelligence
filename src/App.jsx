@@ -255,13 +255,13 @@ export default function App() {
   const [embedOn, setEmbedOn] = useState(false);
   const [embedBlocked, setEmbedBlocked] = useState(false);
   const scanRef = useRef({ timer: 0, celebrated: false });
-  function goPage(next) { setPage(next); setMobileMenu(false); setShowCount(100); window.scrollTo({ top: 0, behavior: "smooth" }); if (next === "livebox" && !videoUrl) loadStockDemo(); if (next === "lab" && scan.status === "idle") { setEmbedOn(false); playScan(0); } }
+  function goPage(next) { setPage(next); setMobileMenu(false); setShowCount(100); window.scrollTo({ top: 0, behavior: "smooth" }); if (next === "livebox" && !videoUrl) loadStockDemo(); if (next === "lab") { setEmbedOn(false); stopScanTimer(); setScan({ status: "idle", t: 0 }); } }
   function selectGoal(id) {
     stopBrowserAi();
     setVideoUrl(""); setVideoName(""); setVideoFile(null); setStockDetections([]);
     setSelectedId(id); setPage("lab"); setMobileMenu(false);
-    setEmbedOn(false); setEmbedBlocked(false); playScan(0);
-    setNotice(`Goal #${id} loaded — AI scan on. Tap PLAY VIDEO to watch.`);
+    setEmbedOn(false); setEmbedBlocked(false); stopScanTimer(); setScan({ status: "idle", t: 0 });
+    setNotice(`Goal #${id} loaded — tap PLAY VIDEO, AI scan starts with the video.`);
     setTimeout(() => document.getElementById("goal-player")?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
   }
   const SCAN_PHASES = [
@@ -432,20 +432,23 @@ export default function App() {
   useEffect(() => {
     if (!embedOn || embedBlocked) return;
     let player;
-    const init = () => { if (window.YT?.Player && document.getElementById("goal-youtube-player")) player = new window.YT.Player("goal-youtube-player", { events: { onError: () => { setEmbedBlocked(true); setEmbedOn(false); } } }); };
+    let scanStarted = false;
+    const startScanOnce = () => { if (!scanStarted) { scanStarted = true; playScan(0); } };
+    const fallback = setTimeout(startScanOnce, 3000);
+    const init = () => { if (window.YT?.Player && document.getElementById("goal-youtube-player")) player = new window.YT.Player("goal-youtube-player", { events: { onStateChange: e => { if (e.data === 1) { clearTimeout(fallback); startScanOnce(); } }, onError: () => { clearTimeout(fallback); setEmbedBlocked(true); setEmbedOn(false); } } }); };
     if (window.YT?.Player) init();
     else { const prev = window.onYouTubeIframeAPIReady; window.onYouTubeIframeAPIReady = () => { prev?.(); init(); };
       if (!document.querySelector('script[src*="youtube.com/iframe_api"]')) { const sc = document.createElement("script"); sc.src = "https://www.youtube.com/iframe_api"; document.body.appendChild(sc); } }
-    return () => { try { player?.destroy?.(); } catch {} };
+    return () => { clearTimeout(fallback); try { player?.destroy?.(); } catch {} };
   }, [embedOn, embedBlocked, selectedId]);
   const loadedCount = goals.filter(g => !g.isDemo).length;
   // Auto-start the AI scan for EVERY goal (not just #991) whenever a goal is
   // selected in Goal Lab. Previously this effect reset scan to idle after
   // selectGoal() called playScan(), so only the already-selected #991 worked.
   useEffect(() => {
-    if (page !== "lab") return;
-    scanRef.current.celebrated = false;
-    playScan(0);
+    // Scan must NOT start before the video plays: reset on goal/page change,
+    // start only from the PLAY tap / YouTube PLAYING event below.
+    stopScanTimer(); scanRef.current.celebrated = false; setScan({ status: "idle", t: 0 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedId, page]);
   const filteredGoals = useMemo(() => goals.filter(g => {
@@ -848,7 +851,7 @@ export default function App() {
                     <div className="video-facade-actions">
                       {(embedBlocked || EMBED_BLOCKED_IDS.has(youtubeId(selected.videoUrl)))
                         ? <><span className="video-blocked-note">This video opens on YouTube</span><a href={selected.videoUrl} target="_blank" rel="noreferrer">▶ WATCH ON YOUTUBE</a><button onClick={() => playScan(0)}>↻ REPLAY AI SCAN</button></>
-                        : <><button onClick={() => { setEmbedOn(true); playScan(0); }}>▶ PLAY VIDEO + AI SCAN</button><a href={selected.videoUrl} target="_blank" rel="noreferrer">WATCH ON YOUTUBE</a></>}
+                        : <><button onClick={() => setEmbedOn(true)}>▶ PLAY VIDEO + AI SCAN</button><a href={selected.videoUrl} target="_blank" rel="noreferrer">WATCH ON YOUTUBE</a></>}
                     </div>
                   </div>}
                   {embedOn && !embedBlocked && <button className="video-fallback-link" onClick={() => { setEmbedOn(false); setEmbedBlocked(true); }}>Video not playing?</button>}
@@ -874,7 +877,7 @@ export default function App() {
             {page === "lab" && <div className="live-insights">
               {scan.status === "idle" ? <>
                 <b>{selected.label}</b>
-                <div className="scan-controls"><button onClick={() => playScan()}>▶ PLAY SCAN</button></div>
+                <div className="scan-controls"><button onClick={() => { setEmbedOn(true); }}>▶ PLAY VIDEO + AI SCAN</button></div>
               </> : <>
               {selected.iconic && <div className="iconic-banner">★ ICONIC #{selected.iconicRank} — {selected.whyIconic}</div>}
               <div className="scan-controls">
