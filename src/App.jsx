@@ -282,7 +282,7 @@ export default function App() {
     scanRef.current.timer = setInterval(() => {
       t = Math.min(15, +(t + 0.1).toFixed(2));
       if (t >= 11 && !scanRef.current.celebrated) { scanRef.current.celebrated = true; setSiuuu(true); setTimeout(() => setSiuuu(false), 2600); }
-      if (t >= 15) { stopScanTimer(); setScan({ status: "done", t: 15 }); }
+      if (t >= 15) { stopScanTimer(); setScan({ status: "done", t: 15 }); setEmbedOn(false); setNotice("Goal clip finished — tap REPLAY GOAL to watch again."); }
       else setScan({ status: "running", t });
     }, 100);
   }
@@ -435,7 +435,7 @@ export default function App() {
     let scanStarted = false;
     const startScanOnce = () => { if (!scanStarted) { scanStarted = true; playScan(0); } };
     const fallback = setTimeout(startScanOnce, 3000);
-    const init = () => { if (window.YT?.Player && document.getElementById("goal-youtube-player")) player = new window.YT.Player("goal-youtube-player", { events: { onStateChange: e => { if (e.data === 1) { clearTimeout(fallback); startScanOnce(); } }, onError: () => { clearTimeout(fallback); setEmbedBlocked(true); setEmbedOn(false); } } }); };
+    const init = () => { if (window.YT?.Player && document.getElementById("goal-youtube-player")) player = new window.YT.Player("goal-youtube-player", { events: { onStateChange: e => { if (e.data === 1) { clearTimeout(fallback); startScanOnce(); } if (e.data === 0) { clearTimeout(fallback); stopScanTimer(); setScan({ status: "done", t: 15 }); setEmbedOn(false); } }, onError: () => { clearTimeout(fallback); setEmbedBlocked(true); setEmbedOn(false); } } }); };
     if (window.YT?.Player) init();
     else { const prev = window.onYouTubeIframeAPIReady; window.onYouTubeIframeAPIReady = () => { prev?.(); init(); };
       if (!document.querySelector('script[src*="youtube.com/iframe_api"]')) { const sc = document.createElement("script"); sc.src = "https://www.youtube.com/iframe_api"; document.body.appendChild(sc); } }
@@ -847,7 +847,7 @@ export default function App() {
                     <div className="video-facade-actions">
                       {(embedBlocked || EMBED_BLOCKED_IDS.has(youtubeId(selected.videoUrl)))
                         ? <><span className="video-blocked-note">This video opens on YouTube</span><a href={selected.videoUrl} target="_blank" rel="noreferrer">▶ WATCH ON YOUTUBE</a><button onClick={() => playScan(0)}>↻ REPLAY AI SCAN</button></>
-                        : <><button onClick={() => setEmbedOn(true)}>▶ PLAY VIDEO + AI SCAN</button><a href={selected.videoUrl} target="_blank" rel="noreferrer">WATCH ON YOUTUBE</a></>}
+                        : <><button onClick={() => setEmbedOn(true)}>{scan.status === "done" ? "↻ REPLAY GOAL" : "▶ PLAY VIDEO + AI SCAN"}</button><a href={selected.videoUrl} target="_blank" rel="noreferrer">WATCH ON YOUTUBE</a></>}
                     </div>
                   </div>}
                   {embedOn && !embedBlocked && <button className="video-fallback-link" onClick={() => { setEmbedOn(false); setEmbedBlocked(true); }}>Video not playing?</button>}
@@ -879,7 +879,7 @@ export default function App() {
               <div className="scan-controls">
                 {scan.status === "running"
                   ? <button onClick={pauseScan}>❚❚ PAUSE SCAN</button>
-                  : <button onClick={() => playScan()}>{scan.status === "paused" ? "▶ RESUME SCAN" : scan.status === "done" ? "↻ REPLAY SCAN" : "▶ PLAY SCAN"}</button>}
+                  : <button onClick={() => scan.status === "done" ? setEmbedOn(true) : playScan()}>{scan.status === "paused" ? "▶ RESUME SCAN" : scan.status === "done" ? "↻ REPLAY GOAL" : "▶ PLAY SCAN"}</button>}
                 <span>{scanPhase[0]} · {scan.t.toFixed(1)}s / 15s</span>
               </div>
               <div className="scan-steps">{SCAN_PHASES.filter(([, at]) => scan.t >= at).map(([label, at]) =>

@@ -11,12 +11,19 @@ export function activeDetections(detections, t, windowSec = 0.26) {
   return detections.filter(d => d.timestamp_seconds === best);
 }
 
+export const GOAL_CLIP_SECONDS = 15;
+export function goalSegment(url) {
+  const t = String(url || "").match(/[?&](?:t|start)=(\d+)s?/);
+  const start = t ? Number(t[1]) : 0;
+  return { start, end: start + GOAL_CLIP_SECONDS };
+}
 export function youtubeEmbed(url) {
   if (!url) return "";
   const m = String(url).match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{6,})/);
   if (!m) return "";
-  const t = String(url).match(/[?&]t=(\d+)s?/);
-  return `https://www.youtube-nocookie.com/embed/${m[1]}?playsinline=1&rel=0&autoplay=1&enablejsapi=1${t ? `&start=${t[1]}` : ""}`;
+  const { start, end } = goalSegment(url);
+  // One goal only: end stops the compilation at this goal's segment.
+  return `https://www.youtube-nocookie.com/embed/${m[1]}?playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&autoplay=1&enablejsapi=1&start=${start}&end=${end}`;
 }
 
 export function insightsAt(goal, t, detections) {
