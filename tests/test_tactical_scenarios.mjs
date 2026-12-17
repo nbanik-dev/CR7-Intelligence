@@ -17,3 +17,6 @@ console.log(`tactical scenarios: ${ok}/991`,counts);
 const app=fs.readFileSync(new URL("../src/App.jsx",import.meta.url),"utf8");
 if(!app.includes("analysis-panel")||!app.includes("insightsAt(selected, scan.t")) throw new Error("analysis panel/clock missing");
 console.log("analysis panel per phase: present, scan clock");
+if(app.includes("M205 242")) throw new Error("midfield lane still shown for corner/header");
+if(!app.includes("CORNER / CROSS")) throw new Error("corner marker missing");
+console.log("corner/header lane: starts at corner, not midfield");
