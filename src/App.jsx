@@ -472,10 +472,11 @@ export default function App() {
     if (!embedOn || embedBlocked) return;
     let player;
     const seg = goalSegment(selected?.videoUrl, selected?.clipSeconds);
-    const syncFromPlayer = () => { try { const cur = player?.getCurrentTime?.(); if (cur == null) return; const t = scanTAt(cur, seg);
+    let lastCur = -1;
+    const syncFromPlayer = () => { try { const cur = player?.getCurrentTime?.(); if (cur == null) return; const state = player?.getPlayerState?.(); const advancing = cur > lastCur + 0.05; lastCur = cur; if (state !== 1 && !advancing) return; const t = scanTAt(cur, seg);
       if (cur >= seg.goalAt + 9 && !scanRef.current.celebrated) { scanRef.current.celebrated = true; setSiuuu(true); setTimeout(() => setSiuuu(false), 2600); }
       setScan({ status: "running", t }); } catch {} };
-    const init = () => { if (window.YT?.Player && document.getElementById("goal-youtube-player")) player = ytPlayerRef.current = new window.YT.Player("goal-youtube-player", { events: { onStateChange: e => {
+    const init = () => { if (window.YT?.Player && document.getElementById("goal-youtube-player")) player = ytPlayerRef.current = new window.YT.Player("goal-youtube-player", { events: { onReady: () => { stopScanTimer(); scanRef.current.timer = setInterval(syncFromPlayer, 100); }, onStateChange: e => {
       if (e.data === 1) { stopScanTimer(); syncFromPlayer(); scanRef.current.timer = setInterval(syncFromPlayer, 100); }
       if (e.data === 2 || e.data === 3) { stopScanTimer(); try { const cur = player?.getCurrentTime?.(); if (cur != null) setScan(v => v.status === "done" ? v : { status: "paused", t: scanTAt(cur, seg) }); } catch {} }
       if (e.data === 0) { stopScanTimer(); setScan({ status: "done", t: 15 }); setNotice("Goal clip finished — tap REPLAY GOAL to watch again."); } }, onError: () => { stopScanTimer(); setEmbedBlocked(true); setEmbedOn(false); } } }); };
@@ -889,8 +890,8 @@ export default function App() {
                     <img src={youtubeThumb(selected.videoUrl)} alt={`Goal #${selected.id} vs ${selected.opponent}`} />
                     <div className="video-facade-actions">
                       {(embedBlocked || EMBED_BLOCKED_IDS.has(youtubeId(selected.videoUrl)))
-                        ? <><span className="video-blocked-note">This video opens on YouTube</span><a href={selected.videoUrl} target="_blank" rel="noreferrer">▶ WATCH ON YOUTUBE</a><button onClick={() => playScan(0)}>↻ REPLAY AI SCAN</button></>
-                        : <><button onClick={() => scan.status === "done" ? replayGoal() : setEmbedOn(true)}>{scan.status === "done" ? "↻ REPLAY GOAL" : "▶ PLAY VIDEO + AI SCAN"}</button><a href={selected.videoUrl} target="_blank" rel="noreferrer">WATCH ON YOUTUBE</a></>}
+                        ? <><span className="video-blocked-note">This video opens on YouTube</span><a href={selected.videoUrl} target="_blank" rel="noreferrer">▶ WATCH ON YOUTUBE</a><button onClick={() => playScan(0)}>▶ PLAY AI SCAN</button></>
+                        : <><button onClick={() => setEmbedOn(true)}>▶ PLAY VIDEO + AI SCAN</button><a href={selected.videoUrl} target="_blank" rel="noreferrer">WATCH ON YOUTUBE</a></>}
                     </div>
                   </div>}
                   {embedOn && scan.status === "done" && <button className="video-replay-overlay" onClick={replayGoal}>↻ REPLAY GOAL</button>}
@@ -923,7 +924,7 @@ export default function App() {
               <div className="scan-controls">
                 {scan.status === "running"
                   ? <button onClick={pauseScan}>❚❚ PAUSE SCAN</button>
-                  : <button onClick={() => scan.status === "done" ? replayGoal() : resumeScan()}>{scan.status === "paused" ? "▶ RESUME SCAN" : scan.status === "done" ? "↻ REPLAY GOAL" : "▶ PLAY SCAN"}</button>}
+                  : scan.status === "done" ? <span>✓ SCAN COMPLETE — replay on the video</span> : <button onClick={resumeScan}>{scan.status === "paused" ? "▶ RESUME SCAN" : "▶ PLAY SCAN"}</button>}
                 <span>{scanPhase[0]} · {scan.t.toFixed(1)}s / 15s</span>
               </div>
               <div className="scan-steps">{SCAN_PHASES.filter(([, at]) => scan.t >= at).map(([label, at]) =>
