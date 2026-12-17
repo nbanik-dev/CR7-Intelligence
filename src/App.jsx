@@ -11,7 +11,7 @@ import {
 import { activeDetections, insightsAt, youtubeEmbed } from "./liveAnalysis.js";
 import { loadBrowserDetector, filterDetections, SimpleTracker, drawDetections } from "./browserDetection.js";
 import {
-  Bar, BarChart, CartesianGrid, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis
+  Area, AreaChart, CartesianGrid, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis
 } from "recharts";
 
 const demoGoals = [
@@ -75,62 +75,49 @@ function SectionTitle({ eyebrow, title, detail }) {
   </div>;
 }
 
-function PitchMap({ activeGoal }) {
+function PitchMap({ activeGoal, scan }) {
   const [showLanes, setShowLanes] = useState(true);
   const [showPressure, setShowPressure] = useState(true);
+  const t = scan?.t || 0;
+  const keys = [
+    [0, 205,242, 365,177, 610,195, 225,250],
+    [4, 430,205, 470,185, 615,190, 448,212],
+    [8, 500,190, 520,180, 625,175, 565,175],
+    [11, 540,185, 545,200, 640,205, 685,195],
+    [15, 585,230, 560,220, 645,220, 685,195]
+  ];
+  const seg = keys.findIndex((k,i) => i < keys.length-1 && t >= k[0] && t <= keys[i+1][0]);
+  const a = keys[Math.max(0,seg)], b = keys[Math.min(keys.length-1,Math.max(0,seg)+1)];
+  const f = b[0] === a[0] ? 0 : Math.min(1, Math.max(0,(t-a[0])/(b[0]-a[0])));
+  const pos = i => a[i] + (b[i]-a[i])*f;
+  const [ax,ay,dx,dy,kx,ky,bx,by] = [pos(1),pos(2),pos(3),pos(4),pos(5),pos(6),pos(7),pos(8)];
+  const phase = t >= 13 ? "CELEBRATION" : t >= 11 ? "GOAL!" : t >= 8 ? "BALL PATH" : t >= 4 ? "CONTACT / SHOT" : scan?.status === "idle" ? "PRESS PLAY SCAN" : "APPROACH / RUN-UP";
   return <div className="pitch-wrap">
     <div className="pitch-toolbar">
-      <span className="live-label"><i /> PITCH VIEW</span>
+      <span className="live-label"><i /> LIVE TACTICAL VIEW · {phase}</span>
       <div className="pitch-toggles">
         <button className={showLanes ? "toggle active" : "toggle"} onClick={() => setShowLanes(v => !v)}><Waves size={13}/> Lanes</button>
         <button className={showPressure ? "toggle active" : "toggle"} onClick={() => setShowPressure(v => !v)}><Focus size={13}/> Pressure</button>
       </div>
     </div>
-    <svg className="pitch" viewBox="0 0 700 390" role="img" aria-label="Illustrative tactical pitch map">
-      <defs>
-        <pattern id="grass" width="140" height="390" patternUnits="userSpaceOnUse">
-          <rect width="70" height="390" fill="#1d5c3a"/><rect x="70" width="70" height="390" fill="#237047"/>
-        </pattern>
-        <filter id="glow"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-      </defs>
+    <svg className="pitch" viewBox="0 0 700 390" role="img" aria-label="Live tactical pitch map synced with AI scan">
+      <defs><pattern id="grass" width="140" height="390" patternUnits="userSpaceOnUse"><rect width="70" height="390" fill="#1d5c3a"/><rect x="70" width="70" height="390" fill="#237047"/></pattern></defs>
       <rect x="1" y="1" width="698" height="388" rx="5" fill="url(#grass)" stroke="#a8b6a8" strokeOpacity=".65" strokeWidth="2"/>
-      <g fill="none" stroke="#d9e2d9" strokeOpacity=".9" strokeWidth="1.5">
-        <path d="M350 1V389"/><circle cx="350" cy="195" r="58"/>
-        <rect x="1" y="91" width="110" height="208"/><rect x="589" y="91" width="110" height="208"/>
-        <rect x="1" y="143" width="40" height="104"/><rect x="659" y="143" width="40" height="104"/>
-        <path d="M110 154h-1v82h1M590 154v82"/>
-        <path d="M1 1h698v388H1z"/>
-      </g>
-      {showLanes && <g stroke="#e4c27e" strokeWidth="2" strokeDasharray="7 7" opacity=".85" fill="none">
-        <path d="M205 242 Q340 125 550 174"/>
-        <path d="M205 242 Q365 300 570 235"/>
-      </g>}
-      {showPressure && <g fill="#e17b68" opacity=".14">
-        <circle cx="365" cy="177" r="55"/><circle cx="448" cy="230" r="43"/>
-      </g>}
-      <g filter="url(#glow)">
-        <circle cx="205" cy="242" r="11" fill="#e6c47e" stroke="#fff" strokeWidth="2"/>
-        <circle cx="365" cy="177" r="9" fill="#e27c6b" stroke="#fff" strokeWidth="1.5"/>
-        <circle cx="448" cy="230" r="9" fill="#e27c6b" stroke="#fff" strokeWidth="1.5"/>
-        <circle cx="510" cy="135" r="9" fill="#e27c6b" stroke="#fff" strokeWidth="1.5"/>
-        <circle cx="610" cy="195" r="10" fill="#f3eee2" stroke="#e6c47e" strokeWidth="3"/>
-        <circle cx="225" cy="250" r="4" fill="#fff"/>
-      </g>
-      <g fill="#fff" fontSize="13" fontWeight="700" stroke="#062315" strokeWidth="3" paintOrder="stroke" fontFamily="DM Sans" opacity=".85">
-        <text x="184" y="222">ATTACKER</text><text x="350" y="157">DEFENDER</text>
-        <text x="589" y="174">KEEPER</text>
-      </g>
-      <g fill="none" stroke="#e6c47e" strokeWidth="1.5" opacity=".85">
-        <circle cx="205" cy="242" r="22" strokeDasharray="3 5"/>
-        <path d="M205 242 L225 250"/>
+      <g fill="none" stroke="#d9e2d9" strokeOpacity=".9" strokeWidth="1.5"><path d="M350 1V389"/><circle cx="350" cy="195" r="58"/><rect x="589" y="91" width="110" height="208"/><rect x="659" y="143" width="40" height="104"/><rect x="1" y="91" width="110" height="208"/></g>
+      {showLanes && <path d={`M205 242 Q430 150 685 195`} fill="none" stroke="#e4c27e" strokeWidth="2.5" strokeDasharray="8 7" opacity=".9"/>}
+      {t >= 4 && <path d={`M448 212 Q580 165 ${bx} ${by}`} fill="none" stroke="#fff" strokeWidth="3" opacity=".95"/>}
+      {showPressure && <circle cx={dx} cy={dy} r="55" fill="#e17b68" opacity=".16"/>}
+      <circle cx={ax} cy={ay} r="12" fill="#e6c47e" stroke="#fff" strokeWidth="2.5"/>
+      <circle cx={dx} cy={dy} r="10" fill="#e27c6b" stroke="#fff" strokeWidth="2"/>
+      <circle cx={dx+65} cy={dy+45} r="10" fill="#e27c6b" stroke="#fff" strokeWidth="2"/>
+      <circle cx={kx} cy={ky} r="11" fill="#f3eee2" stroke="#e6c47e" strokeWidth="3"/>
+      <circle cx={bx} cy={by} r="6" fill="#fff" stroke="#111" strokeWidth="1.5"/>
+      {t >= 11 && <text x="600" y="120" fill="#e6c47e" fontSize="34" fontWeight="900">GOAL!</text>}
+      <g fill="#fff" fontSize="13" fontWeight="700" stroke="#062315" strokeWidth="3" paintOrder="stroke">
+        <text x={ax-32} y={ay-20}>ATTACKER</text><text x={dx-34} y={dy-18}>DEFENDER</text><text x={kx-28} y={ky-20}>KEEPER</text>
       </g>
     </svg>
-    <div className="pitch-legend">
-      <span><i className="dot attacker"/> Attacker</span>
-      <span><i className="dot defender"/> Defender</span>
-      <span><i className="dot keeper"/> Goalkeeper</span>
-      <span className="legend-note">Demo positions</span>
-    </div>
+    <div className="pitch-legend"><span><i className="dot attacker"/> Attacker</span><span><i className="dot defender"/> Defender</span><span><i className="dot keeper"/> Goalkeeper</span><span className="legend-note">Moves with PLAY SCAN</span></div>
   </div>;
 }
 
@@ -260,7 +247,7 @@ export default function App() {
   }
   const [activeTab, setActiveTab] = useState("observed");
   const [mobileMenu, setMobileMenu] = useState(false);
-  const [page, setPage] = useState(() => window.location.pathname.startsWith("/developer") ? "qa" : "home");
+  const [page, setPage] = useState(() => window.location.pathname.startsWith("/developer") ? "qa" : (new URLSearchParams(window.location.search).get("page") || "home"));
   const [showCount, setShowCount] = useState(100);
   const [siuuu, setSiuuu] = useState(false);
   const [scan, setScan] = useState({ status: "idle", t: 0 });
@@ -795,6 +782,12 @@ export default function App() {
           <label className="upload-button"><Upload size={14}/> LOAD VIDEO<input ref={fileRef} type="file" accept="video/*" hidden onChange={e => loadVideo(e.target.files?.[0])}/></label>
         </div>
 
+        <div className="demo-video-panel">
+          <div className="panel-topline"><div><Video size={15}/> <span>DEMO VIDEO</span></div><span className="panel-index">LIVE AI BOX DEMO</span></div>
+          <video className="demo-video" src="/demo-video.mp4" poster="/demo-poster.jpg" autoPlay muted loop playsInline controls preload="auto" />
+          <p>Demo clip playing above. Load it in the player to try Live AI Box on it.</p>
+          <button onClick={loadStockDemo}>LOAD DEMO IN PLAYER</button>
+        </div>
         <div className="analysis-grid">
           <div className="video-panel" id="goal-player">
             <div className="panel-topline"><div><Video size={15}/> <span>GOAL VIDEO</span></div><span className="panel-index">01 / VIDEO</span></div>
@@ -812,9 +805,9 @@ export default function App() {
                   {embedOn && <button className="video-fallback-link" onClick={() => setEmbedOn(false)}>Video not playing?</button>}
                   <div className={`scan-hud ${scan.status}`} aria-hidden="true">
                     <span className="scan-corner tl"/><span className="scan-corner tr"/><span className="scan-corner bl"/><span className="scan-corner br"/>
-                    {scan.status !== "idle" && <span className="scan-line" style={{ top: `${8 + (scan.t / 15) * 80}%` }}/>}
+                    {scan.status !== "idle" && <><span className="scan-line" style={{ top: `${8 + (scan.t / 15) * 80}%` }}/>}
                     <span className="scan-chip">{scan.status === "running" ? "● AI SCANNING" : scan.status === "done" ? "✓ SCAN COMPLETE" : "AI SCAN READY"} · {scanPhase[0]}</span>
-                    <span className="scan-progress"><i style={{ width: `${(scan.t / 15) * 100}%` }}/></span>
+                    <span className="scan-progress"><i style={{ width: `${(scan.t / 15) * 100}%` }}/></span></>}
                   </div>
                 </div> :
                 <div className="video-empty">
@@ -951,14 +944,14 @@ export default function App() {
 
           <div className="vision-panel">
             <div className="panel-topline"><div><ScanEye size={15}/> <span>TACTICAL VIEW</span></div><span className="panel-index">02 / VISION</span></div>
-            <PitchMap activeGoal={selected}/>
+            <PitchMap activeGoal={selected} scan={scan}/>
             <div className="vision-status"><span className="status-dot amber"/> <b>{analysisResult?.result?.camera_calibration?.status === "calibrated" ? "PITCH SET" : analysisResult?.result?.detection_status === "tracked" ? "BOXES READY" : "DEMO VIEW"}</b><span>{analysisResult?.result?.camera_calibration?.status === "calibrated" ? "Pitch view ready" : analysisResult?.result?.detection_note || "Demo pitch view"}</span></div>
           </div>
         </div>
 
         {notice && <div className="notice"><CircleHelp size={15}/>{notice}<button onClick={() => setNotice("")}><X size={14}/></button></div>}
 
-        <div className="goal-detail-head">
+        {scan.status !== "idle" && <><div className="goal-detail-head">
           <div><div className="eyebrow">SELECTED GOAL</div><h3>{selected.label}</h3><p>{selected.summary}</p></div>
           <span className="demo-badge">{selected.isDemo === false ? "GOAL RECORD" : "DEMO"}</span>
         </div>
@@ -970,7 +963,7 @@ export default function App() {
           <Metric icon={Gauge} label="SCORE" value={selected.scoreAtGoal || selected.result || "Goal"} note={selected.result ? `Final ${selected.result}` : ""}/>
           <Metric icon={ShieldCheck} label="COMPETITION" value={selected.competition || "Match"} note={selected.club || ""}/>
           <Metric icon={Sparkles} label="SHIRT" value={selected.shirt ? `#${selected.shirt}` : "CR7"} note={selected.opponent ? `vs ${selected.opponent}` : ""}/>
-        </div>
+        </div></>}
       </section>
 
       </>}
@@ -992,7 +985,7 @@ export default function App() {
           <a className="archive-row" href="https://www.youtube.com/watch?v=OW1P7cuxW6A" target="_blank" rel="noreferrer"><b>Manchester United</b><span>Cristiano Ronaldo: All The Goals 2007/08</span><span>Season collection</span><span>Every Ronaldo goal, 2007/08 season</span><span className="row-status">YOUTUBE <ArrowUpRight size={12}/></span><span/></a>
         </div>
       </section>}
-      {page === "lab" && <section className="content-section science-section" id="science">
+      {page === "lab" && scan.status !== "idle" && <section className="content-section science-section" id="science">
         <SectionTitle eyebrow="THE STORY" title="READ THE MOMENT" detail="What happened, and why it worked — in simple words."/>
         <div className="insight-layout">
           <div className="insight-main">
@@ -1063,15 +1056,16 @@ export default function App() {
           <div className="chart-heading"><div><span className="eyebrow">SEASON BY SEASON</span><h3>GOALS PER SEASON</h3></div><span className="chart-tag">2002/03 — 2026/27 · 991 GOALS</span></div>
           <div className="season-chart-scroll">
           <ResponsiveContainer width="100%" height={340} minWidth={920}>
-            <BarChart data={trend} margin={{top:24,right:12,bottom:8,left:0}}>
+            <AreaChart data={trend} margin={{top:24,right:12,bottom:8,left:0}}>
+              <defs><linearGradient id="areaGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#d8b675" stopOpacity={.35}/><stop offset="100%" stopColor="#d8b675" stopOpacity={0}/></linearGradient></defs>
               <CartesianGrid stroke="#292c31" vertical={false}/>
               <XAxis dataKey="season" interval={0} angle={-45} textAnchor="end" height={58} tick={{fill:"#aaa",fontSize:11}} axisLine={false} tickLine={false}/>
               <YAxis domain={[0,75]} tick={{fill:"#777",fontSize:10}} axisLine={false} tickLine={false}/>
               <Tooltip formatter={(value) => [`${value} goals`, "Goals"]} labelFormatter={(label, payload) => payload?.[0]?.payload?.fullSeason || label} contentStyle={{background:"#15171b",border:"1px solid #34373d",borderRadius:8,color:"#eee"}}/>
-              <Bar dataKey="goals" fill="#d8b675" radius={[3,3,0,0]}>
+              <Area dataKey="goals" type="monotone" isAnimationActive={false} stroke="#d8b675" strokeWidth={2.5} fill="url(#areaGold)" dot={{r:2.5,fill:"#d8b675"}}>
                 <LabelList dataKey="goals" position="top" fill="#eee" fontSize={10}/>
-              </Bar>
-            </BarChart>
+              </Area>
+            </AreaChart>
           </ResponsiveContainer>
           </div>
           <small>2026/27 is the current season, so that bar will keep growing.</small>
