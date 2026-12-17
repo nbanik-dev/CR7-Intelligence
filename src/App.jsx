@@ -9,6 +9,7 @@ import {
   Video, Waves, X, Zap
 } from "lucide-react";
 import { activeDetections, insightsAt, youtubeEmbed } from "./liveAnalysis.js";
+import { loadBrowserDetector, filterDetections, SimpleTracker, drawDetections } from "./browserDetection.js";
 import {
   Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis
 } from "recharts";
@@ -277,6 +278,8 @@ export default function App() {
   const [currentTime, setCurrentTime] = useState(0);
   const [stockDetections, setStockDetections] = useState([]);
   const canvasRef = useRef(null);
+  const [browserAi, setBrowserAi] = useState({ status: "idle", count: 0, fps: 0 });
+  const browserAiRef = useRef({ running: false, model: null, tracker: new SimpleTracker(), raf: 0, lastUi: 0, frames: 0, fpsAt: 0 });
   // Load the real per-goal 991 archive (public/cr7_goals_991.json)
   useEffect(() => {
     fetch("/cr7_goals_991.json").then(r => r.ok ? r.json() : []).then(rows => {
@@ -301,13 +304,65 @@ export default function App() {
     }).catch(() => {});
   }, []);
   async function loadStockDemo() {
+    stopBrowserAi();
     const d = await (await fetch("/demo-stock-detections.json")).json();
     setStockDetections(d.detections);
     setVideoUrl("/demo-stock.mp4"); setVideoName(d.clip); setVideoFile(null);
     setNotice("Stock demo loaded with precomputed detections — overlay boxes sync to playback time.");
   }
+  function stopBrowserAi(clear = true) {
+    const s = browserAiRef.current;
+    s.running = false;
+    if (s.raf) cancelAnimationFrame(s.raf);
+    s.tracker.reset();
+    if (clear && canvasRef.current) {
+      const c = canvasRef.current;
+      c.getContext("2d").clearRect(0, 0, c.width, c.height);
+    }
+    setBrowserAi({ status: "idle", count: 0, fps: 0 });
+  }
+  async function toggleBrowserAi() {
+    const s = browserAiRef.current;
+    if (s.running) { stopBrowserAi(); return; }
+    if (!videoRef.current) { setNotice("Load a video or the stock demo first, then start LIVE BOX AI."); return; }
+    setBrowserAi({ status: "loading", count: 0, fps: 0 });
+    try {
+      if (!s.model) s.model = await loadBrowserDetector();
+    } catch (e) {
+      setBrowserAi({ status: "error", count: 0, fps: 0 });
+      setNotice(`Browser AI model failed to load: ${e.message}. Check internet and retry.`);
+      return;
+    }
+    s.running = true; s.tracker.reset(); s.frames = 0; s.fpsAt = performance.now();
+    setBrowserAi({ status: "running", count: 0, fps: 0 });
+    setNotice("LIVE BOX AI running in your browser — person/ball boxes per frame. General COCO model, not CR7 identity.");
+    const step = async () => {
+      if (!s.running) return;
+      const v = videoRef.current, cv = canvasRef.current;
+      if (v && cv && v.readyState >= 2 && !v.ended) {
+        try {
+          const raw = await s.model.detect(v, 20, 0.35);
+          if (!s.running) return;
+          const dets = s.tracker.update(filterDetections(raw));
+          drawDetections(cv, v, dets);
+          s.frames++;
+          const now = performance.now();
+          if (now - s.lastUi > 500) {
+            const fps = Math.round(s.frames * 1000 / Math.max(1, now - s.fpsAt));
+            s.frames = 0; s.fpsAt = now; s.lastUi = now;
+            setBrowserAi({ status: "running", count: dets.length, fps });
+          }
+        } catch { /* transient frame error: keep looping */ }
+      }
+      if (!s.running) return;
+      if (v && "requestVideoFrameCallback" in v && !v.paused) v.requestVideoFrameCallback(() => { s.raf = requestAnimationFrame(step); });
+      else s.raf = requestAnimationFrame(step);
+    };
+    step();
+  }
   const liveDetections = analysisResult?.result?.detections?.length ? analysisResult.result.detections : stockDetections;
   useEffect(() => {
+    if (browserAiRef.current.running) return; // browser AI owns the canvas
     const cv = canvasRef.current, v = videoRef.current;
     if (!cv || !v) return;
     const ctx = cv.getContext("2d");
@@ -375,6 +430,7 @@ export default function App() {
 
   function loadVideo(file) {
     if (!file) return;
+    stopBrowserAi();
     if (videoUrl) URL.revokeObjectURL(videoUrl);
     const url = URL.createObjectURL(file);
     setVideoUrl(url);
@@ -707,7 +763,7 @@ export default function App() {
             </div>
             <div className="video-caption">
               <div><strong>{videoName || "No video selected"}</strong><small>{videoUrl ? "Local browser playback" : "Waiting for a video source"}</small></div>
-              {videoUrl && <button onClick={() => {setVideoUrl("");setVideoName("");setVideoFile(null);setAnalysisState("idle");setAnalysisResult(null);setIsPlaying(false);}}>REMOVE</button>}
+              {videoUrl && <button onClick={() => {stopBrowserAi();setVideoUrl("");setVideoName("");setVideoFile(null);setAnalysisState("idle");setAnalysisResult(null);setIsPlaying(false);}}>REMOVE</button>}
             </div>
             <div className="live-insights">
               <b>LIVE INTELLIGENCE · t={currentTime.toFixed(1)}s</b>
@@ -719,9 +775,16 @@ export default function App() {
             <div className="video-tools">
               <span><Clock3 size={13}/> FRAME REVIEW</span><span><Layers3 size={13}/> SOURCE VIDEO</span><span><ShieldCheck size={13}/> RIGHTS-AWARE</span>
             </div>
+            <div className="backend-run-row browser-ai-row">
+              <button className="run-analysis-button live-box-button" onClick={toggleBrowserAi} disabled={browserAi.status === "loading"}>
+                <ScanEye size={14}/>{browserAi.status === "loading" ? "LOADING AI MODEL…" : browserAi.status === "running" ? "STOP LIVE BOX AI" : "▶ LIVE BOX AI (BROWSER)"}
+              </button>
+              <span className="backend-state">{browserAi.status === "running" ? `LIVE · ${browserAi.count} BOX(ES) · ~${browserAi.fps} FPS` : browserAi.status === "error" ? "MODEL LOAD FAILED — RETRY" : videoUrl ? "PERSON / BALL BOXES ON THIS VIDEO" : "LOAD VIDEO OR STOCK DEMO FIRST"}</span>
+            </div>
+            <p className="browser-ai-note">Browser AI · TensorFlow.js COCO-SSD general model running on your device — person/ball boxes with track # and confidence, no upload. Not football-trained, not CR7 identity; distant broadcast players/ball may be missed. YouTube goals keep the AI scan timeline (no boxes inside YouTube).</p>
             {videoUrl && <div className="backend-run-row">
               <button className="run-analysis-button" onClick={runBackendAnalysis} disabled={analysisState === "uploading" || analysisState === "processing"}>
-                <ScanEye size={14}/>{analysisState === "uploading" ? "UPLOADING…" : analysisState === "processing" ? "PROCESSING…" : "RUN ANALYSIS"}
+                <ScanEye size={14}/>{analysisState === "uploading" ? "UPLOADING…" : analysisState === "processing" ? "PROCESSING…" : "RUN ANALYSIS (BACKEND)"}
               </button>
               <span className="backend-state">{analysisState === "idle" ? "LOCAL API REQUIRED" : analysisState.toUpperCase()}</span>
             </div>}
