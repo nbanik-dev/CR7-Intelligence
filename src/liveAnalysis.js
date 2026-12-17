@@ -29,7 +29,14 @@ export function scanTAt(playerTime, segment) {
   if (!segment || playerTime == null || playerTime < segment.start) return 0;
   return Math.max(0, Math.min(15, ((playerTime - segment.start) / segment.seconds) * 15));
 }
-export const SIUU_AT = 9.5; // after goal moment (9s into a full segment)
+export const SIUU_AT = 9.5; // scan-scale goal moment (63% of segment)
+// Single phase clock shared by scan HUD, intelligence and tactical pitch.
+export const SCAN_PHASE_AT = [["APPROACH / RUN-UP",0],["CONTACT / SHOT",7.5],["BALL PATH",8.5],["GOAL",9.5],["CELEBRATION / VERDICT",12]];
+export function scanPhaseAt(t){ let cur=SCAN_PHASE_AT[0][0]; for(const [label,at] of SCAN_PHASE_AT) if(t>=at) cur=label; return cur; }
+// Player time at which SIUU fires — always inside the segment, even for
+// shortened compilation clips (previously goalAt+9 was past the end for
+// 95 goals, so SIUU/GOAL never fired or fired out of sync).
+export function siuuPlayerTime(segment){ return segment.start + (SIUU_AT/15)*segment.seconds; }
 export function youtubeEmbed(url, clipSeconds) {
   if (!url) return "";
   const m = String(url).match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{6,})/);

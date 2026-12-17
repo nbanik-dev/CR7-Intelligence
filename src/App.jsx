@@ -8,7 +8,7 @@ import {
   Search, ShieldCheck, SlidersHorizontal, Sparkles, Target, Upload,
   Video, Waves, X, Zap
 } from "lucide-react";
-import { activeDetections, insightsAt, youtubeEmbed, goalSegment, scanTAt, SIUU_AT } from "./liveAnalysis.js";
+import { activeDetections, insightsAt, youtubeEmbed, goalSegment, scanTAt, scanPhaseAt, SIUU_AT } from "./liveAnalysis.js";
 import { loadBrowserDetector, filterDetections, SimpleTracker, drawDetections } from "./browserDetection.js";
 import {
   Area, AreaChart, CartesianGrid, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis
@@ -91,7 +91,7 @@ function PitchMap({ activeGoal, scan, localMode, liveBoxes = [] }) {
   const f = b[0] === a[0] ? 0 : Math.min(1, Math.max(0,(t-a[0])/(b[0]-a[0])));
   const pos = i => a[i] + (b[i]-a[i])*f;
   const [ax,ay,dx,dy,kx,ky,bx,by] = [pos(1),pos(2),pos(3),pos(4),pos(5),pos(6),pos(7),pos(8)];
-  const phase = localMode ? "YOUR VIDEO" : t >= 12 ? "CELEBRATION" : t >= 9.5 ? "GOAL!" : t >= 8.5 ? "BALL PATH" : t >= 7.5 ? "CONTACT / SHOT" : scan?.status === "idle" ? "PRESS PLAY SCAN" : "APPROACH / RUN-UP";
+  const phase = localMode ? "YOUR VIDEO" : scan?.status === "idle" ? "PRESS PLAY SCAN" : scanPhaseAt(t).replace("GOAL","GOAL!").replace("CELEBRATION / VERDICT","CELEBRATION");
   return <div className="pitch-wrap">
     <div className="pitch-toolbar">
       <span className="live-label"><i /> LIVE TACTICAL VIEW · {phase}</span>
@@ -286,7 +286,7 @@ export default function App() {
     let t = start;
     setScan({ status: "running", t });
     scanRef.current.timer = setInterval(() => {
-      t = Math.min(15, +(t + 0.1 * 15 / (scanRef.current.clipSeconds || 15)).toFixed(2));
+      t = Math.min(15, +(t + 0.1 * 15 / ((scanRef.current.clipSeconds || 16) + 2)).toFixed(2));
       if (t >= SIUU_AT && !scanRef.current.celebrated) { scanRef.current.celebrated = true; setSiuuu(true); setTimeout(() => setSiuuu(false), 2600); }
       if (t >= 15) { stopScanTimer(); setScan({ status: "done", t: 15 }); ytCommand("pauseVideo"); setNotice("Goal clip finished — tap REPLAY GOAL to watch again."); }
       else setScan({ status: "running", t });
@@ -301,7 +301,7 @@ export default function App() {
     const seg = goalSegment(selected?.videoUrl, selected?.clipSeconds);
     const pl = ytPlayerRef.current;
     if (embedOn && pl?.seekTo && pl?.playVideo) {
-      try { pl.seekTo(seg.start, true); pl.playVideo(); setNotice("Replaying goal — AI scan restarting with the video."); return; } catch {}
+      try { pl.seekTo(seg.start, true); pl.playVideo(); if (scanRef.current.sync) { stopScanTimer(); scanRef.current.timer = setInterval(scanRef.current.sync, 100); } setNotice("Replaying goal — AI scan restarting with the video."); return; } catch {}
     }
     // Force a fresh iframe (new key) so autoplay restarts the segment from
     // the beginning; scan starts on the YouTube PLAYING event.
@@ -472,10 +472,11 @@ export default function App() {
     if (!embedOn || embedBlocked) return;
     let player;
     const seg = goalSegment(selected?.videoUrl, selected?.clipSeconds);
-    let lastCur = -1;
-    const syncFromPlayer = () => { try { const cur = player?.getCurrentTime?.(); if (cur == null) return; const state = player?.getPlayerState?.(); const advancing = cur > lastCur + 0.05; lastCur = cur; if (state !== 1 && !advancing) return; const t = scanTAt(cur, seg);
-      if (cur >= seg.goalAt + 9 && !scanRef.current.celebrated) { scanRef.current.celebrated = true; setSiuuu(true); setTimeout(() => setSiuuu(false), 2600); }
+    let lastCur = null;
+    const syncFromPlayer = () => { try { const cur = player?.getCurrentTime?.(); if (cur == null) return; const state = player?.getPlayerState?.(); const advancing = lastCur !== null && cur > lastCur + 0.05; lastCur = cur; if (state !== 1 && !advancing) return; const t = scanTAt(cur, seg);
+      if (t >= SIUU_AT && !scanRef.current.celebrated) { scanRef.current.celebrated = true; setSiuuu(true); setTimeout(() => setSiuuu(false), 2600); }
       setScan({ status: "running", t }); } catch {} };
+    scanRef.current.sync = syncFromPlayer;
     const init = () => { if (window.YT?.Player && document.getElementById("goal-youtube-player")) player = ytPlayerRef.current = new window.YT.Player("goal-youtube-player", { events: { onReady: () => { stopScanTimer(); scanRef.current.timer = setInterval(syncFromPlayer, 100); }, onStateChange: e => {
       if (e.data === 1) { stopScanTimer(); syncFromPlayer(); scanRef.current.timer = setInterval(syncFromPlayer, 100); }
       if (e.data === 2 || e.data === 3) { stopScanTimer(); try { const cur = player?.getCurrentTime?.(); if (cur != null) setScan(v => v.status === "done" ? v : { status: "paused", t: scanTAt(cur, seg) }); } catch {} }
