@@ -880,7 +880,7 @@ export default function App() {
           <span className="goal-actions-status">{browserAi.status === "running" ? `Live · ${browserAi.count} box(es) · ~${browserAi.fps} fps` : browserAi.status === "error" ? "Load failed — retry" : videoUrl ? "Ready" : "Load a video or demo first"}</span>
         </div>
 </>}
-        <div className="analysis-grid">
+        <div className="analysis-grid" style={page === "lab" ? { gridTemplateColumns: "1fr" } : undefined}>
           <div className="video-panel" id="goal-player">
             <div className="panel-topline"><div><Video size={15}/> <span>{page === "livebox" ? "YOUR VIDEO" : "GOAL VIDEO"}</span></div><span className="panel-index">01 / VIDEO</span></div>
             <div className="video-stage">
@@ -926,7 +926,7 @@ export default function App() {
                 {scan.status === "running"
                   ? <button onClick={pauseScan}>❚❚ PAUSE SCAN</button>
                   : scan.status === "done" ? <span>✓ SCAN COMPLETE — replay on the video</span> : <button onClick={resumeScan}>{scan.status === "paused" ? "▶ RESUME SCAN" : "▶ PLAY SCAN"}</button>}
-                <span>{scanPhase[0]} · {scan.t.toFixed(1)}s / 15s</span>
+                <span>{scanPhase[0]} · {scan.t.toFixed(1)}s / 15s · scan guide, timing estimated</span>
               </div>
               <div className="scan-steps">{SCAN_PHASES.filter(([, at]) => scan.t >= at).map(([label, at]) =>
                 <button key={label} className={scanPhase[0] === label ? "active" : ""} onClick={() => seekScan(at)}>{label}</button>)}</div>
@@ -1031,11 +1031,11 @@ export default function App() {
             </div>}
           </div>
 
-          <div className="vision-panel">
+          {page === "livebox" && <div className="vision-panel">
             <div className="panel-topline"><div><ScanEye size={15}/> <span>TACTICAL VIEW</span></div><span className="panel-index">02 / VISION</span></div>
-            <PitchMap activeGoal={selected} scan={page === "livebox" ? { status: isPlaying ? "running" : "paused", t: Math.min(15, currentTime) } : scan} localMode={page === "livebox"} liveBoxes={liveBoxes}/>
-            <div className="vision-status"><span className="status-dot amber"/> <b>{page === "livebox" ? (browserAi.status === "running" ? `${liveBoxes.length} LIVE BOX(ES)` : "LIVE AI BOX") : "AI SCAN"}</b><span>{page === "livebox" ? "Same boxes as on the video" : "Moves with the scan"}</span></div>
-          </div>
+            <PitchMap activeGoal={selected} scan={{ status: isPlaying ? "running" : "paused", t: Math.min(15, currentTime) }} localMode liveBoxes={liveBoxes}/>
+            <div className="vision-status"><span className="status-dot amber"/> <b>{browserAi.status === "running" ? `${liveBoxes.length} LIVE BOX(ES)` : "LIVE AI BOX"}</b><span>Same boxes as on the video</span></div>
+          </div>}
         </div>
 
         {page === "livebox" && <div className="live-analysis-panel">
@@ -1176,7 +1176,7 @@ export default function App() {
 
       <footer className="footer">
         <div className="footer-brand"><span>7</span><b>CR7 INTELLIGENCE</b></div>
-        <p>Fan-made site. Not official, not affiliated with Cristiano Ronaldo. Goal data from public sources; AI scan is a timeline guide, live boxes work on your own video.</p>
+        <p>Fan-made site. Not official, not affiliated with Cristiano Ronaldo. Goal data from public sources; AI scan is a timeline guide with estimated timing, live boxes work on your own video.</p>
         <span>SIUUU!</span>
       </footer>
     </main>

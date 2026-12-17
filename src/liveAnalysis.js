@@ -17,8 +17,18 @@ export const SIUU_AT = 9.5; // scan-scale goal moment
 // is NOT always clip start. Goal #991: t=1084 is already AFTER the goal
 // (ball in net ~1079.8, crowd/replay after) — old segment 1082-1100 showed
 // crowd while scan/tactics played approach/shot. Real segment below.
+// Hand-checked 18 Dec 2026 by frame sheet (1fps) on downloaded sections:
+// goal moment = source t + offset. Sample offsets: #649 +3.5, #102 +3,
+// #295 +5.5, #600 +4.5, #605 +5 (median +4.5). All other goals use the
+// median and are labelled estimated in the UI — scan is a guide, not tracking.
+export const ESTIMATED_GOAL_OFFSET = 4.5;
 const SEGMENT_OVERRIDES = {
-  "ziCibhCGvfk:1084": { start: 1075, end: 1095, goalTime: 1079.8 },
+  "ziCibhCGvfk:1084": { start: 1075, end: 1095, goalTime: 1079.8, handChecked: true },
+  "c_JlCriK3fY:35": { start: 31, end: 47, goalTime: 38.5, handChecked: true },
+  "JC90NBGC_bA:1658": { start: 1654, end: 1670, goalTime: 1661, handChecked: true },
+  "Iw1xeMPru4k:772": { start: 768, end: 784, goalTime: 777.5, handChecked: true },
+  "G4vcAxJA0-8:43": { start: 39, end: 55, goalTime: 47.5, handChecked: true },
+  "ClS9ul7ZM-w:84": { start: 80, end: 96, goalTime: 89, handChecked: true },
 };
 export function goalSegment(url, clipSeconds = 16) {
   const t = String(url || "").match(/[?&](?:t|start)=(\d+)s?/);
@@ -30,11 +40,12 @@ export function goalSegment(url, clipSeconds = 16) {
   // moment (boss QA: ending at t+6 cut videos before the goal). Start just
   // before it and run long enough to include goal + celebration, capped
   // before the next goal's timestamp in a compilation (clipSeconds).
-  const start = Math.max(0, goalAt - 2);
-  const after = Math.max(4, Math.min(16, clipSeconds || 16));
+  const start = Math.max(0, goalAt - 4);
+  const after = Math.max(4, Math.min(12, clipSeconds || 12));
   const end = goalAt + after;
   const seconds = end - start;
-  return { start, end, seconds, goalAt, goalTime: start + (SIUU_AT / 15) * seconds };
+  const goalTime = Math.min(end - 1, Math.max(start + 1, goalAt + ESTIMATED_GOAL_OFFSET));
+  return { start, end, seconds, goalAt, goalTime, estimated: true };
 }
 // Scan position (0-15 scale) from the ACTUAL player time — never a free timer.
 // Piecewise so the real goal moment always lands at SIUU_AT (9.5): approach/

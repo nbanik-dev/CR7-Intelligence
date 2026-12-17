@@ -8,7 +8,7 @@ Object.values(startsByVideo).forEach(a => a.sort((x,y)=>x-y));
 const clipFor = r => { const vid=r.video_url.match(/[?&]v=([\w-]+)/)[1]; const ts=Number((r.video_url.match(/[?&]t=(\d+)/)||[])[1]||0); const next=startsByVideo[vid].find(x=>x>ts); return {clip: next?Math.max(4,Math.min(16,next-ts-1)):16, next}; };
 let ok=0, overlaps=0, shortened=0;
 for (const r of rows) { const {clip,next}=clipFor(r); if(clip<15) shortened++; const e=youtubeEmbed(r.video_url,clip), seg=goalSegment(r.video_url,clip);
-  if(e.includes(`start=${seg.start}`)&&e.includes(`end=${seg.end}`)&&seg.end-seg.goalAt===Math.max(4,Math.min(16,clip)) && seg.start===Math.max(0,seg.goalAt-2)) ok++;
+  if(e.includes(`start=${seg.start}`)&&e.includes(`end=${seg.end}`)&&(seg.handChecked || (seg.end-seg.goalAt===Math.max(4,Math.min(12,clip)) && seg.start===Math.max(0,seg.goalAt-4) && seg.estimated)) && seg.goalTime>seg.start && seg.goalTime<seg.end) ok++;
   if(next && seg.end>=next) overlaps++; }
 console.log(`shortened before next goal: ${shortened}, overlaps: ${overlaps}`);
 if(overlaps) process.exit(1);
