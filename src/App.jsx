@@ -11,7 +11,7 @@ import {
 import { activeDetections, insightsAt, youtubeEmbed } from "./liveAnalysis.js";
 import { loadBrowserDetector, filterDetections, SimpleTracker, drawDetections } from "./browserDetection.js";
 import {
-  Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis
+  Bar, BarChart, CartesianGrid, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis
 } from "recharts";
 
 const demoGoals = [
@@ -61,13 +61,6 @@ const demoGoals = [
   }
 ];
 
-const trend = [
-  { season: "02/03", goals: 5 }, { season: "03/04", goals: 6 },
-  { season: "04/05", goals: 9 }, { season: "05/06", goals: 12 },
-  { season: "06/07", goals: 23 }, { season: "07/08", goals: 42 },
-  { season: "08/09", goals: 26 }, { season: "09/10", goals: 33 },
-  { season: "10/11", goals: 53 }, { season: "11/12", goals: 60 }
-];
 
 const navItems = [
   ["Home", "home"], ["Goal Lab", "lab"], ["Archive 991", "archive"],
@@ -243,6 +236,15 @@ function youtubeThumb(url) {
 
 export default function App() {
   const [goals, setGoals] = useState(demoGoals);
+  const trend = useMemo(() => {
+    const counts = {};
+    goals.forEach(g => { if (/^\d{4}-\d{4}$/.test(g.season || "")) counts[g.season] = (counts[g.season] || 0) + 1; });
+    return Object.keys(counts).sort().map(season => ({
+      season: `${season.slice(2, 4)}/${season.slice(7, 9)}`,
+      fullSeason: season,
+      goals: counts[season]
+    }));
+  }, [goals]);
   const [selectedId, setSelectedId] = useState(1);
   const [query, setQuery] = useState("");
   const [clubFilter, setClubFilter] = useState("All teams");
@@ -1044,19 +1046,23 @@ export default function App() {
         
       </section>}
       {page === "home" && <section className="content-section season-section">
-        <SectionTitle eyebrow="CAREER" title="GOALS OVER THE YEARS" detail="His early scoring years, season by season."/>
+        <SectionTitle eyebrow="CAREER" title="GOALS OVER THE YEARS" detail="Every season from 2002/03 to 2026/27 — club and country, counted from all 991 goals."/>
         <div className="chart-card">
-          <div className="chart-heading"><div><span className="eyebrow">SEASON BY SEASON</span><h3>GOALS PER SEASON</h3></div><span className="chart-tag">EARLY YEARS</span></div>
-          <ResponsiveContainer width="100%" height={260}>
-            <AreaChart data={trend}>
-              <defs><linearGradient id="areaGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#d8b675" stopOpacity={.3}/><stop offset="100%" stopColor="#d8b675" stopOpacity={0}/></linearGradient></defs>
+          <div className="chart-heading"><div><span className="eyebrow">SEASON BY SEASON</span><h3>GOALS PER SEASON</h3></div><span className="chart-tag">2002/03 — 2026/27 · 991 GOALS</span></div>
+          <div className="season-chart-scroll">
+          <ResponsiveContainer width="100%" height={340} minWidth={920}>
+            <BarChart data={trend} margin={{top:24,right:12,bottom:8,left:0}}>
               <CartesianGrid stroke="#292c31" vertical={false}/>
-              <XAxis dataKey="season" tick={{fill:"#777",fontSize:10}} axisLine={false} tickLine={false}/>
-              <YAxis tick={{fill:"#777",fontSize:10}} axisLine={false} tickLine={false}/>
-              <Tooltip contentStyle={{background:"#15171b",border:"1px solid #34373d",borderRadius:8,color:"#eee"}}/>
-              <Area dataKey="goals" type="monotone" stroke="#d8b675" strokeWidth={2.5} fill="url(#areaGold)"/>
-            </AreaChart>
+              <XAxis dataKey="season" interval={0} angle={-45} textAnchor="end" height={58} tick={{fill:"#aaa",fontSize:11}} axisLine={false} tickLine={false}/>
+              <YAxis domain={[0,75]} tick={{fill:"#777",fontSize:10}} axisLine={false} tickLine={false}/>
+              <Tooltip formatter={(value) => [`${value} goals`, "Goals"]} labelFormatter={(label, payload) => payload?.[0]?.payload?.fullSeason || label} contentStyle={{background:"#15171b",border:"1px solid #34373d",borderRadius:8,color:"#eee"}}/>
+              <Bar dataKey="goals" fill="#d8b675" radius={[3,3,0,0]}>
+                <LabelList dataKey="goals" position="top" fill="#eee" fontSize={10}/>
+              </Bar>
+            </BarChart>
           </ResponsiveContainer>
+          </div>
+          <small>2026/27 is the current season, so that bar will keep growing.</small>
         </div>
       </section>}
 

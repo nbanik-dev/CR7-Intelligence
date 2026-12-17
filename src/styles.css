@@ -214,3 +214,5 @@
 .vision-panel{position:sticky;top:12px}
 .pitch{max-height:none;aspect-ratio:700/390}
 @media(max-width:850px){.vision-panel{position:static}}
+
+.season-chart-scroll{overflow-x:auto;overflow-y:hidden}.season-chart-scroll>div{min-width:920px}
