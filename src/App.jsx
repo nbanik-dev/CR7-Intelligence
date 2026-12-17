@@ -253,12 +253,13 @@ export default function App() {
   const [scan, setScan] = useState({ status: "idle", t: 0 });
   const [embedOn, setEmbedOn] = useState(false);
   const scanRef = useRef({ timer: 0, celebrated: false });
-  function goPage(next) { setPage(next); setMobileMenu(false); setShowCount(100); window.scrollTo({ top: 0, behavior: "smooth" }); }
+  function goPage(next) { setPage(next); setMobileMenu(false); setShowCount(100); window.scrollTo({ top: 0, behavior: "smooth" }); if (next === "livebox" && !videoUrl) loadStockDemo(); if (next === "lab" && scan.status === "idle") { setEmbedOn(true); playScan(0); } }
   function selectGoal(id) {
     stopBrowserAi();
     setVideoUrl(""); setVideoName(""); setVideoFile(null); setStockDetections([]);
-    setSelectedId(id); setEmbedOn(false); stopScanTimer(); setScan({ status: "idle", t: 0 }); setPage("lab"); setMobileMenu(false);
-    setNotice(`Goal #${id} loaded — video and AI scan ready. Press PLAY SCAN.`);
+    setSelectedId(id); setPage("lab"); setMobileMenu(false);
+    setEmbedOn(true); playScan(0);
+    setNotice(`Goal #${id} loaded — video playing, AI scan on.`);
     setTimeout(() => document.getElementById("goal-player")?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
   }
   const SCAN_PHASES = [
@@ -271,6 +272,7 @@ export default function App() {
   const scanPhase = [...SCAN_PHASES].reverse().find(([, at]) => scan.t >= at) || SCAN_PHASES[0];
   function stopScanTimer() { if (scanRef.current.timer) clearInterval(scanRef.current.timer); scanRef.current.timer = 0; }
   function playScan(from = null) {
+    setEmbedOn(true);
     stopScanTimer();
     const start = from !== null ? from : (scan.status === "paused" ? scan.t : 0);
     if (start === 0) scanRef.current.celebrated = false;
@@ -313,7 +315,7 @@ export default function App() {
   const [stockDetections, setStockDetections] = useState([]);
   const canvasRef = useRef(null);
   const [browserAi, setBrowserAi] = useState({ status: "idle", count: 0, fps: 0 });
-  const browserAiRef = useRef({ running: false, model: null, tracker: new SimpleTracker(), raf: 0, lastUi: 0, frames: 0, fpsAt: 0 });
+  const browserAiRef = useRef({ running: false, starting: false, suppressed: false, model: null, tracker: new SimpleTracker(), raf: 0, lastUi: 0, frames: 0, fpsAt: 0 });
   // Load the real per-goal 991 archive (public/cr7_goals_991.json)
   useEffect(() => {
     fetch("/cr7_goals_991.json").then(r => r.ok ? r.json() : []).then(rows => {
@@ -338,15 +340,16 @@ export default function App() {
     }).catch(() => {});
   }, []);
   async function loadStockDemo() {
+    browserAiRef.current.suppressed = false;
     stopBrowserAi(); stopScanTimer(); setScan({ status: "idle", t: 0 }); setSiuuu(false);
     const d = await (await fetch("/demo-stock-detections.json")).json();
     setStockDetections(d.detections);
     setVideoUrl("/demo-video.mp4"); setVideoName(d.clip); setVideoFile(null);
-    setNotice("Demo video loaded. Play it and turn on Live AI Box.");
+    setNotice("Demo video playing — Live AI Box turning on.");
   }
   function stopBrowserAi(clear = true) {
     const s = browserAiRef.current;
-    s.running = false;
+    s.running = false; s.starting = false;
     if (s.raf) cancelAnimationFrame(s.raf);
     s.tracker.reset();
     if (clear && canvasRef.current) {
@@ -357,16 +360,25 @@ export default function App() {
   }
   async function toggleBrowserAi() {
     const s = browserAiRef.current;
-    if (s.running) { stopBrowserAi(); return; }
+    if (s.running || s.starting) { s.suppressed = true; stopBrowserAi(); return; }
+    s.suppressed = false;
+    startBrowserAi();
+  }
+  async function startBrowserAi() {
+    const s = browserAiRef.current;
+    if (s.running || s.starting) return;
     if (!videoRef.current) { setNotice("Load a video or the stock demo first, then start LIVE BOX AI."); return; }
+    s.starting = true;
     setBrowserAi({ status: "loading", count: 0, fps: 0 });
     try {
       if (!s.model) s.model = await loadBrowserDetector();
     } catch (e) {
+      s.starting = false;
       setBrowserAi({ status: "error", count: 0, fps: 0 });
       setNotice("AI could not load. Check your internet and try again.");
       return;
     }
+    s.starting = false;
     s.running = true; s.tracker.reset(); s.frames = 0; s.fpsAt = performance.now();
     setBrowserAi({ status: "running", count: 0, fps: 0 });
     setNotice("Live AI box on — boxes will appear on the player and ball.");
@@ -465,6 +477,7 @@ export default function App() {
 
   function loadVideo(file) {
     if (!file) return;
+    browserAiRef.current.suppressed = false;
     stopBrowserAi(); stopScanTimer(); setScan({ status: "idle", t: 0 }); setSiuuu(false);
     if (videoUrl && videoUrl.startsWith("blob:")) URL.revokeObjectURL(videoUrl);
     const url = URL.createObjectURL(file);
@@ -476,7 +489,7 @@ export default function App() {
     setCalibrationPoints([]);
     setAnnotations([]);
     setIsPlaying(false);
-    setNotice("Video loaded. Play it, or turn on Live AI Box.");
+    setNotice("Video playing — Live AI Box turning on.");
   }
 
   async function runBackendAnalysis() {
@@ -808,13 +821,13 @@ export default function App() {
           <div className="video-panel" id="goal-player">
             <div className="panel-topline"><div><Video size={15}/> <span>{page === "livebox" ? "YOUR VIDEO" : "GOAL VIDEO"}</span></div><span className="panel-index">01 / VIDEO</span></div>
             <div className="video-stage">
-              {page === "livebox" && videoUrl ? <div className="live-stage"><video ref={videoRef} src={videoUrl} crossOrigin="anonymous" autoPlay muted loop playsInline preload="auto" controls onPlay={() => setIsPlaying(true)} onPause={() => setIsPlaying(false)} onTimeUpdate={e => setCurrentTime(e.currentTarget.currentTime)} /><canvas ref={canvasRef} className="live-overlay"/></div> :
+              {page === "livebox" && videoUrl ? <div className="live-stage"><video ref={videoRef} src={videoUrl} crossOrigin="anonymous" autoPlay muted loop playsInline preload="auto" controls onPlay={() => { setIsPlaying(true); if (!browserAiRef.current.suppressed) startBrowserAi(); }} onPause={() => setIsPlaying(false)} onTimeUpdate={e => setCurrentTime(e.currentTarget.currentTime)} /><canvas ref={canvasRef} className="live-overlay"/></div> :
                 page === "lab" && selected.videoUrl ? <div className="scan-stage">
                   {embedOn ? <iframe key={selected.id} className="goal-embed" src={youtubeEmbed(selected.videoUrl)} title={`Goal #${selected.id} video`} allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowFullScreen /> :
                   <div className="video-facade">
                     <img src={youtubeThumb(selected.videoUrl)} alt={`Goal #${selected.id} vs ${selected.opponent}`} />
                     <div className="video-facade-actions">
-                      <button onClick={() => setEmbedOn(true)}>▶ PLAY VIDEO</button>
+                      <button onClick={() => { setEmbedOn(true); playScan(0); }}>▶ PLAY VIDEO + AI SCAN</button>
                       <a href={selected.videoUrl} target="_blank" rel="noreferrer">WATCH ON YOUTUBE</a>
                     </div>
                   </div>}
