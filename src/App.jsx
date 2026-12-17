@@ -117,7 +117,7 @@ function PitchMap({ activeGoal, scan, localMode }) {
         <text x={ax-32} y={ay-20}>ATTACKER</text><text x={dx-34} y={dy-18}>DEFENDER</text><text x={kx-28} y={ky-20}>KEEPER</text>
       </g>
     </svg>
-    <div className="pitch-legend"><span><i className="dot attacker"/> Attacker</span><span><i className="dot defender"/> Defender</span><span><i className="dot keeper"/> Goalkeeper</span>{!localMode && <span className="legend-note">Moves with PLAY SCAN</span>}</div>
+    <div className="pitch-legend"><span><i className="dot attacker"/> Attacker</span><span><i className="dot defender"/> Defender</span><span><i className="dot keeper"/> Goalkeeper</span><span className="legend-note">{localMode ? "Moves with your video" : "Moves with PLAY SCAN"}</span></div>
   </div>;
 }
 
@@ -480,7 +480,15 @@ export default function App() {
   }
 
   async function runBackendAnalysis() {
-    if (!videoFile) return;
+    let fileToAnalyse = videoFile;
+    if (!fileToAnalyse && videoUrl) {
+      try {
+        setAnalysisState("uploading"); setNotice("Preparing the demo video for analysis…");
+        const blob = await (await fetch(videoUrl)).blob();
+        fileToAnalyse = new File([blob], "demo-video.mp4", { type: blob.type || "video/mp4" });
+      } catch { setAnalysisState("error"); setNotice("Could not prepare the demo video. Load your own video and try again."); return; }
+    }
+    if (!fileToAnalyse) { setNotice("Load a video or the demo first."); return; }
     setAnalysisState("uploading");
     setAnalysisResult(null);
     setCalibrationPoints([]);
@@ -489,7 +497,7 @@ export default function App() {
     try {
       const apiBase = import.meta.env.VITE_API_URL || "http://localhost:8000";
       const form = new FormData();
-      form.append("file", videoFile);
+      form.append("file", fileToAnalyse);
       const response = await fetch(`${apiBase}/api/v1/analyze`, { method: "POST", body: form });
       if (!response.ok) throw new Error((await response.json()).detail || `API error ${response.status}`);
       const { job_id } = await response.json();
@@ -515,7 +523,7 @@ export default function App() {
       setNotice("Still working — keep this page open.");
     } catch (error) {
       setAnalysisState("error");
-      setNotice(`Backend connection failed: ${error.message}. Start the FastAPI server on localhost:8000.`);
+      setNotice(`Analysis could not finish: ${error.message}. The server may be waking up — try again in a minute.`);
     }
   }
 
@@ -946,7 +954,7 @@ export default function App() {
 
           <div className="vision-panel">
             <div className="panel-topline"><div><ScanEye size={15}/> <span>TACTICAL VIEW</span></div><span className="panel-index">02 / VISION</span></div>
-            <PitchMap activeGoal={selected} scan={page === "livebox" ? { status: "idle", t: 0 } : scan} localMode={page === "livebox"}/>
+            <PitchMap activeGoal={selected} scan={page === "livebox" ? { status: isPlaying ? "running" : "paused", t: currentTime % 15 } : scan} localMode={page === "livebox"}/>
             <div className="vision-status"><span className="status-dot amber"/> <b>{analysisResult?.result?.camera_calibration?.status === "calibrated" ? "PITCH SET" : analysisResult?.result?.detection_status === "tracked" ? "BOXES READY" : "DEMO VIEW"}</b><span>{analysisResult?.result?.camera_calibration?.status === "calibrated" ? "Pitch view ready" : analysisResult?.result?.detection_note || "Demo pitch view"}</span></div>
           </div>
         </div>
