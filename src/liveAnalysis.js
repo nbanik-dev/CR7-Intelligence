@@ -66,3 +66,41 @@ export function insightsAt(goal, t, detections) {
   }
   return out;
 }
+
+// Tactical scenario per goal type — positions match the actual situation,
+// not one generic midfield run for every goal. Pitch is 700x390, goal right.
+// Keyframes: [scanT, attackerX,Y, defenderX,Y, keeperX,Y, ballX,Y]
+export function tacticalScenario(goal) {
+  const type = goal?.goalType || goal?.situation || "";
+  const body = goal?.type || goal?.body_part || "";
+  if (type === "penalty") return { label: "PENALTY", keys: [
+    [0, 600,215, 560,120, 688,195, 626,195],
+    [6, 608,208, 560,120, 688,195, 626,195],
+    [7.5, 620,200, 560,120, 686,190, 626,195],
+    [9.5, 628,198, 560,120, 672,168, 688,168],
+    [15, 650,215, 560,120, 665,175, 688,168]] };
+  if (type === "free-kick") return { label: "FREE KICK", keys: [
+    [0, 478,238, 558,168, 682,205, 500,220],
+    [6, 488,232, 558,168, 682,205, 500,220],
+    [7.5, 498,224, 558,168, 680,200, 500,220],
+    [9.5, 505,220, 558,168, 668,165, 688,142],
+    [15, 540,235, 558,168, 662,170, 688,142]] };
+  if (/header/i.test(body)) return { label: "HEADER — CROSS FROM THE WING", keys: [
+    [0, 520,250, 600,205, 682,195, 655,38],
+    [6, 575,215, 605,198, 682,195, 660,70],
+    [7.5, 608,188, 618,192, 680,192, 612,182],
+    [9.5, 612,190, 620,198, 670,205, 688,178],
+    [15, 640,225, 620,210, 665,205, 688,178]] };
+  if (type === "outside-open-play") return { label: "LONG SHOT — OUTSIDE THE BOX", keys: [
+    [0, 390,235, 500,200, 682,195, 412,228],
+    [6, 435,218, 505,198, 682,195, 452,212],
+    [7.5, 462,208, 512,196, 680,192, 470,205],
+    [9.5, 468,208, 515,200, 670,168, 688,160],
+    [15, 520,230, 520,210, 662,172, 688,160]] };
+  return { label: "OPEN PLAY — FINAL THIRD", keys: [
+    [0, 400,245, 540,200, 682,195, 425,238],
+    [6, 500,218, 555,195, 682,195, 520,212],
+    [7.5, 565,202, 580,196, 680,192, 578,198],
+    [9.5, 580,202, 588,205, 668,220, 688,222],
+    [15, 625,232, 590,215, 660,220, 688,222]] };
+}

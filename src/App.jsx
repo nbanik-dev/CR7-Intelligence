@@ -8,7 +8,7 @@ import {
   Search, ShieldCheck, SlidersHorizontal, Sparkles, Target, Upload,
   Video, Waves, X, Zap
 } from "lucide-react";
-import { activeDetections, insightsAt, youtubeEmbed, goalSegment, scanTAt, scanPhaseAt, SIUU_AT } from "./liveAnalysis.js";
+import { activeDetections, insightsAt, youtubeEmbed, goalSegment, scanTAt, scanPhaseAt, tacticalScenario, SIUU_AT } from "./liveAnalysis.js";
 import { loadBrowserDetector, filterDetections, SimpleTracker, drawDetections } from "./browserDetection.js";
 import {
   Area, AreaChart, CartesianGrid, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis
@@ -79,13 +79,8 @@ function PitchMap({ activeGoal, scan, localMode, liveBoxes = [] }) {
   const [showLanes, setShowLanes] = useState(true);
   const [showPressure, setShowPressure] = useState(true);
   const t = scan?.t || 0;
-  const keys = [
-    [0, 205,242, 365,177, 610,195, 225,250],
-    [6, 430,205, 470,185, 615,190, 448,212],
-    [7.5, 500,190, 520,180, 625,175, 565,175],
-    [9.5, 540,185, 545,200, 640,205, 685,195],
-    [15, 585,230, 560,220, 645,220, 685,195]
-  ];
+  const scenario = tacticalScenario(activeGoal);
+  const keys = scenario.keys;
   const seg = keys.findIndex((k,i) => i < keys.length-1 && t >= k[0] && t <= keys[i+1][0]);
   const a = keys[Math.max(0,seg)], b = keys[Math.min(keys.length-1,Math.max(0,seg)+1)];
   const f = b[0] === a[0] ? 0 : Math.min(1, Math.max(0,(t-a[0])/(b[0]-a[0])));
@@ -94,7 +89,7 @@ function PitchMap({ activeGoal, scan, localMode, liveBoxes = [] }) {
   const phase = localMode ? "YOUR VIDEO" : scan?.status === "idle" ? "PRESS PLAY SCAN" : scanPhaseAt(t).replace("GOAL","GOAL!").replace("CELEBRATION / VERDICT","CELEBRATION");
   return <div className="pitch-wrap">
     <div className="pitch-toolbar">
-      <span className="live-label"><i /> LIVE TACTICAL VIEW · {phase}</span>
+      <span className="live-label"><i /> LIVE TACTICAL VIEW · {localMode ? phase : `${scenario.label} · ${phase}`}</span>
       <div className="pitch-toggles">
         <button className={showLanes ? "toggle active" : "toggle"} onClick={() => setShowLanes(v => !v)}><Waves size={13}/> Lanes</button>
         <button className={showPressure ? "toggle active" : "toggle"} onClick={() => setShowPressure(v => !v)}><Focus size={13}/> Pressure</button>
@@ -105,7 +100,8 @@ function PitchMap({ activeGoal, scan, localMode, liveBoxes = [] }) {
       <rect x="1" y="1" width="698" height="388" rx="5" fill="url(#grass)" stroke="#a8b6a8" strokeOpacity=".65" strokeWidth="2"/>
       <g fill="none" stroke="#d9e2d9" strokeOpacity=".9" strokeWidth="1.5"><path d="M350 1V389"/><circle cx="350" cy="195" r="58"/><rect x="589" y="91" width="110" height="208"/><rect x="659" y="143" width="40" height="104"/><rect x="1" y="91" width="110" height="208"/></g>
       {showLanes && <path d={`M205 242 Q430 150 685 195`} fill="none" stroke="#e4c27e" strokeWidth="2.5" strokeDasharray="8 7" opacity=".9"/>}
-      {t >= 7.5 && <path d={`M448 212 Q580 165 ${bx} ${by}`} fill="none" stroke="#fff" strokeWidth="3" opacity=".95"/>}
+      {!localMode && scenario.label.startsWith('HEADER') && t < 9.5 && <path d={`M655 38 Q680 120 ${bx} ${by}`} fill="none" stroke="#fff" strokeWidth="2.5" strokeDasharray="6 5" opacity=".9"/>}
+      {t >= 7.5 && <path d={`M${keys[2][7]} ${keys[2][8]} Q${(keys[2][7]+685)/2} ${Math.min(keys[2][8],by)-45} ${bx} ${by}`} fill="none" stroke="#fff" strokeWidth="3" opacity=".95"/>}
       {localMode && liveBoxes.length ? liveBoxes.map((b,i)=><g key={i}><circle cx={30+b.cx*640} cy={30+b.cy*330} r={b.class==="ball"?6:11} fill={b.class==="ball"?"#fff":"#e6c47e"} stroke="#111" strokeWidth="2"/><text x={22+b.cx*640} y={18+b.cy*330} fill="#fff" fontSize="12" fontWeight="700">{b.class} #{b.track_id ?? "?"}</text></g>) : <>{showPressure && <circle cx={dx} cy={dy} r="55" fill="#e17b68" opacity=".16"/>}
       <circle cx={ax} cy={ay} r="12" fill="#e6c47e" stroke="#fff" strokeWidth="2.5"/>
       <circle cx={dx} cy={dy} r="10" fill="#e27c6b" stroke="#fff" strokeWidth="2"/>
@@ -931,8 +927,9 @@ export default function App() {
               <div className="scan-steps">{SCAN_PHASES.filter(([, at]) => scan.t >= at).map(([label, at]) =>
                 <button key={label} className={scanPhase[0] === label ? "active" : ""} onClick={() => seekScan(at)}>{label}</button>)}</div>
               <p className="scan-phase-text"><em>{scanPhase[0]}</em> {scanPhase[2](selected)}</p>
+              <div className="analysis-panel" data-phase={scanPhase[0]}><b>ANALYSIS — {scanPhase[0]}</b><p>{scanPhase[2](selected)}</p><small>{selected.type} · {selected.goalType} · minute {selected.minute}'{selected.assist ? ` · assist ${selected.assist}` : ""} · score {selected.scoreAtGoal || selected.result}</small></div>
               <b>LIVE INTELLIGENCE</b>
-              {insightsAt(selected, currentTime, liveDetections).slice(0, SCAN_PHASES.filter(([, at]) => scan.t >= at).length).map((x, i) => <span key={i}><em>{x.kind.toUpperCase()}</em> {x.text}</span>)}
+              {insightsAt(selected, scan.t, liveDetections).slice(0, SCAN_PHASES.filter(([, at]) => scan.t >= at).length).map((x, i) => <span key={i}><em>{x.kind.toUpperCase()}</em> {x.text}</span>)}
               {selected.videoUrl && <a href={selected.videoUrl} target="_blank" rel="noreferrer">WATCH ON YOUTUBE</a>}
               {scan.t >= 12 && selected.whyHeIsBest && <div className="why-best"><b>WHY HE IS THE BEST</b><p>{selected.whyHeIsBest}</p></div>}
               {scan.t >= SIUU_AT && <button className="siuuu-button" onClick={() => { setSiuuu(false); requestAnimationFrame(() => setSiuuu(true)); setTimeout(() => setSiuuu(false), 2600); }}>SIUUU! CELEBRATE</button>}

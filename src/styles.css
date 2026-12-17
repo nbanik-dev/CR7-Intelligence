@@ -270,3 +270,7 @@
 .archive-open{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;background:rgba(216,182,117,.14);border:1px solid rgba(216,182,117,.55);color:#e6c47e;border-radius:999px;padding:7px 10px;font-size:7px;letter-spacing:.7px;font-weight:700;cursor:pointer}
 .archive-open:hover{background:rgba(216,182,117,.28)}
 @media(max-width:700px){.archive-row{grid-template-columns:52px 1fr auto}.archive-row .archive-type{display:none}.archive-open{padding:6px 8px}}
+.analysis-panel{border:1px solid rgba(230,196,126,.45);background:rgba(230,196,126,.07);padding:12px 14px;margin:10px 0}
+.analysis-panel b{color:#e6c47e;letter-spacing:.08em}
+.analysis-panel p{margin:6px 0;color:#f3eee2}
+.analysis-panel small{color:#b9b3a4}
