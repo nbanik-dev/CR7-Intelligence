@@ -293,14 +293,20 @@ export default function App() {
   function pauseScan() { stopScanTimer(); setScan(v => ({ status: "paused", t: v.t })); ytCommand("pauseVideo"); }
   function resumeScan() { if (!embedOn) setEmbedOn(true); else ytCommand("playVideo"); }
   function replayGoal() {
-    // Boss QA: replay still restarted from video beginning via player API.
-    // Always destroy player + remount iframe (new key + cache-bust nonce)
-    // with start/end segment params — never seek/loadVideoById.
+    // Boss QA x3: replay restarted from 0:00. Root cause: iframe `start=`
+    // param is ignored by YouTube when the embed is remounted in some
+    // browsers, and destroy() races React. Force segment via API:
+    // loadVideoById({videoId,startSeconds,endSeconds}) + verify/seek guard
+    // in the sync loop. Remount only if no live player.
     stopScanTimer(); scanRef.current.celebrated = false; setSiuuu(false);
     setScan({ status: "idle", t: 0 }); setEmbedBlocked(false);
-    try { ytPlayerRef.current?.destroy?.(); } catch {}
-    ytPlayerRef.current = null; setEmbedOn(false);
-    setTimeout(() => { setEmbedNonce(n => n + 1); setEmbedOn(true); }, 120);
+    const seg = goalSegment(selected?.videoUrl, selected?.clipSeconds);
+    const vid = youtubeId(selected?.videoUrl);
+    const pl = ytPlayerRef.current;
+    if (pl?.loadVideoById && vid) {
+      try { pl.loadVideoById({ videoId: vid, startSeconds: seg.start, endSeconds: seg.end }); pl.playVideo?.(); }
+      catch { setEmbedNonce(n => n + 1); }
+    } else { setEmbedOn(false); setTimeout(() => { setEmbedNonce(n => n + 1); setEmbedOn(true); }, 120); }
     setNotice("Replaying goal — AI scan restarting with the video.");
   }
   function seekScan(t) { stopScanTimer(); if (t < SIUU_AT) scanRef.current.celebrated = false; setScan({ status: "paused", t }); const seg = goalSegment(selected?.videoUrl, selected?.clipSeconds); try { ytPlayerRef.current?.seekTo(scanPlayerTime(t, seg), true); ytPlayerRef.current?.pauseVideo(); } catch {} }
@@ -467,11 +473,11 @@ export default function App() {
     let player;
     const seg = goalSegment(selected?.videoUrl, selected?.clipSeconds);
     let lastCur = null;
-    const syncFromPlayer = () => { try { const cur = player?.getCurrentTime?.(); if (cur == null) return; const state = player?.getPlayerState?.(); const advancing = lastCur !== null && cur > lastCur + 0.05; lastCur = cur; if (state !== 1 && !advancing) return; const t = scanTAt(cur, seg);
+    const syncFromPlayer = () => { try { const cur = player?.getCurrentTime?.(); if (cur == null) return; const state = player?.getPlayerState?.(); const advancing = lastCur !== null && cur > lastCur + 0.05; lastCur = cur; if ((state === 1 || advancing) && cur < seg.start - 1.5) { try { player.seekTo(seg.start, true); } catch {} return; } if (state !== 1 && !advancing) return; const t = scanTAt(cur, seg);
       if (t >= SIUU_AT && !scanRef.current.celebrated) { scanRef.current.celebrated = true; setSiuuu(true); setTimeout(() => setSiuuu(false), 2600); }
       setScan({ status: "running", t }); } catch {} };
     scanRef.current.sync = syncFromPlayer;
-    const init = () => { if (window.YT?.Player && document.getElementById("goal-youtube-player")) player = ytPlayerRef.current = new window.YT.Player("goal-youtube-player", { events: { onReady: () => { stopScanTimer(); scanRef.current.timer = setInterval(syncFromPlayer, 100); }, onStateChange: e => {
+    const init = () => { if (window.YT?.Player && document.getElementById("goal-youtube-player")) player = ytPlayerRef.current = new window.YT.Player("goal-youtube-player", { videoId: youtubeId(selected?.videoUrl), playerVars: { playsinline: 1, rel: 0, modestbranding: 1, iv_load_policy: 3, autoplay: 1, start: seg.start, end: seg.end }, events: { onReady: e => { try { e.target.loadVideoById({ videoId: youtubeId(selected?.videoUrl), startSeconds: seg.start, endSeconds: seg.end }); } catch {} stopScanTimer(); scanRef.current.timer = setInterval(syncFromPlayer, 100); }, onStateChange: e => {
       if (e.data === 1) { stopScanTimer(); syncFromPlayer(); scanRef.current.timer = setInterval(syncFromPlayer, 100); }
       if (e.data === 2 || e.data === 3) { stopScanTimer(); try { const cur = player?.getCurrentTime?.(); if (cur != null) setScan(v => v.status === "done" ? v : { status: "paused", t: scanTAt(cur, seg) }); } catch {} }
       if (e.data === 0) { stopScanTimer(); setScan({ status: "done", t: 15 }); setNotice("Goal clip finished — tap REPLAY GOAL to watch again."); } }, onError: () => { stopScanTimer(); setEmbedBlocked(true); setEmbedOn(false); } } }); };
@@ -479,7 +485,7 @@ export default function App() {
     else { const prev = window.onYouTubeIframeAPIReady; window.onYouTubeIframeAPIReady = () => { prev?.(); init(); };
       if (!document.querySelector('script[src*="youtube.com/iframe_api"]')) { const sc = document.createElement("script"); sc.src = "https://www.youtube.com/iframe_api"; document.body.appendChild(sc); } }
     return () => { stopScanTimer(); try { player?.destroy?.(); } catch {} };
-  }, [embedOn, embedBlocked, selectedId]);
+  }, [embedOn, embedBlocked, selectedId, embedNonce]);
   const loadedCount = goals.filter(g => !g.isDemo).length;
   // Auto-start the AI scan for EVERY goal (not just #991) whenever a goal is
   // selected in Goal Lab. Previously this effect reset scan to idle after
@@ -880,7 +886,7 @@ export default function App() {
             <div className="video-stage">
               {page === "livebox" && videoUrl ? <div className="live-stage"><video ref={videoRef} src={videoUrl} crossOrigin="anonymous" autoPlay muted loop playsInline preload="auto" controls onPlay={() => { setIsPlaying(true); if (!browserAiRef.current.suppressed) startBrowserAi(); }} onPause={() => setIsPlaying(false)} onTimeUpdate={e => setCurrentTime(e.currentTarget.currentTime)} /><canvas ref={canvasRef} className="live-overlay"/></div> :
                 page === "lab" && selected.videoUrl ? <div className="scan-stage">
-                  {embedOn && !embedBlocked && !EMBED_BLOCKED_IDS.has(youtubeId(selected.videoUrl)) ? <iframe key={`${selected.id}-${embedNonce}`} id="goal-youtube-player" className="goal-embed" src={youtubeEmbed(selected.videoUrl, selected.clipSeconds, embedNonce)} title={`Goal #${selected.id} video`} allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowFullScreen /> :
+                  {embedOn && !embedBlocked && !EMBED_BLOCKED_IDS.has(youtubeId(selected.videoUrl)) ? <div key={`${selected.id}-${embedNonce}`} className="goal-embed-wrap"><div id="goal-youtube-player" className="goal-embed" title={`Goal #${selected.id} video`} /></div> :
                   <div className="video-facade">
                     <img src={youtubeThumb(selected.videoUrl)} alt={`Goal #${selected.id} vs ${selected.opponent}`} />
                     <div className="video-facade-actions">
