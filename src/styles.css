@@ -236,3 +236,5 @@
 .topbar nav,.nav-pills{scrollbar-width:none}.topbar nav::-webkit-scrollbar,.nav-pills::-webkit-scrollbar{display:none}
 
 .page-tabs{scrollbar-width:none}.page-tabs::-webkit-scrollbar{display:none}
+
+.archive-mini,.status-card{width:100%;text-align:left;cursor:pointer;font:inherit;color:inherit}.project-note{background:none;border:0;cursor:pointer;font:inherit}

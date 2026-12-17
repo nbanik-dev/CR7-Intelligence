@@ -717,12 +717,12 @@ export default function App() {
         </button>)}
       </nav>
       <div className="side-label archive-label">GOALS</div>
-      <div className="archive-mini">
+      <button className="archive-mini" onClick={() => goPage("archive")}>
         <div className="mini-badge"><Target size={16}/></div>
         <div><strong>991 Goal Project</strong><small>Career visual archive</small></div>
-      </div>
+      </button>
       <div className="sidebar-bottom">
-        <div className="status-card"><span className="status-dot"/><div><b>991 Goals</b><small>All goals, one place</small></div></div>
+        <button className="status-card" onClick={() => goPage("archive")}><span className="status-dot"/><div><b>991 Goals</b><small>All goals, one place</small></div></button>
         <div className="sidebar-foot">FAN-MADE SITE<br/>NOT OFFICIAL</div>
       </div>
     </aside>
@@ -733,7 +733,7 @@ export default function App() {
         <div className="breadcrumb">CR7 INTELLIGENCE <span>/</span> <b>{(navItems.find(n => n[1] === page) || navItems[0])[0].toUpperCase()}</b></div>
         <div className="top-actions">
           <span className="system-status"><i/> CR7 FAN SITE</span>
-          <button className="avatar">CR</button>
+          <button className="avatar" onClick={() => goPage("home")} aria-label="Home">CR</button>
         </div>
       </header>
       <nav className="page-tabs" aria-label="Sections">
@@ -753,7 +753,7 @@ export default function App() {
           <p>991 goals. Watch the best ones, see how each goal happened, and relive the legacy.</p>
           <div className="welcome-actions">
             <button onClick={() => goPage("lab")} className="gold-button">ENTER GOAL LAB <ArrowUpRight size={15}/></button>
-            <button onClick={() => goPage("iconic")} className="gold-button iconic-home-button">★ ICONIC 60 <ArrowUpRight size={15}/></button><span className="project-note"><Sparkles size={14}/> 991 GOAL AMBITION</span>
+            <button onClick={() => goPage("iconic")} className="gold-button iconic-home-button">★ ICONIC 60 <ArrowUpRight size={15}/></button><button className="project-note" onClick={() => goPage("archive")}><Sparkles size={14}/> 991 GOAL AMBITION</button>
           </div>
         </div>
         <div className="hero-art">
