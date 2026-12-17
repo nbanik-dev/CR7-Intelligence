@@ -133,3 +133,14 @@
 .iconic-card:hover{border-color:#d8b675}
 .iconic-card b{color:#e6c47e}.iconic-card span{font-weight:700}.iconic-card small{color:#9a9da1;line-height:1.45}
 .iconic-home-button{margin-left:10px}
+
+/* Ronaldo photo hero */
+.hero-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 18%;border-radius:18px;filter:saturate(1.05) contrast(1.03)}
+.hero-art .hero-seven{opacity:.16;z-index:1}
+.hero-art .hero-caption,.hero-art .hero-chip{z-index:2}
+.photo-credit{position:absolute;left:10px;bottom:8px;z-index:3;font-size:8px;color:rgba(255,255,255,.75);background:rgba(0,0,0,.45);padding:3px 7px;border-radius:99px;max-width:92%}
+.iconic-hero-photo{margin:0 0 18px;position:relative;border-radius:16px;overflow:hidden;border:1px solid rgba(216,182,117,.4)}
+.iconic-hero-photo img{display:block;width:100%;height:min(52vh,460px);object-fit:cover;object-position:50% 22%}
+.iconic-hero-photo figcaption{position:absolute;left:10px;bottom:8px;font-size:8px;color:rgba(255,255,255,.8);background:rgba(0,0,0,.5);padding:3px 7px;border-radius:99px}
+.iconic-card-photo{width:100%;height:110px;object-fit:cover;object-position:50% 18%;border-radius:8px;margin-bottom:4px}
+@media (max-width:720px){.hero-photo{object-position:58% 12%}.iconic-hero-photo img{height:320px;object-position:50% 15%}}

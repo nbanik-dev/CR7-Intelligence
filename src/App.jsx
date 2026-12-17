@@ -753,7 +753,9 @@ export default function App() {
             <button onClick={() => goPage("iconic")} className="gold-button iconic-home-button">★ ICONIC 60 <ArrowUpRight size={15}/></button><span className="project-note"><Sparkles size={14}/> 991 GOAL AMBITION</span>
           </div>
         </div>
-        <div className="hero-art" aria-label="Abstract CR7 number artwork">
+        <div className="hero-art">
+          <img className="hero-photo" src="https://commons.wikimedia.org/wiki/Special:FilePath/Cristiano_Ronaldo_with_Al_Nassr,_19_September_2023_-_23.jpg?width=1400" alt="Cristiano Ronaldo in Al Nassr kit" loading="eager" />
+          <span className="photo-credit">Photo: Mahdi Marizad / Fars Media Corporation, CC BY 4.0, via Wikimedia Commons</span>
           <div className="hero-orbit orbit-one"/><div className="hero-orbit orbit-two"/>
           <div className="hero-seven">7</div>
           <div className="hero-caption"><span>THE LEGACY</span><b>2002 — PRESENT</b></div>
@@ -1004,10 +1006,14 @@ export default function App() {
       </section>}
       {(page === "archive" || page === "iconic") && <section className="content-section" id="archive">
         <SectionTitle eyebrow={page === "iconic" ? "ICONIC 60" : "04 / CAREER ARCHIVE"} title={page === "iconic" ? "★ ICONIC 60" : "991 STORIES. ONE LEGACY."} detail="Build a searchable archive from verified goal records. Imported CSV data is shown as metadata until video analysis is completed."/>
+        {page === "iconic" && <figure className="iconic-hero-photo">
+          <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Cristiano_Ronaldo_with_Al_Nassr,_19_September_2023_-_26.jpg?width=900" alt="Cristiano Ronaldo dribbling for Al Nassr" loading="lazy" />
+          <figcaption>Photo: Mehdi Marizad / Fars Media Corporation, CC BY 4.0, via Wikimedia Commons</figcaption>
+        </figure>}
         {page === "iconic" && <div className="iconic-grid">
           {goals.filter(g => g.iconic).sort((a, b) => a.iconicRank - b.iconicRank).slice(0, 10).map(g =>
             <button key={g.id} className="iconic-card" onClick={() => { setSelectedId(g.id); goPage("lab"); }}>
-              <b>★ #{g.iconicRank}</b><span>Goal #{g.id} vs {g.opponent}</span><small>{g.club} · {g.date} · {g.type}</small><small>{g.whyIconic}</small>
+              <img className="iconic-card-photo" src="https://commons.wikimedia.org/wiki/Special:FilePath/Cristiano_Ronaldo_with_Al_Nassr,_19_September_2023_-_26.jpg?width=900" alt="" loading="lazy" /><b>★ #{g.iconicRank}</b><span>Goal #{g.id} vs {g.opponent}</span><small>{g.club} · {g.date} · {g.type}</small><small>{g.whyIconic}</small>
             </button>)}
         </div>}
         <div className="archive-toolbar">
