@@ -296,8 +296,28 @@ export default function App() {
     setScan({ status: "idle", t: 0 }); setEmbedBlocked(false);
     const seg = goalSegment(selected?.videoUrl, selected?.clipSeconds);
     const pl = ytPlayerRef.current;
-    if (embedOn && pl?.seekTo && pl?.playVideo) {
-      try { pl.seekTo(seg.start, true); pl.playVideo(); if (scanRef.current.sync) { stopScanTimer(); scanRef.current.timer = setInterval(scanRef.current.sync, 100); } setNotice("Replaying goal — AI scan restarting with the video."); return; } catch {}
+    const vid = youtubeId(selected?.videoUrl);
+    // Boss QA: seekTo() on an ENDED player (embed has an `end` param)
+    // restarts the whole video from 0:00, not the goal segment.
+    // loadVideoById with start/end reloads exactly the goal segment.
+    if (embedOn && vid && pl?.loadVideoById) {
+      try {
+        pl.loadVideoById({ videoId: vid, startSeconds: seg.start, endSeconds: seg.end });
+        if (scanRef.current.sync) { stopScanTimer(); scanRef.current.timer = setInterval(scanRef.current.sync, 100); }
+        setNotice("Replaying goal — AI scan restarting with the video.");
+        // Verify the player really landed at the segment start; if it
+        // restarted from the beginning, force a fresh iframe instead.
+        setTimeout(() => {
+          try {
+            const cur = ytPlayerRef.current?.getCurrentTime?.();
+            if (cur != null && seg.start > 2 && cur < seg.start - 2) {
+              ytPlayerRef.current = null; setEmbedOn(false);
+              setTimeout(() => { setEmbedNonce(n => n + 1); setEmbedOn(true); }, 60);
+            }
+          } catch {}
+        }, 1500);
+        return;
+      } catch {}
     }
     // Force a fresh iframe (new key) so autoplay restarts the segment from
     // the beginning; scan starts on the YouTube PLAYING event.

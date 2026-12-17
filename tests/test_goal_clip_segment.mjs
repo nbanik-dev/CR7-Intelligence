@@ -27,3 +27,8 @@ console.log(`SIUU before goal: ${early}/${rows.length}, iconic ${ic2.length}`);
 if (early) process.exit(1);
 const r35=ic2.find(r=>r.iconic_rank===35); const seg35=goalSegment(r35.video_url,clipFor(r35).clip);
 console.log("iconic35",seg35,"scanT at goal",scanTAt(seg35.goalAt,seg35).toFixed(2),"SIUU at player", (seg35.start+SIUU_AT/15*seg35.seconds).toFixed(1));
+
+// Replay must reload the segment, not seekTo an ended player (restarts at 0)
+if (!app.includes("loadVideoById({ videoId: vid, startSeconds: seg.start, endSeconds: seg.end })")) throw new Error("replay segment reload missing");
+if (app.includes("pl.seekTo(seg.start")) throw new Error("replay still seekTo ended player");
+console.log("replay segment start: loadVideoById start/end OK");
