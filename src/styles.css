@@ -263,3 +263,5 @@
 .live-analysis-summary{margin:0;padding:14px 16px 4px;font-size:14px;line-height:1.6;color:#f0eadc}
 .live-analysis-note{margin:0;padding:2px 16px 14px;font-size:11px;color:#8a8f98}
 @media(max-width:700px){.live-analysis-grid{grid-template-columns:repeat(2,1fr)}}
+
+.video-replay-overlay{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:6;background:#d8b675;color:#17140e;border:0;padding:12px 22px;font-weight:800;letter-spacing:1px;cursor:pointer;border-radius:999px}

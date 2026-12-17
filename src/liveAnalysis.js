@@ -11,14 +11,16 @@ export function activeDetections(detections, t, windowSec = 0.26) {
   return detections.filter(d => d.timestamp_seconds === best);
 }
 
-export const GOAL_CLIP_SECONDS = 15;
-export function goalSegment(url, clipSeconds = GOAL_CLIP_SECONDS) {
+export const GOAL_CLIP_SECONDS = 18;
+export function goalSegment(url, clipSeconds = 16) {
   const t = String(url || "").match(/[?&](?:t|start)=(\d+)s?/);
   const goalAt = t ? Number(t[1]) : 0;
-  // Timestamp marks the goal moment: start 9s before it (approach), end
-  // clipSeconds after it (capped before the next goal in a compilation).
-  const start = Math.max(0, goalAt - 9);
-  const after = Math.max(2, Math.min(6, clipSeconds || 6));
+  // Source timestamp marks the START of the goal clip/build-up, not the goal
+  // moment (boss QA: ending at t+6 cut videos before the goal). Start just
+  // before it and run long enough to include goal + celebration, capped
+  // before the next goal's timestamp in a compilation (clipSeconds).
+  const start = Math.max(0, goalAt - 2);
+  const after = Math.max(4, Math.min(16, clipSeconds || 16));
   const end = goalAt + after;
   return { start, end, seconds: end - start, goalAt };
 }

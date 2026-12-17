@@ -81,9 +81,9 @@ function PitchMap({ activeGoal, scan, localMode, liveBoxes = [] }) {
   const t = scan?.t || 0;
   const keys = [
     [0, 205,242, 365,177, 610,195, 225,250],
-    [4, 430,205, 470,185, 615,190, 448,212],
-    [8, 500,190, 520,180, 625,175, 565,175],
-    [11, 540,185, 545,200, 640,205, 685,195],
+    [6, 430,205, 470,185, 615,190, 448,212],
+    [7.5, 500,190, 520,180, 625,175, 565,175],
+    [9.5, 540,185, 545,200, 640,205, 685,195],
     [15, 585,230, 560,220, 645,220, 685,195]
   ];
   const seg = keys.findIndex((k,i) => i < keys.length-1 && t >= k[0] && t <= keys[i+1][0]);
@@ -105,14 +105,14 @@ function PitchMap({ activeGoal, scan, localMode, liveBoxes = [] }) {
       <rect x="1" y="1" width="698" height="388" rx="5" fill="url(#grass)" stroke="#a8b6a8" strokeOpacity=".65" strokeWidth="2"/>
       <g fill="none" stroke="#d9e2d9" strokeOpacity=".9" strokeWidth="1.5"><path d="M350 1V389"/><circle cx="350" cy="195" r="58"/><rect x="589" y="91" width="110" height="208"/><rect x="659" y="143" width="40" height="104"/><rect x="1" y="91" width="110" height="208"/></g>
       {showLanes && <path d={`M205 242 Q430 150 685 195`} fill="none" stroke="#e4c27e" strokeWidth="2.5" strokeDasharray="8 7" opacity=".9"/>}
-      {t >= 4 && <path d={`M448 212 Q580 165 ${bx} ${by}`} fill="none" stroke="#fff" strokeWidth="3" opacity=".95"/>}
+      {t >= 7.5 && <path d={`M448 212 Q580 165 ${bx} ${by}`} fill="none" stroke="#fff" strokeWidth="3" opacity=".95"/>}
       {localMode && liveBoxes.length ? liveBoxes.map((b,i)=><g key={i}><circle cx={30+b.cx*640} cy={30+b.cy*330} r={b.class==="ball"?6:11} fill={b.class==="ball"?"#fff":"#e6c47e"} stroke="#111" strokeWidth="2"/><text x={22+b.cx*640} y={18+b.cy*330} fill="#fff" fontSize="12" fontWeight="700">{b.class} #{b.track_id ?? "?"}</text></g>) : <>{showPressure && <circle cx={dx} cy={dy} r="55" fill="#e17b68" opacity=".16"/>}
       <circle cx={ax} cy={ay} r="12" fill="#e6c47e" stroke="#fff" strokeWidth="2.5"/>
       <circle cx={dx} cy={dy} r="10" fill="#e27c6b" stroke="#fff" strokeWidth="2"/>
       <circle cx={dx+65} cy={dy+45} r="10" fill="#e27c6b" stroke="#fff" strokeWidth="2"/>
       <circle cx={kx} cy={ky} r="11" fill="#f3eee2" stroke="#e6c47e" strokeWidth="3"/>
       <circle cx={bx} cy={by} r="6" fill="#fff" stroke="#111" strokeWidth="1.5"/>
-      {t >= 11 && <text x="600" y="120" fill="#e6c47e" fontSize="34" fontWeight="900">GOAL!</text>}
+      {t >= 9.5 && <text x="600" y="120" fill="#e6c47e" fontSize="34" fontWeight="900">GOAL!</text>}
       <g fill="#fff" fontSize="13" fontWeight="700" stroke="#062315" strokeWidth="3" paintOrder="stroke">
         <text x={ax-32} y={ay-20}>ATTACKER</text><text x={dx-34} y={dy-18}>DEFENDER</text><text x={kx-28} y={ky-20}>KEEPER</text></g></>}
     </svg>
@@ -254,6 +254,7 @@ export default function App() {
   const [scan, setScan] = useState({ status: "idle", t: 0 });
   const [embedOn, setEmbedOn] = useState(false);
   const [embedBlocked, setEmbedBlocked] = useState(false);
+  const [embedNonce, setEmbedNonce] = useState(0);
   const scanRef = useRef({ timer: 0, celebrated: false });
   function goPage(next) { setPage(next); setMobileMenu(false); setShowCount(100); window.scrollTo({ top: 0, behavior: "smooth" }); if (next === "livebox" && !videoUrl) loadStockDemo(); if (next === "lab") { setEmbedOn(false); stopScanTimer(); setScan({ status: "idle", t: 0 }); } }
   function changeClubFilter(team) {
@@ -290,13 +291,27 @@ export default function App() {
     scanRef.current.timer = setInterval(() => {
       t = Math.min(15, +(t + 0.1 * 15 / (scanRef.current.clipSeconds || 15)).toFixed(2));
       if (t >= SIUU_AT && !scanRef.current.celebrated) { scanRef.current.celebrated = true; setSiuuu(true); setTimeout(() => setSiuuu(false), 2600); }
-      if (t >= 15) { stopScanTimer(); setScan({ status: "done", t: 15 }); setEmbedOn(false); setNotice("Goal clip finished — tap REPLAY GOAL to watch again."); }
+      if (t >= 15) { stopScanTimer(); setScan({ status: "done", t: 15 }); ytCommand("pauseVideo"); setNotice("Goal clip finished — tap REPLAY GOAL to watch again."); }
       else setScan({ status: "running", t });
     }, 100);
   }
   function ytCommand(func) { const pl = ytPlayerRef.current; try { if (pl?.[func]) { pl[func](); return; } } catch {} const f = document.getElementById("goal-youtube-player"); f?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args: [] }), "*"); }
   function pauseScan() { stopScanTimer(); setScan(v => ({ status: "paused", t: v.t })); ytCommand("pauseVideo"); }
   function resumeScan() { if (!embedOn) setEmbedOn(true); else ytCommand("playVideo"); }
+  function replayGoal() {
+    stopScanTimer(); scanRef.current.celebrated = false; setSiuuu(false);
+    setScan({ status: "idle", t: 0 }); setEmbedBlocked(false);
+    const seg = goalSegment(selected?.videoUrl, selected?.clipSeconds);
+    const pl = ytPlayerRef.current;
+    if (embedOn && pl?.seekTo && pl?.playVideo) {
+      try { pl.seekTo(seg.start, true); pl.playVideo(); setNotice("Replaying goal — AI scan restarting with the video."); return; } catch {}
+    }
+    // Force a fresh iframe (new key) so autoplay restarts the segment from
+    // the beginning; scan starts on the YouTube PLAYING event.
+    ytPlayerRef.current = null; setEmbedOn(false);
+    setTimeout(() => { setEmbedNonce(n => n + 1); setEmbedOn(true); }, 60);
+    setNotice("Replaying goal — AI scan restarting with the video.");
+  }
   function seekScan(t) { stopScanTimer(); if (t < SIUU_AT) scanRef.current.celebrated = false; setScan({ status: "paused", t }); const seg = goalSegment(selected?.videoUrl, selected?.clipSeconds); try { ytPlayerRef.current?.seekTo(seg.start + (t / 15) * seg.seconds, true); ytPlayerRef.current?.pauseVideo(); } catch {} }
   const [videoUrl, setVideoUrl] = useState("");
   const [videoName, setVideoName] = useState("");
@@ -337,7 +352,7 @@ export default function App() {
       const startsByVideo = {};
       for (const r of rows) { const vid = (r.video_url.match(/[?&]v=([\w-]+)/) || [])[1]; const ts = Number((r.video_url.match(/[?&]t=(\d+)/) || [])[1] || 0); (startsByVideo[vid] ||= []).push(ts); }
       Object.values(startsByVideo).forEach(a => a.sort((x, y) => x - y));
-      const clipSecondsFor = r => { const vid = (r.video_url.match(/[?&]v=([\w-]+)/) || [])[1]; const ts = Number((r.video_url.match(/[?&]t=(\d+)/) || [])[1] || 0); const next = (startsByVideo[vid] || []).find(x => x > ts); return next ? Math.max(4, Math.min(15, next - ts - 1)) : 15; };
+      const clipSecondsFor = r => { const vid = (r.video_url.match(/[?&]v=([\w-]+)/) || [])[1]; const ts = Number((r.video_url.match(/[?&]t=(\d+)/) || [])[1] || 0); const next = (startsByVideo[vid] || []).find(x => x > ts); return next ? Math.max(4, Math.min(16, next - ts - 1)) : 16; };
       const mapped = rows.map(r => ({
         id: r.goal_number, label: `Goal #${r.goal_number} vs ${r.opponent}`,
         date: r.date, season: r.season, club: r.team, opponent: r.opponent,
@@ -461,12 +476,12 @@ export default function App() {
     let player;
     const seg = goalSegment(selected?.videoUrl, selected?.clipSeconds);
     const syncFromPlayer = () => { try { const cur = player?.getCurrentTime?.(); if (cur == null) return; const t = scanTAt(cur, seg);
-      if (cur >= seg.goalAt + 0.5 && !scanRef.current.celebrated) { scanRef.current.celebrated = true; setSiuuu(true); setTimeout(() => setSiuuu(false), 2600); }
+      if (cur >= seg.goalAt + 9 && !scanRef.current.celebrated) { scanRef.current.celebrated = true; setSiuuu(true); setTimeout(() => setSiuuu(false), 2600); }
       setScan({ status: "running", t }); } catch {} };
     const init = () => { if (window.YT?.Player && document.getElementById("goal-youtube-player")) player = ytPlayerRef.current = new window.YT.Player("goal-youtube-player", { events: { onStateChange: e => {
-      if (e.data === 1) { stopScanTimer(); syncFromPlayer(); scanRef.current.timer = setInterval(syncFromPlayer, 200); }
-      if (e.data === 2 || e.data === 3) { stopScanTimer(); setScan(v => v.status === "running" ? { status: "paused", t: v.t } : v); }
-      if (e.data === 0) { stopScanTimer(); setScan({ status: "done", t: 15 }); setEmbedOn(false); } }, onError: () => { stopScanTimer(); setEmbedBlocked(true); setEmbedOn(false); } } }); };
+      if (e.data === 1) { stopScanTimer(); syncFromPlayer(); scanRef.current.timer = setInterval(syncFromPlayer, 100); }
+      if (e.data === 2 || e.data === 3) { stopScanTimer(); try { const cur = player?.getCurrentTime?.(); if (cur != null) setScan(v => v.status === "done" ? v : { status: "paused", t: scanTAt(cur, seg) }); } catch {} }
+      if (e.data === 0) { stopScanTimer(); setScan({ status: "done", t: 15 }); setNotice("Goal clip finished — tap REPLAY GOAL to watch again."); } }, onError: () => { stopScanTimer(); setEmbedBlocked(true); setEmbedOn(false); } } }); };
     if (window.YT?.Player) init();
     else { const prev = window.onYouTubeIframeAPIReady; window.onYouTubeIframeAPIReady = () => { prev?.(); init(); };
       if (!document.querySelector('script[src*="youtube.com/iframe_api"]')) { const sc = document.createElement("script"); sc.src = "https://www.youtube.com/iframe_api"; document.body.appendChild(sc); } }
@@ -872,16 +887,17 @@ export default function App() {
             <div className="video-stage">
               {page === "livebox" && videoUrl ? <div className="live-stage"><video ref={videoRef} src={videoUrl} crossOrigin="anonymous" autoPlay muted loop playsInline preload="auto" controls onPlay={() => { setIsPlaying(true); if (!browserAiRef.current.suppressed) startBrowserAi(); }} onPause={() => setIsPlaying(false)} onTimeUpdate={e => setCurrentTime(e.currentTarget.currentTime)} /><canvas ref={canvasRef} className="live-overlay"/></div> :
                 page === "lab" && selected.videoUrl ? <div className="scan-stage">
-                  {embedOn && !embedBlocked && !EMBED_BLOCKED_IDS.has(youtubeId(selected.videoUrl)) ? <iframe key={selected.id} id="goal-youtube-player" className="goal-embed" src={youtubeEmbed(selected.videoUrl, selected.clipSeconds)} title={`Goal #${selected.id} video`} allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowFullScreen /> :
+                  {embedOn && !embedBlocked && !EMBED_BLOCKED_IDS.has(youtubeId(selected.videoUrl)) ? <iframe key={`${selected.id}-${embedNonce}`} id="goal-youtube-player" className="goal-embed" src={youtubeEmbed(selected.videoUrl, selected.clipSeconds)} title={`Goal #${selected.id} video`} allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowFullScreen /> :
                   <div className="video-facade">
                     <img src={youtubeThumb(selected.videoUrl)} alt={`Goal #${selected.id} vs ${selected.opponent}`} />
                     <div className="video-facade-actions">
                       {(embedBlocked || EMBED_BLOCKED_IDS.has(youtubeId(selected.videoUrl)))
                         ? <><span className="video-blocked-note">This video opens on YouTube</span><a href={selected.videoUrl} target="_blank" rel="noreferrer">▶ WATCH ON YOUTUBE</a><button onClick={() => playScan(0)}>↻ REPLAY AI SCAN</button></>
-                        : <><button onClick={() => setEmbedOn(true)}>{scan.status === "done" ? "↻ REPLAY GOAL" : "▶ PLAY VIDEO + AI SCAN"}</button><a href={selected.videoUrl} target="_blank" rel="noreferrer">WATCH ON YOUTUBE</a></>}
+                        : <><button onClick={() => scan.status === "done" ? replayGoal() : setEmbedOn(true)}>{scan.status === "done" ? "↻ REPLAY GOAL" : "▶ PLAY VIDEO + AI SCAN"}</button><a href={selected.videoUrl} target="_blank" rel="noreferrer">WATCH ON YOUTUBE</a></>}
                     </div>
                   </div>}
-                  {embedOn && !embedBlocked && <button className="video-fallback-link" onClick={() => { setEmbedOn(false); setEmbedBlocked(true); }}>Video not playing?</button>}
+                  {embedOn && scan.status === "done" && <button className="video-replay-overlay" onClick={replayGoal}>↻ REPLAY GOAL</button>}
+                  {embedOn && !embedBlocked && scan.status !== "done" && <button className="video-fallback-link" onClick={() => { setEmbedOn(false); setEmbedBlocked(true); }}>Video not playing?</button>}
                   <div className={`scan-hud ${scan.status}`} aria-hidden="true">
                     <span className="scan-corner tl"/><span className="scan-corner tr"/><span className="scan-corner bl"/><span className="scan-corner br"/>
                     {scan.status !== "idle" && <><span className="scan-line" style={{ top: `${8 + (scan.t / 15) * 80}%` }}/>}
@@ -910,7 +926,7 @@ export default function App() {
               <div className="scan-controls">
                 {scan.status === "running"
                   ? <button onClick={pauseScan}>❚❚ PAUSE SCAN</button>
-                  : <button onClick={() => scan.status === "done" ? setEmbedOn(true) : resumeScan()}>{scan.status === "paused" ? "▶ RESUME SCAN" : scan.status === "done" ? "↻ REPLAY GOAL" : "▶ PLAY SCAN"}</button>}
+                  : <button onClick={() => scan.status === "done" ? replayGoal() : resumeScan()}>{scan.status === "paused" ? "▶ RESUME SCAN" : scan.status === "done" ? "↻ REPLAY GOAL" : "▶ PLAY SCAN"}</button>}
                 <span>{scanPhase[0]} · {scan.t.toFixed(1)}s / 15s</span>
               </div>
               <div className="scan-steps">{SCAN_PHASES.filter(([, at]) => scan.t >= at).map(([label, at]) =>
@@ -1017,7 +1033,7 @@ export default function App() {
 
           <div className="vision-panel">
             <div className="panel-topline"><div><ScanEye size={15}/> <span>TACTICAL VIEW</span></div><span className="panel-index">02 / VISION</span></div>
-            <PitchMap activeGoal={selected} scan={page === "livebox" ? { status: isPlaying ? "running" : "paused", t: currentTime % 15 } : scan} localMode={page === "livebox"} liveBoxes={liveBoxes}/>
+            <PitchMap activeGoal={selected} scan={page === "livebox" ? { status: isPlaying ? "running" : "paused", t: Math.min(15, currentTime) } : scan} localMode={page === "livebox"} liveBoxes={liveBoxes}/>
             <div className="vision-status"><span className="status-dot amber"/> <b>{page === "livebox" ? (browserAi.status === "running" ? `${liveBoxes.length} LIVE BOX(ES)` : "LIVE AI BOX") : "AI SCAN"}</b><span>{page === "livebox" ? "Same boxes as on the video" : "Moves with the scan"}</span></div>
           </div>
         </div>
