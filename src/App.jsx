@@ -18,7 +18,7 @@ const demoGoals = [
   {
     id: 1, label: "Demo analysis 01", date: "DEMO RECORD", season: "Illustrative",
     club: "Portugal", opponent: "Sample opponent", competition: "International",
-    minute: "—", type: "Right foot", situation: "Transition attack",
+    minute: 64, type: "Right foot", situation: "Transition attack",
     summary: "A sample scenario used to demonstrate the interface. It is not a historical Ronaldo goal.",
     observed: [
       "The sample frame places the attacker in the inside-right channel.",
@@ -35,12 +35,12 @@ const demoGoals = [
       ["Body orientation", "Hip and shoulder alignment can affect the direction of a strike."],
       ["Defensive pressure", "Nearby defenders can reduce the time and space available."]
     ],
-    metrics: { angle: "Illustrative", distance: "Illustrative", pressure: "Medium", confidence: "Demo only" }, isDemo: true
+    assist: "Demo", scoreAtGoal: "1-0", result: "1-0", competition: "Demo match", shirt: 7, goalType: "open play", isDemo: true
   },
   {
     id: 2, label: "Demo analysis 02", date: "DEMO RECORD", season: "Illustrative",
     club: "Real Madrid", opponent: "Sample opponent", competition: "Club match",
-    minute: "—", type: "Header", situation: "Cross into the box",
+    minute: 64, type: "Header", situation: "Cross into the box",
     summary: "A second synthetic scenario showing how an aerial-goal analysis could be presented.",
     observed: [
       "A cross is represented entering the penalty area.",
@@ -57,7 +57,7 @@ const demoGoals = [
       ["Jump mechanics", "Take-off timing and body coordination contribute to elevation."],
       ["Contact", "Head and torso alignment influence the direction of the ball."]
     ],
-    metrics: { angle: "Illustrative", distance: "Illustrative", pressure: "High", confidence: "Demo only" }, isDemo: true
+    assist: "Demo", scoreAtGoal: "2-1", result: "2-1", competition: "Demo match", shirt: 7, goalType: "header", isDemo: true
   }
 ];
 
@@ -96,12 +96,12 @@ function PitchMap({ activeGoal }) {
     <svg className="pitch" viewBox="0 0 700 390" role="img" aria-label="Illustrative tactical pitch map">
       <defs>
         <pattern id="grass" width="140" height="390" patternUnits="userSpaceOnUse">
-          <rect width="70" height="390" fill="#173126"/><rect x="70" width="70" height="390" fill="#1b382c"/>
+          <rect width="70" height="390" fill="#1d5c3a"/><rect x="70" width="70" height="390" fill="#237047"/>
         </pattern>
         <filter id="glow"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
       </defs>
       <rect x="1" y="1" width="698" height="388" rx="5" fill="url(#grass)" stroke="#a8b6a8" strokeOpacity=".65" strokeWidth="2"/>
-      <g fill="none" stroke="#d9e2d9" strokeOpacity=".55" strokeWidth="1.5">
+      <g fill="none" stroke="#d9e2d9" strokeOpacity=".9" strokeWidth="1.5">
         <path d="M350 1V389"/><circle cx="350" cy="195" r="58"/>
         <rect x="1" y="91" width="110" height="208"/><rect x="589" y="91" width="110" height="208"/>
         <rect x="1" y="143" width="40" height="104"/><rect x="659" y="143" width="40" height="104"/>
@@ -123,7 +123,7 @@ function PitchMap({ activeGoal }) {
         <circle cx="610" cy="195" r="10" fill="#f3eee2" stroke="#e6c47e" strokeWidth="3"/>
         <circle cx="225" cy="250" r="4" fill="#fff"/>
       </g>
-      <g fill="#fff" fontSize="10" fontFamily="DM Sans" opacity=".85">
+      <g fill="#fff" fontSize="13" fontWeight="700" stroke="#062315" strokeWidth="3" paintOrder="stroke" fontFamily="DM Sans" opacity=".85">
         <text x="184" y="222">ATTACKER</text><text x="350" y="157">DEFENDER</text>
         <text x="589" y="174">KEEPER</text>
       </g>
@@ -274,8 +274,8 @@ export default function App() {
   const SCAN_PHASES = [
     ["APPROACH / RUN-UP", 0, g => `Seen: ${g.club} vs ${g.opponent}, minute ${g.minute}', ${g.competition}. Approach and body shape set up the ${String(g.type).toLowerCase()} finish.`],
     ["CONTACT / SHOT", 4, g => `Seen: ${g.type} contact (${g.goalType || g.situation})${g.assist ? `, assist by ${g.assist}` : ""}. Guess: early contact can beat the keeper before he sets.`],
-    ["BALL PATH", 8, g => `Ball path guess from shot type and score state ${g.scoreAtGoal || "—"} — simple guide, not tracking.`],
-    ["GOAL", 11, g => `Goal #${g.id} confirmed in archive. Result ${g.result || "—"}. ${g.whyIconic || ""}`],
+    ["BALL PATH", 8, g => `Ball path guess from shot type and score state ${g.scoreAtGoal || g.result || "the match"} — simple guide, not tracking.`],
+    ["GOAL", 11, g => `Goal #${g.id} confirmed in archive. Result ${g.result || "confirmed"}. ${g.whyIconic || ""}`],
     ["CELEBRATION / VERDICT", 13, g => g.whyHeIsBest || "Facts above, guesses labelled."],
   ];
   const scanPhase = [...SCAN_PHASES].reverse().find(([, at]) => scan.t >= at) || SCAN_PHASES[0];
@@ -338,10 +338,10 @@ export default function App() {
         intelligence: r.intelligence || null, whyHeIsBest: r.why_he_is_best || r.intelligence?.why_he_is_best || "",
         situation: r.goal_type,
         summary: `${r.team} vs ${r.opponent} · ${r.competition} · ${r.date} · minute ${r.minute}' · ${r.body_part} (${r.goal_type}). `,
-        observed: r.intelligence?.observed || [`${r.body_part} finish, ${r.goal_type}, minute ${r.minute}'.`, `Score at goal ${r.score_at_goal || "—"}, final result ${r.result}.`, r.assist ? `Assist: ${r.assist}.` : "No assist recorded."],
+        observed: r.intelligence?.observed || [`${r.body_part} finish, ${r.goal_type}, minute ${r.minute}'.`, `Score at goal ${r.score_at_goal || r.result}, final result ${r.result}.`, r.assist ? `Assist: ${r.assist}.` : "No assist recorded."],
         inferred: r.intelligence?.inferred || ["Best guess from the shot type — nobody knows his thoughts."],
         science: [["Shot type", `${r.body_part} · ${r.goal_type}`], ["Honest note", "Seen = in the video. Guess = labelled."]],
-        metrics: { angle: "—", distance: "—", pressure: "—", confidence: "991 archive" },
+        
         isDemo: false
       }));
       setGoals(mapped); setSelectedId(991);
@@ -351,7 +351,7 @@ export default function App() {
     stopBrowserAi();
     const d = await (await fetch("/demo-stock-detections.json")).json();
     setStockDetections(d.detections);
-    setVideoUrl("https://assets.mixkit.co/videos/2921/2921-720.mp4"); setVideoName(d.clip); setVideoFile(null);
+    setVideoUrl("/demo-video.mp4"); setVideoName(d.clip); setVideoFile(null);
     setNotice("Demo video loaded. Play it and turn on Live AI Box.");
   }
   function stopBrowserAi(clear = true) {
@@ -453,14 +453,14 @@ export default function App() {
           club: row.club || "Unknown",
           opponent: row.opponent || "Unknown",
           competition: row.competition || "Unknown",
-          minute: row.minute || "—",
+          minute: row.minute || 0,
           type: row.type || "Unknown",
           situation: "Imported record",
           summary: "Goal record added.",
           observed: ["Goal record added."],
           inferred: ["Watch the video to see the story."],
           science: [["Analysis pending", "Scientific analysis will appear when validated video measurements are available."]],
-          metrics: { angle: "—", distance: "—", pressure: "—", confidence: "Not analyzed" },
+          
           isDemo: false
         };
       });
@@ -767,7 +767,7 @@ export default function App() {
           </div>
         </div>
         <div className="hero-art">
-          <img className="hero-photo" src="https://commons.wikimedia.org/wiki/Special:FilePath/Cristiano_Ronaldo_with_Al_Nassr,_19_September_2023_-_23.jpg?width=1400" alt="Cristiano Ronaldo in Al Nassr kit" loading="eager" />
+          <img className="hero-photo" src="/ronaldo-action.webp" alt="Cristiano Ronaldo in Al Nassr kit" loading="eager" />
           <span className="photo-credit">Photo: Mahdi Marizad / Fars Media Corporation, CC BY 4.0, via Wikimedia Commons</span>
           <div className="hero-orbit orbit-one"/><div className="hero-orbit orbit-two"/>
           <div className="hero-seven">7</div>
@@ -897,7 +897,7 @@ export default function App() {
                 const shownBox = draftBox || (correctedBox.trim() ? correctedBox.split(",").map(Number) : (existing?.corrected_bbox_xyxy || d.bbox_xyxy));
                 const frameUrl = `${import.meta.env.VITE_API_URL || "http://localhost:8000"}/api/v1/jobs/${analysisResult.job_id}/frames/${d.frame}`;
                 return <>
-                  <div className="review-current"><span>AI LABEL: <b>{d.class}</b></span><span>CONFIDENCE: <b>{Math.round((d.confidence || 0) * 100)}%</b></span><span>TRACK: <b>{d.track_id ?? "—"}</b></span><span>FRAME: <b>{d.frame}</b></span></div>
+                  <div className="review-current"><span>AI LABEL: <b>{d.class}</b></span><span>CONFIDENCE: <b>{Math.round((d.confidence || 0) * 100)}%</b></span><span>TRACK: <b>{d.track_id ?? "new"}</b></span><span>FRAME: <b>{d.frame}</b></span></div>
                   <div className="bbox-editor-heading"><b>VISUAL BOX EDITOR</b><small>Drag over the image to draw or replace the selected detection box.</small></div>
                   <div className="bbox-editor">
                     <img src={frameUrl} alt={`Detection frame ${d.frame}`} onLoad={e => setEditorSize({width:e.currentTarget.naturalWidth,height:e.currentTarget.naturalHeight})}/>
@@ -950,10 +950,12 @@ export default function App() {
         </div>
 
         <div className="metrics-grid">
-          <Metric icon={Crosshair} label="SHOT ANGLE" value={selected.metrics.angle} note=""/>
-          <Metric icon={Activity} label="DISTANCE" value={selected.metrics.distance} note=""/>
-          <Metric icon={Gauge} label="DEFENSIVE PRESSURE" value={selected.metrics.pressure} note=""/>
-          <Metric icon={ShieldCheck} label="ANALYSIS STATUS" value={selected.metrics.confidence} note=""/>
+          <Metric icon={Clock3} label="MINUTE" value={selected.minute != null ? `${selected.minute}'` : "Full match"} note={selected.date || ""}/>
+          <Metric icon={Crosshair} label="BODY PART" value={selected.type || "Finish"} note={selected.goalType || selected.situation || ""}/>
+          <Metric icon={Activity} label="ASSIST" value={selected.assist || "Solo effort"} note={selected.assist ? "Set up the goal" : "No assist recorded"}/>
+          <Metric icon={Gauge} label="SCORE" value={selected.scoreAtGoal || selected.result || "Goal"} note={selected.result ? `Final ${selected.result}` : ""}/>
+          <Metric icon={ShieldCheck} label="COMPETITION" value={selected.competition || "Match"} note={selected.club || ""}/>
+          <Metric icon={Sparkles} label="SHIRT" value={selected.shirt ? `#${selected.shirt}` : "CR7"} note={selected.opponent ? `vs ${selected.opponent}` : ""}/>
         </div>
       </section>
 
@@ -1014,7 +1016,7 @@ export default function App() {
       {(page === "archive" || page === "iconic") && <section className="content-section" id="archive">
         <SectionTitle eyebrow={page === "iconic" ? "ICONIC 60" : "ALL GOALS"} title={page === "iconic" ? "★ ICONIC 60" : "991 STORIES. ONE LEGACY."} detail="Search all 991 goals. Tap one to watch it in Goal Lab."/>
         {page === "iconic" && <figure className="iconic-hero-photo">
-          <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Cristiano_Ronaldo_with_Al_Nassr,_19_September_2023_-_26.jpg?width=900" alt="Cristiano Ronaldo dribbling for Al Nassr" loading="lazy" />
+          <img src="/ronaldo-hero.webp" alt="Cristiano Ronaldo dribbling for Al Nassr" loading="lazy" />
           <figcaption>Photo: Mehdi Marizad / Fars Media Corporation, CC BY 4.0, via Wikimedia Commons</figcaption>
         </figure>}
         {page === "iconic" && <div className="iconic-grid">
