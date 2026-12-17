@@ -439,7 +439,15 @@ export default function App() {
     return () => { try { player?.destroy?.(); } catch {} };
   }, [embedOn, embedBlocked, selectedId]);
   const loadedCount = goals.filter(g => !g.isDemo).length;
-  useEffect(() => { stopScanTimer(); scanRef.current.celebrated = false; setScan({ status: "idle", t: 0 }); }, [selectedId]);
+  // Auto-start the AI scan for EVERY goal (not just #991) whenever a goal is
+  // selected in Goal Lab. Previously this effect reset scan to idle after
+  // selectGoal() called playScan(), so only the already-selected #991 worked.
+  useEffect(() => {
+    if (page !== "lab") return;
+    scanRef.current.celebrated = false;
+    playScan(0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedId, page]);
   const filteredGoals = useMemo(() => goals.filter(g => {
     const text = `${g.id} ${g.label} ${g.club} ${g.opponent} ${g.competition} ${g.date} ${g.season}`.toLowerCase();
     return text.includes(query.toLowerCase()) &&
