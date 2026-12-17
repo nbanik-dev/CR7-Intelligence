@@ -71,7 +71,7 @@ const trend = [
 
 const navItems = [
   ["Home", "home"], ["Goal Lab", "lab"], ["Archive 991", "archive"],
-  ["Iconic 60", "iconic"], ["Quality Check", "qa"],
+  ["Iconic 60", "iconic"],
   ["Jersey History", "jersey"], ["Video Library", "videos"]
 ];
 
@@ -231,8 +231,14 @@ function JerseyHistoryPanel() {
       <button key={l} onClick={() => setLevel(l)} disabled={level === l}>{l.toUpperCase()}</button>)}</div>
     <div className="qa-classes">{rows.map(([team, from, to, num, lvl], i) =>
       <span key={i}>{team} · {from}{to && to !== from ? ` – ${to}` : ""} · {lvl}<strong>#{num}</strong></span>)}</div>
-    <small>Jersey number ekta hint, identity proof na.</small>
+    <small>A jersey number is a hint, not identity proof.</small>
   </div>;
+}
+
+
+function youtubeThumb(url) {
+  const m = String(url || "").match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{6,})/);
+  return m ? `https://img.youtube.com/vi/${m[1]}/hqdefault.jpg` : "https://commons.wikimedia.org/wiki/Special:FilePath/Cristiano_Ronaldo_with_Al_Nassr,_19_September_2023_-_26.jpg?width=900";
 }
 
 export default function App() {
@@ -262,7 +268,7 @@ export default function App() {
     stopBrowserAi();
     setVideoUrl(""); setVideoName(""); setVideoFile(null); setStockDetections([]);
     setSelectedId(id); setPage("lab"); setMobileMenu(false);
-    setNotice(`Goal #${id} loaded — video ar AI scan ready. PLAY SCAN chap dao.`);
+    setNotice(`Goal #${id} loaded — video and AI scan ready. Press PLAY SCAN.`);
     setTimeout(() => document.getElementById("goal-player")?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
   }
   const SCAN_PHASES = [
@@ -345,7 +351,7 @@ export default function App() {
     stopBrowserAi();
     const d = await (await fetch("/demo-stock-detections.json")).json();
     setStockDetections(d.detections);
-    setVideoUrl("/demo-stock.mp4"); setVideoName(d.clip); setVideoFile(null);
+    setVideoUrl("https://assets.mixkit.co/videos/2921/2921-720.mp4"); setVideoName(d.clip); setVideoFile(null);
     setNotice("Demo video loaded. Play it and turn on Live AI Box.");
   }
   function stopBrowserAi(clear = true) {
@@ -368,12 +374,12 @@ export default function App() {
       if (!s.model) s.model = await loadBrowserDetector();
     } catch (e) {
       setBrowserAi({ status: "error", count: 0, fps: 0 });
-      setNotice("AI load hoilo na, internet check kore abar try koro.");
+      setNotice("AI could not load. Check your internet and try again.");
       return;
     }
     s.running = true; s.tracker.reset(); s.frames = 0; s.fpsAt = performance.now();
     setBrowserAi({ status: "running", count: 0, fps: 0 });
-    setNotice("Live AI box on — player ar ball e box asbe.");
+    setNotice("Live AI box on — boxes will appear on the player and ball.");
     const step = async () => {
       if (!s.running) return;
       const v = videoRef.current, cv = canvasRef.current;
@@ -428,7 +434,7 @@ export default function App() {
       (!(iconicOnly || page === "iconic") || g.iconic);
   }).sort((a, b) => (iconicOnly || page === "iconic") ? (a.iconicRank || 999) - (b.iconicRank || 999) : 0), [goals, query, clubFilter, iconicOnly, page]);
 
-  useEffect(() => () => { if (videoUrl) URL.revokeObjectURL(videoUrl); }, [videoUrl]);
+  useEffect(() => () => { if (videoUrl && videoUrl.startsWith("blob:")) URL.revokeObjectURL(videoUrl); }, [videoUrl]);
 
   function importCsv(file) {
     if (!file) return;
@@ -470,7 +476,7 @@ export default function App() {
   function loadVideo(file) {
     if (!file) return;
     stopBrowserAi();
-    if (videoUrl) URL.revokeObjectURL(videoUrl);
+    if (videoUrl && videoUrl.startsWith("blob:")) URL.revokeObjectURL(videoUrl);
     const url = URL.createObjectURL(file);
     setVideoUrl(url);
     setVideoName(file.name);
@@ -790,7 +796,7 @@ export default function App() {
           <div className="video-panel" id="goal-player">
             <div className="panel-topline"><div><Video size={15}/> <span>GOAL VIDEO</span></div><span className="panel-index">01 / VIDEO</span></div>
             <div className="video-stage">
-              {videoUrl ? <div className="live-stage"><video ref={videoRef} src={videoUrl} controls onPlay={() => setIsPlaying(true)} onPause={() => setIsPlaying(false)} onTimeUpdate={e => setCurrentTime(e.currentTarget.currentTime)} /><canvas ref={canvasRef} className="live-overlay"/></div> :
+              {videoUrl ? <div className="live-stage"><video ref={videoRef} src={videoUrl} crossOrigin="anonymous" autoPlay muted loop playsInline preload="auto" controls onPlay={() => setIsPlaying(true)} onPause={() => setIsPlaying(false)} onTimeUpdate={e => setCurrentTime(e.currentTarget.currentTime)} /><canvas ref={canvasRef} className="live-overlay"/></div> :
                 selected.videoUrl ? <div className="scan-stage">
                   <iframe key={selected.id} className="goal-embed" src={youtubeEmbed(selected.videoUrl)} title={`Goal #${selected.id} video`} allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowFullScreen />
                   <div className={`scan-hud ${scan.status}`} aria-hidden="true">
@@ -823,7 +829,7 @@ export default function App() {
               <div className="scan-steps">{SCAN_PHASES.map(([label, at]) =>
                 <button key={label} className={scanPhase[0] === label ? "active" : ""} onClick={() => seekScan(at)}>{label}</button>)}</div>
               <p className="scan-phase-text"><em>{scanPhase[0]}</em> {scanPhase[2](selected)}</p>
-              <small className="scan-honest">AI scan timeline — YouTube video te box bosano jay na, nijer video te live box hobe.</small>
+              <small className="scan-honest">AI scan timeline — boxes cannot go inside a YouTube video; live boxes work on your own video.</small>
               <b>LIVE INTELLIGENCE · t={currentTime.toFixed(1)}s</b>
               {insightsAt(selected, currentTime, liveDetections).map((x, i) => <span key={i}><em>{x.kind.toUpperCase()}</em> {x.text}</span>)}
               <button onClick={loadStockDemo}>LOAD DEMO VIDEO</button>
@@ -1012,9 +1018,9 @@ export default function App() {
           <figcaption>Photo: Mehdi Marizad / Fars Media Corporation, CC BY 4.0, via Wikimedia Commons</figcaption>
         </figure>}
         {page === "iconic" && <div className="iconic-grid">
-          {goals.filter(g => g.iconic).sort((a, b) => a.iconicRank - b.iconicRank).slice(0, 10).map(g =>
+          {goals.filter(g => g.iconic).sort((a, b) => a.iconicRank - b.iconicRank).slice(0, 60).map(g =>
             <button key={g.id} className="iconic-card" onClick={() => selectGoal(g.id)}>
-              <img className="iconic-card-photo" src="https://commons.wikimedia.org/wiki/Special:FilePath/Cristiano_Ronaldo_with_Al_Nassr,_19_September_2023_-_26.jpg?width=900" alt="" loading="lazy" /><b>★ #{g.iconicRank}</b><span>Goal #{g.id} vs {g.opponent}</span><small>{g.club} · {g.date} · {g.type}</small><small>{g.whyIconic}</small>
+              <img className="iconic-card-photo" src={youtubeThumb(g.videoUrl)} alt={`Goal ${g.id} video thumbnail`} loading="lazy" onError={e => { e.currentTarget.src = "https://commons.wikimedia.org/wiki/Special:FilePath/Cristiano_Ronaldo_with_Al_Nassr,_19_September_2023_-_26.jpg?width=900"; }} /><b>★ #{g.iconicRank}</b><span>Goal #{g.id} vs {g.opponent}</span><small>{g.club} · {g.date} · {g.type}</small><small>{g.whyIconic}</small>
             </button>)}
         </div>}
         <div className="archive-toolbar">
