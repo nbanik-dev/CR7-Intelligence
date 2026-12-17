@@ -258,6 +258,13 @@ export default function App() {
   const [scan, setScan] = useState({ status: "idle", t: 0 });
   const scanRef = useRef({ timer: 0, celebrated: false });
   function goPage(next) { setPage(next); setMobileMenu(false); setShowCount(100); window.scrollTo({ top: 0, behavior: "smooth" }); }
+  function selectGoal(id) {
+    stopBrowserAi();
+    setVideoUrl(""); setVideoName(""); setVideoFile(null); setStockDetections([]);
+    setSelectedId(id); setPage("lab"); setMobileMenu(false);
+    setNotice(`Goal #${id} loaded — video ar AI scan ready. PLAY SCAN chap dao.`);
+    setTimeout(() => document.getElementById("goal-player")?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
+  }
   const SCAN_PHASES = [
     ["APPROACH / RUN-UP", 0, g => `Seen: ${g.club} vs ${g.opponent}, minute ${g.minute}', ${g.competition}. Approach and body shape set up the ${String(g.type).toLowerCase()} finish.`],
     ["CONTACT / SHOT", 4, g => `Seen: ${g.type} contact (${g.goalType || g.situation})${g.assist ? `, assist by ${g.assist}` : ""}. Guess: early contact can beat the keeper before he sets.`],
@@ -771,7 +778,7 @@ export default function App() {
         <div className="goal-toolbar">
           <div className="goal-select-wrap">
             <span className="field-label">SELECT GOAL</span>
-            <select value={selectedId} onChange={e => setSelectedId(e.target.value)}>
+            <select value={selectedId} onChange={e => selectGoal(e.target.value)}>
               {goals.map(g => <option key={g.id} value={g.id}>#{g.id} — {g.label}</option>)}
             </select>
           </div>
@@ -780,12 +787,12 @@ export default function App() {
         </div>
 
         <div className="analysis-grid">
-          <div className="video-panel">
+          <div className="video-panel" id="goal-player">
             <div className="panel-topline"><div><Video size={15}/> <span>GOAL VIDEO</span></div><span className="panel-index">01 / VIDEO</span></div>
             <div className="video-stage">
               {videoUrl ? <div className="live-stage"><video ref={videoRef} src={videoUrl} controls onPlay={() => setIsPlaying(true)} onPause={() => setIsPlaying(false)} onTimeUpdate={e => setCurrentTime(e.currentTarget.currentTime)} /><canvas ref={canvasRef} className="live-overlay"/></div> :
                 selected.videoUrl ? <div className="scan-stage">
-                  <iframe className="goal-embed" src={youtubeEmbed(selected.videoUrl)} title={`Goal #${selected.id} video`} allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowFullScreen />
+                  <iframe key={selected.id} className="goal-embed" src={youtubeEmbed(selected.videoUrl)} title={`Goal #${selected.id} video`} allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowFullScreen />
                   <div className={`scan-hud ${scan.status}`} aria-hidden="true">
                     <span className="scan-corner tl"/><span className="scan-corner tr"/><span className="scan-corner bl"/><span className="scan-corner br"/>
                     {scan.status !== "idle" && <span className="scan-line" style={{ top: `${8 + (scan.t / 15) * 80}%` }}/>}
@@ -802,7 +809,7 @@ export default function App() {
                 </div>}
             </div>
             <div className="video-caption">
-              <div><strong>{videoName || "No video selected"}</strong><small>{videoUrl ? "Your video" : "Pick a goal or load a video"}</small></div>
+              <div><strong>{videoName || selected.label}</strong><small>{videoUrl ? "Your video" : `Goal #${selected.id} · ${selected.club} vs ${selected.opponent}`}</small></div>
               {videoUrl && <button onClick={() => {stopBrowserAi();setVideoUrl("");setVideoName("");setVideoFile(null);setAnalysisState("idle");setAnalysisResult(null);setIsPlaying(false);}}>REMOVE</button>}
             </div>
             <div className="live-insights">
@@ -1006,7 +1013,7 @@ export default function App() {
         </figure>}
         {page === "iconic" && <div className="iconic-grid">
           {goals.filter(g => g.iconic).sort((a, b) => a.iconicRank - b.iconicRank).slice(0, 10).map(g =>
-            <button key={g.id} className="iconic-card" onClick={() => { setSelectedId(g.id); goPage("lab"); }}>
+            <button key={g.id} className="iconic-card" onClick={() => selectGoal(g.id)}>
               <img className="iconic-card-photo" src="https://commons.wikimedia.org/wiki/Special:FilePath/Cristiano_Ronaldo_with_Al_Nassr,_19_September_2023_-_26.jpg?width=900" alt="" loading="lazy" /><b>★ #{g.iconicRank}</b><span>Goal #{g.id} vs {g.opponent}</span><small>{g.club} · {g.date} · {g.type}</small><small>{g.whyIconic}</small>
             </button>)}
         </div>}
@@ -1019,7 +1026,7 @@ export default function App() {
         </div>
         <div className="archive-table">
           <div className="archive-head"><span>GOAL ID</span><span>DATE</span><span>TEAM</span><span>OPPONENT</span><span>TYPE</span><span>STATUS</span></div>
-          {filteredGoals.slice(0, showCount).map(g => <button className={`archive-row ${String(g.id) === String(selectedId) ? "current" : ""}`} key={g.id} onClick={() => {setSelectedId(g.id); goPage("lab");}}>
+          {filteredGoals.slice(0, showCount).map(g => <button className={`archive-row ${String(g.id) === String(selectedId) ? "current" : ""}`} key={g.id} onClick={() => selectGoal(g.id)}>
             <b>#{g.id}</b><span>{g.date}</span><span>{g.club}</span><span>{g.opponent}</span><span>{g.type}</span><span className="row-status">{g.iconic ? `★ ICONIC #${g.iconicRank}` : g.isDemo === false ? "METADATA" : "DEMO"} <ArrowUpRight size={12}/></span>
           </button>)}
           {!filteredGoals.length && <div className="empty-state">No goals found. Try another search.</div>}
