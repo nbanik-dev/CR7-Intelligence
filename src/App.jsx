@@ -75,7 +75,7 @@ function SectionTitle({ eyebrow, title, detail }) {
   </div>;
 }
 
-function PitchMap({ activeGoal, scan, localMode }) {
+function PitchMap({ activeGoal, scan, localMode, liveBoxes = [] }) {
   const [showLanes, setShowLanes] = useState(true);
   const [showPressure, setShowPressure] = useState(true);
   const t = scan?.t || 0;
@@ -106,7 +106,7 @@ function PitchMap({ activeGoal, scan, localMode }) {
       <g fill="none" stroke="#d9e2d9" strokeOpacity=".9" strokeWidth="1.5"><path d="M350 1V389"/><circle cx="350" cy="195" r="58"/><rect x="589" y="91" width="110" height="208"/><rect x="659" y="143" width="40" height="104"/><rect x="1" y="91" width="110" height="208"/></g>
       {showLanes && <path d={`M205 242 Q430 150 685 195`} fill="none" stroke="#e4c27e" strokeWidth="2.5" strokeDasharray="8 7" opacity=".9"/>}
       {t >= 4 && <path d={`M448 212 Q580 165 ${bx} ${by}`} fill="none" stroke="#fff" strokeWidth="3" opacity=".95"/>}
-      {showPressure && <circle cx={dx} cy={dy} r="55" fill="#e17b68" opacity=".16"/>}
+      {localMode && liveBoxes.length ? liveBoxes.map((b,i)=><g key={i}><circle cx={30+b.cx*640} cy={30+b.cy*330} r={b.class==="ball"?6:11} fill={b.class==="ball"?"#fff":"#e6c47e"} stroke="#111" strokeWidth="2"/><text x={22+b.cx*640} y={18+b.cy*330} fill="#fff" fontSize="12" fontWeight="700">{b.class} #{b.track_id ?? "?"}</text></g>) : <>{showPressure && <circle cx={dx} cy={dy} r="55" fill="#e17b68" opacity=".16"/>}
       <circle cx={ax} cy={ay} r="12" fill="#e6c47e" stroke="#fff" strokeWidth="2.5"/>
       <circle cx={dx} cy={dy} r="10" fill="#e27c6b" stroke="#fff" strokeWidth="2"/>
       <circle cx={dx+65} cy={dy+45} r="10" fill="#e27c6b" stroke="#fff" strokeWidth="2"/>
@@ -114,10 +114,9 @@ function PitchMap({ activeGoal, scan, localMode }) {
       <circle cx={bx} cy={by} r="6" fill="#fff" stroke="#111" strokeWidth="1.5"/>
       {t >= 11 && <text x="600" y="120" fill="#e6c47e" fontSize="34" fontWeight="900">GOAL!</text>}
       <g fill="#fff" fontSize="13" fontWeight="700" stroke="#062315" strokeWidth="3" paintOrder="stroke">
-        <text x={ax-32} y={ay-20}>ATTACKER</text><text x={dx-34} y={dy-18}>DEFENDER</text><text x={kx-28} y={ky-20}>KEEPER</text>
-      </g>
+        <text x={ax-32} y={ay-20}>ATTACKER</text><text x={dx-34} y={dy-18}>DEFENDER</text><text x={kx-28} y={ky-20}>KEEPER</text></g></>}
     </svg>
-    <div className="pitch-legend"><span><i className="dot attacker"/> Attacker</span><span><i className="dot defender"/> Defender</span><span><i className="dot keeper"/> Goalkeeper</span><span className="legend-note">{localMode ? "Moves with your video" : "Moves with PLAY SCAN"}</span></div>
+    <div className="pitch-legend"><span><i className="dot attacker"/> Attacker</span><span><i className="dot defender"/> Defender</span><span><i className="dot keeper"/> Goalkeeper</span><span className="legend-note">{localMode ? (liveBoxes.length ? `${liveBoxes.length} live box(es) on pitch` : "Waiting for live boxes") : "Moves with PLAY SCAN"}</span></div>
   </div>;
 }
 
@@ -317,6 +316,7 @@ export default function App() {
   const [stockDetections, setStockDetections] = useState([]);
   const canvasRef = useRef(null);
   const [browserAi, setBrowserAi] = useState({ status: "idle", count: 0, fps: 0 });
+  const [liveBoxes, setLiveBoxes] = useState([]);
   const browserAiRef = useRef({ running: false, starting: false, suppressed: false, model: null, tracker: new SimpleTracker(), raf: 0, lastUi: 0, frames: 0, fpsAt: 0 });
   // Load the real per-goal 991 archive (public/cr7_goals_991.json)
   useEffect(() => {
@@ -358,7 +358,7 @@ export default function App() {
       const c = canvasRef.current;
       c.getContext("2d").clearRect(0, 0, c.width, c.height);
     }
-    setBrowserAi({ status: "idle", count: 0, fps: 0 });
+    setBrowserAi({ status: "idle", count: 0, fps: 0 }); setLiveBoxes([]);
   }
   async function toggleBrowserAi() {
     const s = browserAiRef.current;
@@ -398,7 +398,7 @@ export default function App() {
           if (now - s.lastUi > 500) {
             const fps = Math.round(s.frames * 1000 / Math.max(1, now - s.fpsAt));
             s.frames = 0; s.fpsAt = now; s.lastUi = now;
-            setBrowserAi({ status: "running", count: dets.length, fps });
+            setBrowserAi({ status: "running", count: dets.length, fps }); setLiveBoxes(dets.map(d=>({class:d.class,track_id:d.track_id,cx:(d.bbox[0]+d.bbox[2]/2)/(v.videoWidth||1280),cy:(d.bbox[1]+d.bbox[3]/2)/(v.videoHeight||720)})));
           }
         } catch { /* transient frame error: keep looping */ }
       }
@@ -898,13 +898,13 @@ export default function App() {
               <span><Clock3 size={13}/> VIDEO</span><span><Layers3 size={13}/> GOAL</span><span><ShieldCheck size={13}/> FAN SITE</span>
             </div>
             {page === "livebox" && <p className="browser-ai-note">Boxes appear on the player and ball in your video.</p>}
-            {page === "livebox" && videoUrl && <div className="backend-run-row">
+            {page === "qa" && videoUrl && <div className="backend-run-row">
               <button className="run-analysis-button" onClick={runBackendAnalysis} disabled={analysisState === "uploading" || analysisState === "processing"}>
                 <ScanEye size={14}/>{analysisState === "uploading" ? "UPLOADING…" : analysisState === "processing" ? "PROCESSING…" : "RUN ANALYSIS"}
               </button>
               <span className="backend-state">{analysisState === "idle" ? "READY" : analysisState.toUpperCase()}</span>
             </div>}
-            {analysisResult?.result && <div className="backend-result">
+            {page === "qa" && analysisResult?.result && <div className="backend-result">
               <b>ANALYSIS RESULT</b>
               <span>{analysisResult.result.sampled_frames ?? 0} frames · {analysisResult.result.frames_per_second ?? 0} </span>
               <span>{analysisResult.result.detections?.length ?? 0} boxes · {analysisResult.result.tracked_object_count ?? 0} players tracked · {analysisResult.result.detection_status || "no boxes yet"}</span>
@@ -927,7 +927,7 @@ export default function App() {
                 <small>Works for this camera view only.</small>
               </>}
             </div>}
-            {analysisResult?.job_id && (analysisResult.result?.detections?.length > 0) && <div className="detection-review-panel">
+            {page === "qa" && analysisResult?.job_id && (analysisResult.result?.detections?.length > 0) && <div className="detection-review-panel">
               <div className="event-heading"><div><b>CHECK THE BOXES</b><small>Fix any wrong box by hand</small></div><span>{detectionReviews.length}/{analysisResult.result.detections.length} REVIEWED</span></div>
               <div className="review-select-row">
                 <label>DETECTION</label>
@@ -967,7 +967,7 @@ export default function App() {
               <div className="review-action-row"><button className="review-save" disabled={reviewBusy} onClick={saveDetectionReview}>{reviewBusy ? "SAVING REVIEW…" : "SAVE HUMAN REVIEW"}</button><button className="dataset-export" disabled={exportBusy || detectionReviews.length === 0} onClick={exportReviewedDataset}>{exportBusy ? "EXPORTING…" : "EXPORT DATASET"}</button></div>
               <small className="event-disclaimer">The visual editor lets you draw a corrected box. Export includes human-accepted detections only, with normalized YOLO labels and a provenance manifest. It does not train a model.</small>
             </div>}
-            {analysisResult?.job_id && <div className="event-timeline">
+            {page === "qa" && analysisResult?.job_id && <div className="event-timeline">
               <div className="event-heading"><div><b>KEY MOMENTS</b><small>Mark the big moments in your video</small></div><span>{annotations.length} EVENTS</span></div>
               <div className="event-editor">
                 <select value={eventType} onChange={e => setEventType(e.target.value)}>
@@ -987,8 +987,8 @@ export default function App() {
 
           <div className="vision-panel">
             <div className="panel-topline"><div><ScanEye size={15}/> <span>TACTICAL VIEW</span></div><span className="panel-index">02 / VISION</span></div>
-            <PitchMap activeGoal={selected} scan={page === "livebox" ? { status: isPlaying ? "running" : "paused", t: currentTime % 15 } : scan} localMode={page === "livebox"}/>
-            <div className="vision-status"><span className="status-dot amber"/> <b>{analysisResult?.result?.camera_calibration?.status === "calibrated" ? "PITCH SET" : analysisResult?.result?.detection_status === "tracked" ? "BOXES READY" : "DEMO VIEW"}</b><span>{analysisResult?.result?.camera_calibration?.status === "calibrated" ? "Pitch view ready" : analysisResult?.result?.detection_note || "Demo pitch view"}</span></div>
+            <PitchMap activeGoal={selected} scan={page === "livebox" ? { status: isPlaying ? "running" : "paused", t: currentTime % 15 } : scan} localMode={page === "livebox"} liveBoxes={liveBoxes}/>
+            <div className="vision-status"><span className="status-dot amber"/> <b>{page === "livebox" ? (browserAi.status === "running" ? `${liveBoxes.length} LIVE BOX(ES)` : "LIVE AI BOX") : "AI SCAN"}</b><span>{page === "livebox" ? "Same boxes as on the video" : "Moves with the scan"}</span></div>
           </div>
         </div>
 
