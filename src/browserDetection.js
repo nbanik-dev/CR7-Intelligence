@@ -187,7 +187,7 @@ function iou(a, b) {
   return union > 0 ? inter / union : 0;
 }
 
-export function drawDetections(canvas, video, detections) {
+export function drawDetections(canvas, video, detections, teamByTrack = {}) {
   if (!canvas || !video) return;
   const W = video.videoWidth || 1280, H = video.videoHeight || 720;
   if (canvas.width !== W) { canvas.width = W; canvas.height = H; }
@@ -197,10 +197,11 @@ export function drawDetections(canvas, video, detections) {
   ctx.lineWidth = lw; ctx.font = `bold ${fs}px DM Sans, sans-serif`;
   for (const d of detections) {
     const [x, y, w, h] = d.bbox;
-    const color = d.class === "ball" ? "#e6c47e" : "#7ee2a8";
+    const team = teamByTrack[d.track_id];
+    const color = d.class === "ball" ? "#ffffff" : team === "A" ? "#e6c47e" : team === "B" ? "#6cb8ff" : "#7ee2a8";
     ctx.strokeStyle = color;
     ctx.strokeRect(x, y, w, h);
-    const label = `${d.class} #${d.track_id ?? "?"} ${Math.round(d.confidence * 100)}%`;
+    const label = `${d.class}${team ? " " + team : ""} #${d.track_id ?? "?"} ${Math.round(d.confidence * 100)}%`;
     const tw = ctx.measureText(label).width + 12;
     const ly = Math.max(0, y - fs - 10);
     ctx.fillStyle = color; ctx.fillRect(x, ly, tw, fs + 10);

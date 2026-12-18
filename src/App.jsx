@@ -12,6 +12,7 @@ import { activeDetections, insightsAt, youtubeEmbed, goalSegment, calibratedVide
 import { loadBrowserDetector, filterDetections, SimpleTracker, drawDetections, DETECT_INTERVAL_MS } from "./browserDetection.js";
 import { MomentDetector } from "./eventDetection.js";
 import { ShotMetrics, ballVelocity } from "./shotMetrics.js";
+import { TeamAnalysis, averageJerseyColor, parseJerseyNumber, highlightClips, reportLines, pdfFromLines, colorCss } from "./teamAnalysis.js";
 import {
   Area, AreaChart, CartesianGrid, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis
 } from "recharts";
@@ -350,7 +351,8 @@ export default function App() {
   const [liveBoxes, setLiveBoxes] = useState([]);
   const [liveAnalysis, setLiveAnalysis] = useState(null);
   const [moment, setMoment] = useState({ phase: "BUILD-UP", events: [] });
-  const momentRef = useRef({ detector: new MomentDetector(), prevBall: null, prevBallAt: 0, prevAt: 0 });
+  const momentRef = useRef({ detector: new MomentDetector(), metrics: new ShotMetrics(), team: new TeamAnalysis(), prevBall: null, prevBallAt: 0, prevAt: 0, prevPlayers: {}, lastPhase: "BUILD-UP", colorCanvas: null, jerseyAt: 0, jerseyBusy: false });
+  const [exportingClip, setExportingClip] = useState(null);
   const prevBoxesRef = useRef({ at: 0, map: {} });
   const browserAiRef = useRef({ running: false, starting: false, suppressed: false, model: null, tracker: new SimpleTracker(), raf: 0, lastUi: 0, frames: 0, fpsAt: 0 });
   // Load the real per-goal 991 archive (public/cr7_goals_991.json)
@@ -389,6 +391,62 @@ export default function App() {
     setVideoUrl("/demo-video.mp4"); setVideoName(d.clip); setVideoFile(null);
     setNotice("Demo video playing — Live AI Box turning on.");
   }
+  function playHighlight(clip) {
+    const v = videoRef.current; if (!v) return;
+    v.currentTime = clip.start; v.play?.();
+    const stopAt = () => { if (v.currentTime >= clip.end) { v.pause?.(); v.removeEventListener("timeupdate", stopAt); } };
+    v.addEventListener("timeupdate", stopAt);
+    setTimeout(() => v.removeEventListener("timeupdate", stopAt), (clip.end - clip.start + 3) * 1000);
+  }
+  async function exportHighlight(clip, index) {
+    const v = videoRef.current;
+    const streamFn = v?.captureStream || v?.mozCaptureStream;
+    if (!v || !streamFn || typeof MediaRecorder === "undefined") {
+      setNotice("Clip export is not supported on this browser — play the highlight and screen-record instead.");
+      return;
+    }
+    try {
+      setExportingClip(index);
+      setNotice(`Recording highlight ${clip.start.toFixed(1)}s–${clip.end.toFixed(1)}s in real time…`);
+      const mime = ["video/webm;codecs=vp9", "video/webm", "video/mp4"].find(t => MediaRecorder.isTypeSupported?.(t));
+      const rec = new MediaRecorder(streamFn.call(v), mime ? { mimeType: mime } : undefined);
+      const chunks = [];
+      rec.ondataavailable = e => { if (e.data?.size) chunks.push(e.data); };
+      const done = new Promise(res => { rec.onstop = res; });
+      v.currentTime = clip.start;
+      await v.play();
+      rec.start(250);
+      await new Promise(res => {
+        const check = () => { if (v.currentTime >= clip.end || v.ended) { v.removeEventListener("timeupdate", check); res(); } };
+        v.addEventListener("timeupdate", check);
+        setTimeout(() => { v.removeEventListener("timeupdate", check); res(); }, (clip.end - clip.start + 4) * 1000);
+      });
+      v.pause?.(); rec.stop(); await done;
+      const ext = (mime || "").includes("mp4") ? "mp4" : "webm";
+      const url = URL.createObjectURL(new Blob(chunks, { type: mime || "video/webm" }));
+      const a = document.createElement("a");
+      a.href = url; a.download = `cr7-highlight-${clip.label.toLowerCase().replace(/[^a-z]+/g, "-")}-${clip.at.toFixed(0)}s.${ext}`;
+      a.click(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+      setNotice("Highlight clip downloaded.");
+    } catch {
+      setNotice("Clip export failed on this browser — play the highlight and screen-record instead.");
+    } finally { setExportingClip(null); }
+  }
+  function downloadReport() {
+    const m = momentRef.current;
+    const lines = reportLines({
+      videoName: videoName || "video",
+      generatedAt: new Date().toLocaleString(),
+      moment: { events: m.detector?.events || [] },
+      shot: m.metrics ? m.metrics.snapshot() : null,
+      team: m.team ? m.team.snapshot() : null,
+    });
+    const url = URL.createObjectURL(new Blob([pdfFromLines(lines)], { type: "application/pdf" }));
+    const a = document.createElement("a");
+    a.href = url; a.download = "cr7-live-ai-box-report.pdf"; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    setNotice("Report PDF downloaded — estimates and honest limits are inside.");
+  }
   function stopBrowserAi(clear = true) {
     const s = browserAiRef.current;
     s.running = false; s.starting = false;
@@ -399,7 +457,7 @@ export default function App() {
       c.getContext("2d").clearRect(0, 0, c.width, c.height);
     }
     setBrowserAi({ status: "idle", count: 0, fps: 0 }); setLiveBoxes([]); setLiveAnalysis(null); prevBoxesRef.current = { at: 0, map: {} };
-    momentRef.current = { detector: new MomentDetector(), metrics: new ShotMetrics(), prevBall: null, prevBallAt: 0, prevAt: 0, prevPlayers: {}, lastPhase: "BUILD-UP" };
+    momentRef.current = { detector: new MomentDetector(), metrics: new ShotMetrics(), team: new TeamAnalysis(), prevBall: null, prevBallAt: 0, prevAt: 0, prevPlayers: {}, lastPhase: "BUILD-UP", colorCanvas: momentRef.current.colorCanvas || null, jerseyAt: 0, jerseyBusy: false };
     setMoment({ phase: "BUILD-UP", events: [] });
   }
   async function toggleBrowserAi() {
@@ -435,10 +493,30 @@ export default function App() {
           const raw = await s.model.detect(v, 20, 0.35);
           if (!s.running) return;
           const dets = s.tracker.update(filterDetections(raw));
-          drawDetections(cv, v, dets);
-          { // Moment detection: attempt -> goal -> celebration (AI guess)
+          { // Moment + team/match estimates (AI guess, own video only)
             const m = momentRef.current, vw = v.videoWidth || 1280, vh = v.videoHeight || 720;
-            const norm = dets.map(d => ({ class: d.class, track_id: d.track_id, cx: (d.bbox[0] + d.bbox[2] / 2) / vw, cy: (d.bbox[1] + d.bbox[3] / 2) / vh }));
+            if (!m.team) m.team = new TeamAnalysis();
+            // Jersey colour: sample each player's torso from a tiny
+            // 160x90 copy of the frame (cheap, phone-safe).
+            let colorOf = () => null;
+            try {
+              if (!m.colorCanvas) { m.colorCanvas = document.createElement("canvas"); m.colorCanvas.width = 160; m.colorCanvas.height = 90; }
+              const cctx = m.colorCanvas.getContext("2d", { willReadFrequently: true });
+              cctx.drawImage(v, 0, 0, 160, 90);
+              const frame = cctx.getImageData(0, 0, 160, 90).data;
+              colorOf = d => {
+                const x0 = Math.max(0, Math.floor((d.bbox[0] + d.bbox[2] * 0.3) / vw * 160));
+                const x1 = Math.min(159, Math.ceil((d.bbox[0] + d.bbox[2] * 0.7) / vw * 160));
+                const y0 = Math.max(0, Math.floor((d.bbox[1] + d.bbox[3] * 0.25) / vh * 90));
+                const y1 = Math.min(89, Math.ceil((d.bbox[1] + d.bbox[3] * 0.55) / vh * 90));
+                const px = [];
+                for (let y = y0; y <= y1; y += 2) for (let x = x0; x <= x1; x += 2) {
+                  const i = (y * 160 + x) * 4; px.push(frame[i], frame[i + 1], frame[i + 2], 255);
+                }
+                return averageJerseyColor(px);
+              };
+            } catch { /* colour sampling is best-effort */ }
+            const norm = dets.map(d => ({ class: d.class, track_id: d.track_id, cx: (d.bbox[0] + d.bbox[2] / 2) / vw, cy: (d.bbox[1] + d.bbox[3] / 2) / vh, color: d.class === "person" ? colorOf(d) : null }));
             const ball = norm.find(b => b.class === "ball");
             const rawDt = v.currentTime - m.prevAt;
             const seeked = rawDt < 0 || rawDt > 3; // loop restart / scrub: not movement
@@ -450,6 +528,28 @@ export default function App() {
             const ev = m.detector.update({ t: v.currentTime, ballSeen: !!ball, ballSpeed, playerSpeed, players: norm.filter(b => b.class === "person").length });
             if (!m.metrics) m.metrics = new ShotMetrics();
             m.metrics.update({ ballSpeed, ball, vel: { dx: vel.dx, dy: vel.dy }, players: norm.filter(b => b.class === "person") });
+            m.team.update({ t: v.currentTime, ball, ballSpeed, ballDx: vel.dx, players: norm.filter(b => b.class === "person"), seeked });
+            drawDetections(cv, v, dets, m.team.teamByTrack);
+            // Jersey number: only if this device can read text in frame.
+            // No heavy OCR download, no guessed number.
+            if (!m.jerseyBusy && performance.now() - (m.jerseyAt || 0) > 5000 && typeof window !== "undefined" && "TextDetector" in window) {
+              const biggest = dets.filter(d => d.class === "person").sort((a, b) => b.bbox[2] * b.bbox[3] - a.bbox[2] * a.bbox[3])[0];
+              if (biggest && biggest.bbox[3] > vh * 0.25) {
+                m.jerseyBusy = true; m.jerseyAt = performance.now();
+                (async () => {
+                  try {
+                    const crop = document.createElement("canvas");
+                    crop.width = Math.max(2, Math.round(biggest.bbox[2])); crop.height = Math.max(2, Math.round(biggest.bbox[3] * 0.6));
+                    crop.getContext("2d").drawImage(v, biggest.bbox[0], biggest.bbox[1], biggest.bbox[2], biggest.bbox[3] * 0.6, 0, 0, crop.width, crop.height);
+                    const bmp = await createImageBitmap(crop);
+                    const found = await new window.TextDetector().detect(bmp);
+                    const num = parseJerseyNumber((found || []).map(f => f.rawValue));
+                    if (num != null && momentRef.current.team) momentRef.current.team.jerseyNumber = num;
+                  } catch { /* not readable on this device */ }
+                  momentRef.current.jerseyBusy = false;
+                })();
+              }
+            }
             if (ball) { m.prevBall = ball; m.prevBallAt = v.currentTime; }
             m.prevPlayers = Object.fromEntries(norm.map(b => [b.track_id, b]));
             m.prevAt = v.currentTime;
@@ -470,7 +570,7 @@ export default function App() {
             const players = boxes.filter(b=>b.class==="person").length, balls = boxes.filter(b=>b.class==="ball").length;
             const speedLabel = !boxes.length ? "—" : fastest < 0.03 ? "Still" : fastest < 0.12 ? "Slow" : fastest < 0.3 ? "Medium" : "Fast";
             const direction = Math.abs(dirX) < 0.01 ? "Holding position" : dirX > 0 ? "Moving right →" : "← Moving left";
-            setLiveAnalysis({ players, balls, speedLabel, direction, moved, shot: momentRef.current.metrics ? momentRef.current.metrics.snapshot() : null,
+            setLiveAnalysis({ players, balls, speedLabel, direction, moved, shot: momentRef.current.metrics ? momentRef.current.metrics.snapshot() : null, team: momentRef.current.team ? momentRef.current.team.snapshot() : null,
               summary: !boxes.length ? "Looking for the player and ball…" : `${players} player${players===1?"":"s"}${balls?` and the ball`:""} in view. ${direction}. Movement looks ${speedLabel.toLowerCase()}.` });
           }
         } catch { /* transient frame error: keep looping */ }
@@ -1122,6 +1222,48 @@ export default function App() {
               </div>
               <p className="live-analysis-note" style={{ padding: "8px 0 0" }}>Speed and goal chance are screen estimates, not official tracking — real numbers need camera calibration.</p>
             </div>}
+            {liveAnalysis.team && <div className="shot-panel">
+              <div className="moment-head"><b>TEAM + JERSEY</b><span className="moment-chip">ESTIMATE</span></div>
+              <div className="shot-grid">
+                <div><small><i className="team-dot" style={{ background: colorCss(liveAnalysis.team.colorA) }}/>TEAM A PLAYERS</small><b>{liveAnalysis.team.countA}</b></div>
+                <div><small><i className="team-dot" style={{ background: colorCss(liveAnalysis.team.colorB) }}/>TEAM B PLAYERS</small><b>{liveAnalysis.team.colorB ? liveAnalysis.team.countB : "—"}</b></div>
+                <div><small>JERSEY NUMBER</small><b>{liveAnalysis.team.jerseyNumber != null ? `#${liveAnalysis.team.jerseyNumber}` : "Not readable"}</b></div>
+              </div>
+              <p className="live-analysis-note" style={{ padding: "8px 0 0" }}>Teams are split by jersey colour (gold box = A, blue box = B). Similar kits can mix up. A number shows only when this device can actually read it in the frame — never guessed.</p>
+            </div>}
+            {liveAnalysis.team && <div className="shot-panel">
+              <div className="moment-head"><b>MATCH ESTIMATES</b><span className="moment-chip">ESTIMATE</span></div>
+              <div className="shot-grid">
+                <div><small>PASSES</small><b>{liveAnalysis.team.passes.passes}</b></div>
+                <div><small>PASS ACCURACY</small><b>{liveAnalysis.team.passes.accuracy != null ? `${liveAnalysis.team.passes.accuracy}%` : "—"}</b></div>
+                <div><small>INTERCEPTIONS</small><b>{liveAnalysis.team.passes.interceptions}</b></div>
+                <div><small>OFFSIDE LINE</small><b>{liveAnalysis.team.offside ? `${liveAnalysis.team.offside.beyond} beyond` : "—"}</b></div>
+                <div><small>FORMATION A</small><b>{liveAnalysis.team.motion.formationA || "—"}</b></div>
+                <div><small>FORMATION B</small><b>{liveAnalysis.team.motion.formationB || "—"}</b></div>
+              </div>
+              <p className="live-analysis-note" style={{ padding: "8px 0 0" }}>Pass = ball leaves one player, arrives at another. Offside counts attackers beyond the second-last defender line — a screen guess, not VAR. Formation needs a wide view with 7+ players of a team tracked.</p>
+            </div>}
+            {liveAnalysis.team && <div className="shot-panel">
+              <div className="moment-head"><b>PLAYER MOTION</b><span className="moment-chip">ESTIMATE</span></div>
+              <div className="shot-grid">
+                <div><small>DISTANCE TRACKED</small><b>{liveAnalysis.team.motion.distanceM} m</b></div>
+                <div><small>TOP PLAYER SPEED</small><b>{liveAnalysis.team.motion.topKmh} km/h</b></div>
+                <div><small>SPRINTS</small><b>{liveAnalysis.team.motion.sprints}</b></div>
+              </div>
+              <p className="live-analysis-note" style={{ padding: "8px 0 0" }}>Screen estimate assuming the frame covers about 30m. Sprint = 25+ km/h estimated. Zoom changes the numbers.</p>
+            </div>}
+            <div className="shot-panel">
+              <div className="moment-head"><b>HIGHLIGHTS + REPORT</b><span className="moment-chip">{highlightClips(moment.events).length} CLIP(S)</span></div>
+              {highlightClips(moment.events).length ? <div className="moment-events" style={{ marginTop: 12 }}>
+                {highlightClips(moment.events).map((clip, i) =>
+                  <div className="highlight-row" key={i}>
+                    <button onClick={() => playHighlight(clip)}><b>{clip.label}</b><span>{clip.start.toFixed(1)}s – {clip.end.toFixed(1)}s</span><small>Tap to play</small></button>
+                    <button className="highlight-export" disabled={exportingClip != null} onClick={() => exportHighlight(clip, i)}>{exportingClip === i ? "RECORDING…" : "EXPORT CLIP"}</button>
+                  </div>)}
+              </div> : <p className="moment-empty" style={{ marginTop: 12 }}>Highlights appear here when an attempt, goal or celebration is detected.</p>}
+              <button className="report-btn" onClick={downloadReport}><Download size={14}/> DOWNLOAD REPORT (PDF)</button>
+              <p className="live-analysis-note" style={{ padding: "8px 0 0" }}>Export records the clip in real time on this device. The PDF report holds moments, shot metrics, team, passes, offside, formation, motion — with honest limits.</p>
+            </div>
           </> : <p className="live-analysis-summary">Play the demo or your video — analysis will appear here live: players, ball, movement and speed.</p>}
         </div>}
 

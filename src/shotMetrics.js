@@ -50,6 +50,7 @@ export class ShotMetrics {
     this.ballKmh = 0;
     this.peakKmh = 0;
     this.chance = null;
+    this.lastChance = null; // kept for the report after play settles
     this.heat = new Array(HEAT_COLS * HEAT_ROWS).fill(0);
     this.heatMax = 0;
     this.samples = 0;
@@ -61,7 +62,7 @@ export class ShotMetrics {
     this.ballKmh = this.ballKmh ? this.ballKmh * 0.55 + kmh * 0.45 : kmh;
     if (this.ballKmh > this.peakKmh) this.peakKmh = this.ballKmh;
     const c = ball ? goalChance({ ballSpeed, cx: ball.cx, cy: ball.cy, dx: vel.dx, dy: vel.dy }) : null;
-    if (c != null) this.chance = c;
+    if (c != null) { this.chance = c; this.lastChance = c; }
     else if (ballSpeed < 0.15) this.chance = null; // play settled, clear stale %
     for (const p of players) {
       const col = clamp(Math.floor(p.cx * HEAT_COLS), 0, HEAT_COLS - 1);
@@ -78,6 +79,7 @@ export class ShotMetrics {
       ballKmh: Math.round(this.ballKmh),
       peakKmh: Math.round(this.peakKmh),
       chance: this.chance,
+      lastChance: this.lastChance,
       heat: [...this.heat],
       heatMax: this.heatMax,
       heatCols: HEAT_COLS,

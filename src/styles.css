@@ -305,3 +305,12 @@
 .heatmap{display:grid;gap:2px;background:#0d3b22;padding:8px;border:1px solid var(--line)}
 .heatmap span{aspect-ratio:1.4;background:#e6c47e;border-radius:2px}
 @media(max-width:700px){.shot-grid b{font-size:16px}}
+.team-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;border:1px solid rgba(255,255,255,.35);vertical-align:-1px}
+.highlight-row{display:flex;gap:6px}
+.highlight-row>button:first-child{flex:1;display:flex;gap:10px;align-items:baseline;text-align:left;background:#14181e;border:1px solid var(--line);color:#f0eadc;padding:9px 12px;cursor:pointer;flex-wrap:wrap}
+.highlight-row>button:first-child b{color:#e6c47e;font-size:12px;letter-spacing:1px}
+.highlight-row>button:first-child span{font-size:12px}
+.highlight-row>button:first-child small{color:#8a8f98;font-size:11px}
+.highlight-export{background:#1c2129;border:1px solid var(--line);color:#e6c47e;font-size:10px;font-weight:800;letter-spacing:1px;padding:9px 12px;cursor:pointer}
+.highlight-export:disabled{opacity:.5;cursor:wait}
+.report-btn{margin-top:12px;display:inline-flex;gap:8px;align-items:center;background:#e6c47e;border:0;color:#14100a;font-size:11px;font-weight:800;letter-spacing:1px;padding:11px 16px;cursor:pointer}
