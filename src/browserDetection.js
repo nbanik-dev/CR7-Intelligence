@@ -128,13 +128,32 @@ export function loadBrowserDetector() {
 const KEEP = { person: 0.30, "sports ball": 0.20 };
 
 export function filterDetections(raw) {
-  return (raw || [])
+  const rows = (raw || [])
     .filter(d => d.class in KEEP && d.score >= KEEP[d.class])
     .map(d => ({
       class: d.class === "sports ball" ? "ball" : d.class,
       confidence: d.score,
       bbox: d.bbox,
-    }));
+    }))
+    .sort((a, b) => b.confidence - a.confidence);
+  // Drop duplicates IoU-NMS misses: close-up legs split into several
+  // "person" boxes mostly contained in the main person box, and a
+  // "ball" box identical to a person box is that person, not a ball.
+  const kept = [];
+  for (const r of rows) {
+    const dup = kept.some(k => {
+      if (k.class === r.class) {
+        const [x, y, w, h] = r.bbox;
+        const ix = Math.max(0, Math.min(x + w, k.bbox[0] + k.bbox[2]) - Math.max(x, k.bbox[0]));
+        const iy = Math.max(0, Math.min(y + h, k.bbox[1] + k.bbox[3]) - Math.max(y, k.bbox[1]));
+        return w * h > 0 && (ix * iy) / (w * h) > 0.85;
+      }
+      return false;
+    });
+    const ballIsPerson = r.class === "ball" && rows.some(k => k.class === "person" && iou(k.bbox, r.bbox) > 0.8);
+    if (!dup && !ballIsPerson) kept.push(r);
+  }
+  return kept;
 }
 
 export class SimpleTracker {

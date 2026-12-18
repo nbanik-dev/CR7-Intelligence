@@ -11,7 +11,7 @@ import {
 import { activeDetections, insightsAt, youtubeEmbed, goalSegment, calibratedVideoUrl, scanTAt, scanPlayerTime, scanPhaseAt, tacticalScenario, scanDuration, goalOffset, siuuAt, scanPhaseTimes } from "./liveAnalysis.js";
 import { loadBrowserDetector, filterDetections, SimpleTracker, drawDetections, DETECT_INTERVAL_MS } from "./browserDetection.js";
 import { MomentDetector } from "./eventDetection.js";
-import { ShotMetrics } from "./shotMetrics.js";
+import { ShotMetrics, ballVelocity } from "./shotMetrics.js";
 import {
   Area, AreaChart, CartesianGrid, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis
 } from "recharts";
@@ -350,7 +350,7 @@ export default function App() {
   const [liveBoxes, setLiveBoxes] = useState([]);
   const [liveAnalysis, setLiveAnalysis] = useState(null);
   const [moment, setMoment] = useState({ phase: "BUILD-UP", events: [] });
-  const momentRef = useRef({ detector: new MomentDetector(), prevBall: null, prevAt: 0 });
+  const momentRef = useRef({ detector: new MomentDetector(), prevBall: null, prevBallAt: 0, prevAt: 0 });
   const prevBoxesRef = useRef({ at: 0, map: {} });
   const browserAiRef = useRef({ running: false, starting: false, suppressed: false, model: null, tracker: new SimpleTracker(), raf: 0, lastUi: 0, frames: 0, fpsAt: 0 });
   // Load the real per-goal 991 archive (public/cr7_goals_991.json)
@@ -399,7 +399,7 @@ export default function App() {
       c.getContext("2d").clearRect(0, 0, c.width, c.height);
     }
     setBrowserAi({ status: "idle", count: 0, fps: 0 }); setLiveBoxes([]); setLiveAnalysis(null); prevBoxesRef.current = { at: 0, map: {} };
-    momentRef.current = { detector: new MomentDetector(), metrics: new ShotMetrics(), prevBall: null, prevAt: 0, prevPlayers: {}, lastPhase: "BUILD-UP" };
+    momentRef.current = { detector: new MomentDetector(), metrics: new ShotMetrics(), prevBall: null, prevBallAt: 0, prevAt: 0, prevPlayers: {}, lastPhase: "BUILD-UP" };
     setMoment({ phase: "BUILD-UP", events: [] });
   }
   async function toggleBrowserAi() {
@@ -440,14 +440,17 @@ export default function App() {
             const m = momentRef.current, vw = v.videoWidth || 1280, vh = v.videoHeight || 720;
             const norm = dets.map(d => ({ class: d.class, track_id: d.track_id, cx: (d.bbox[0] + d.bbox[2] / 2) / vw, cy: (d.bbox[1] + d.bbox[3] / 2) / vh }));
             const ball = norm.find(b => b.class === "ball");
-            const dt = Math.max(0.1, v.currentTime - m.prevAt);
-            const ballSpeed = ball && m.prevBall ? Math.hypot(ball.cx - m.prevBall.cx, ball.cy - m.prevBall.cy) / dt : 0;
+            const rawDt = v.currentTime - m.prevAt;
+            const seeked = rawDt < 0 || rawDt > 3; // loop restart / scrub: not movement
+            const dt = Math.max(0.1, rawDt);
+            const vel = ballVelocity(m.prevBall, m.prevBallAt ?? 0, ball, v.currentTime);
+            const ballSpeed = vel.speed;
             let playerSpeed = 0;
-            for (const b of norm) { if (b.class !== "person") continue; const q = (m.prevPlayers || {})[b.track_id]; if (q) playerSpeed = Math.max(playerSpeed, Math.hypot(b.cx - q.cx, b.cy - q.cy) / dt); }
+            if (!seeked) for (const b of norm) { if (b.class !== "person") continue; const q = (m.prevPlayers || {})[b.track_id]; if (q) playerSpeed = Math.max(playerSpeed, Math.hypot(b.cx - q.cx, b.cy - q.cy) / dt); }
             const ev = m.detector.update({ t: v.currentTime, ballSeen: !!ball, ballSpeed, playerSpeed, players: norm.filter(b => b.class === "person").length });
             if (!m.metrics) m.metrics = new ShotMetrics();
-            m.metrics.update({ ballSpeed, ball, vel: ball && m.prevBall ? { dx: (ball.cx - m.prevBall.cx) / dt, dy: (ball.cy - m.prevBall.cy) / dt } : { dx: 0, dy: 0 }, players: norm.filter(b => b.class === "person") });
-            if (ball) m.prevBall = ball;
+            m.metrics.update({ ballSpeed, ball, vel: { dx: vel.dx, dy: vel.dy }, players: norm.filter(b => b.class === "person") });
+            if (ball) { m.prevBall = ball; m.prevBallAt = v.currentTime; }
             m.prevPlayers = Object.fromEntries(norm.map(b => [b.track_id, b]));
             m.prevAt = v.currentTime;
             if (ev || m.lastPhase !== m.detector.phase) { m.lastPhase = m.detector.phase; setMoment({ phase: m.detector.phase, events: [...m.detector.events] }); }

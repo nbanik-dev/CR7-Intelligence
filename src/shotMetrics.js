@@ -31,6 +31,19 @@ export function goalChance({ ballSpeed = 0, cx = 0.5, cy = 0.5, dx = 0, dy = 0 }
   return Math.round(clamp(chance, 5, 90));
 }
 
+// Ball velocity between detections. Gap-aware: if the ball was lost
+// for a few samples, divide by the real gap (not the last sample
+// interval) so reappearing does not spike the speed. A loop restart
+// or seek (time goes backwards / jumps >3s) is not ball movement.
+export function ballVelocity(prev, prevAt, ball, t) {
+  if (!prev || !ball) return { speed: 0, dx: 0, dy: 0 };
+  const gap = t - prevAt;
+  if (gap <= 0 || gap > 3) return { speed: 0, dx: 0, dy: 0 };
+  const dt = Math.max(0.1, gap);
+  const dx = (ball.cx - prev.cx) / dt, dy = (ball.cy - prev.cy) / dt;
+  return { speed: Math.hypot(dx, dy), dx, dy };
+}
+
 export class ShotMetrics {
   constructor() { this.reset(); }
   reset() {

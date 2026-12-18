@@ -18,3 +18,15 @@ assert.equal(rows[1].class, "sports ball");
 const filtered = filterDetections(rows);
 assert.equal(filtered[1].class, "ball");
 console.log("yolo decode + NMS + filter: PASS", rows);
+
+// Close-up duplicate persons (contained) + ball box identical to person drop
+const dup = filterDetections([
+  { class: "person", score: 0.72, bbox: [325, 2, 169, 505] },
+  { class: "person", score: 0.58, bbox: [340, 1, 536, 505] },
+  { class: "person", score: 0.53, bbox: [671, 2, 200, 490] },
+  { class: "person", score: 0.33, bbox: [436, 216, 248, 252] },
+  { class: "sports ball", score: 0.29, bbox: [436, 216, 248, 246] },
+]);
+assert.equal(dup.filter(d => d.class === "person").length, 2, JSON.stringify(dup));
+assert.equal(dup.filter(d => d.class === "ball").length, 0, JSON.stringify(dup));
+console.log("containment dedupe: PASS", dup);

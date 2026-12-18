@@ -42,3 +42,11 @@ assert.ok(hard <= 90 && weak >= 5);
 }
 
 console.log("shot metrics: all pass");
+
+// ballVelocity: loop/seek is not movement; lost-ball gap divides by real gap
+import { ballVelocity } from "../src/shotMetrics.js";
+assert.equal(ballVelocity({cx:0.58,cy:0.63}, 12.0, {cx:0.46,cy:0.79}, 0.6).speed, 0); // loop restart
+assert.equal(ballVelocity({cx:0.5,cy:0.5}, 1, {cx:0.9,cy:0.5}, 9).speed, 0); // seek fwd
+assert.ok(Math.abs(ballVelocity({cx:0.5,cy:0.5}, 0, {cx:0.62,cy:0.5}, 1.2).speed - 0.1) < 1e-9); // 1.2s gap
+assert.equal(ballVelocity(null, 0, {cx:0.5,cy:0.5}, 1).speed, 0);
+console.log("ballVelocity loop/gap: PASS");
