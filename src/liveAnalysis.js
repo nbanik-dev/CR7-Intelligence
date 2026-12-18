@@ -46,13 +46,24 @@ export function goalSegment(url, clipSeconds = 16, goalId = null) {
     // replay angles 1074+). Boss saw replay footage — exact live segment:
     // Boss 18 Dec: exact goal quickly — 6s buildup, goal+4 end (boss: 1s showed only celebration).
     // #991: start 1066.5, goal 1072.5, end 1076.5.
-    const goalTime = Number(goalId) === 991 ? 1072.5 : cal[2];
+    const goalTime = cal[2];
     const prev = CALIBRATION[goalId - 1], next = CALIBRATION[goalId + 1];
-    let start = Math.max(0, goalTime - 6);
-    if (prev && prev[0] === cal[0] && Number(goalId) !== 991) start = Math.max(start, Math.min(goalTime - 0.5, prev[2] + 2));
-    let end = goalTime + 4;
-    if (next && next[0] === cal[0]) end = Math.min(end, Math.max(goalTime + 1.5, next[2] - 3));
-    return { start, end, seconds: end - start, goalAt: cal[1], goalTime, handChecked: true, calibrated: true };
+    // Live audit 18 Dec (991/991): goal-6 start showed prev-goal replay/
+    // celebration in 436/991. Source_t is the attempt clip start, so start
+    // there when it gives 2.5-6s buildup; longer attempts cap at goal-6,
+    // source_t after goal (replay timestamp, e.g. #991) uses goal-6.
+    const offset = goalTime - cal[1];
+    const buildup = offset >= 0 ? Math.min(6, Math.max(2.5, offset)) : 6;
+    let start = Math.max(0, goalTime - buildup);
+    if (prev && prev[0] === cal[0]) start = Math.max(start, Math.min(goalTime - 0.5, prev[2] + 2));
+    // End goal+3 (celebration, before replay in most clips; audit: goal+4
+    // was already replay in 186/991), capped before next clip/goal.
+    let end = goalTime + 3;
+    if (next && next[0] === cal[0]) {
+      end = Math.min(end, Math.max(goalTime + 1.2, next[2] - 3));
+      if (next[1] > goalTime + 1.2) end = Math.min(end, Math.max(goalTime + 1.2, next[1] - 0.5));
+    }
+    return { start, end, seconds: end - start, goalAt: cal[1], goalTime, videoId: cal[0], handChecked: true, calibrated: true };
   }
   const t = String(url || "").match(/[?&](?:t|start)=(\d+)s?/);
   const goalAt = t ? Number(t[1]) : 0;
@@ -77,7 +88,9 @@ export function goalOffset(segment){
   const gt = segment.goalTime ?? (segment.start + scanDuration(segment)*0.63);
   return Math.min(scanDuration(segment), Math.max(0, gt - segment.start));
 }
-export function siuuAt(segment){ return goalOffset(segment); }
+// Boss 18 Dec: SIUU during CELEBRATION after the goal, never before/at goal.
+// = celebration phase start (goal + ~2s, compressed on short segments).
+export function siuuAt(segment){ return scanPhaseTimes(segment)[4][1]; }
 export function scanTAt(playerTime, segment) {
   if (!segment || playerTime == null) return 0;
   return Math.min(scanDuration(segment), Math.max(0, playerTime - segment.start));
@@ -97,7 +110,7 @@ export function scanPhaseAt(t, segment){
   const times = segment ? scanPhaseTimes(segment) : SCAN_PHASE_AT;
   let cur=times[0][0]; for(const [label,at] of times) if(t>=at) cur=label; return cur;
 }
-export function siuuPlayerTime(segment){ return segment.goalTime ?? (segment.start + goalOffset(segment)); }
+export function siuuPlayerTime(segment){ return segment.start + siuuAt(segment); }
 export function youtubeEmbed(url, clipSeconds, nonce = 0, goalId = null) {
   if (!url) return "";
   const m = String(url).match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{6,})/);

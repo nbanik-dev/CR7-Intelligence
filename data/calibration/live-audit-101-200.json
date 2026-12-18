@@ -1,0 +1,802 @@
+[
+ {
+  "goal": 101,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start 1637 live build; goal 1643 live; celeb after"
+ },
+ {
+  "goal": 102,
+  "start_verdict": "celebration",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start 1655 prev celeb; live FK goal 1661"
+ },
+ {
+  "goal": 103,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "live goal 1692"
+ },
+ {
+  "goal": 104,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "live goal 1722"
+ },
+ {
+  "goal": 105,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "live goal 1754"
+ },
+ {
+  "goal": 106,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "live goal 1784"
+ },
+ {
+  "goal": 107,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "live goal 1810"
+ },
+ {
+  "goal": 108,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "live goal 1842"
+ },
+ {
+  "goal": 109,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "corner setup start; live goal 1874"
+ },
+ {
+  "goal": 110,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "live goal 1899; replay after end frame"
+ },
+ {
+  "goal": 111,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "live goal 1929"
+ },
+ {
+  "goal": 112,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "live goal 1956"
+ },
+ {
+  "goal": 113,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "live penalty goal 1976"
+ },
+ {
+  "goal": 114,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "live goal 1998"
+ },
+ {
+  "goal": 115,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "live goal 2028"
+ },
+ {
+  "goal": 116,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "replay",
+  "corrected_goal_time": null,
+  "note": "live penalty goal 2072; end 2076 behind-goal replay"
+ },
+ {
+  "goal": 117,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "live header goal 9"
+ },
+ {
+  "goal": 118,
+  "start_verdict": "replay",
+  "goal_verdict": "live",
+  "end_verdict": "replay",
+  "corrected_goal_time": null,
+  "note": "start 185 close replay dribble; live goal 191; end 195 replay"
+ },
+ {
+  "goal": 119,
+  "start_verdict": "other",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start 2127 season title card; live goal ~2133"
+ },
+ {
+  "goal": 120,
+  "start_verdict": "replay",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start 2143 prev-goal replay angle; live goal 2149"
+ },
+ {
+  "goal": 121,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "replay",
+  "corrected_goal_time": null,
+  "note": "live goal 2160; end 2164 replay angle"
+ },
+ {
+  "goal": 122,
+  "start_verdict": "replay",
+  "goal_verdict": "live",
+  "end_verdict": "replay",
+  "corrected_goal_time": null,
+  "note": "start 2164 prev replay; live goal 2170; end 2174 replay build"
+ },
+ {
+  "goal": 123,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "other",
+  "corrected_goal_time": null,
+  "note": "live goal 2198; end 2202 player closeup"
+ },
+ {
+  "goal": 124,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "live goal 2239"
+ },
+ {
+  "goal": 125,
+  "start_verdict": "prev_goal",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start 2254 prev goal ball in net; live corner goal 2260"
+ },
+ {
+  "goal": 126,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "live goal 2277"
+ },
+ {
+  "goal": 127,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "live FK goal 2305"
+ },
+ {
+  "goal": 128,
+  "start_verdict": "replay",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start 2314 prev FK replay; live goal 2320"
+ },
+ {
+  "goal": 129,
+  "start_verdict": "other",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start 2342 closeup; live FK goal 2348"
+ },
+ {
+  "goal": 130,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "live goal 2365"
+ },
+ {
+  "goal": 131,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "replay",
+  "corrected_goal_time": null,
+  "note": "live goal 2386; end 2390 replay dissolve"
+ },
+ {
+  "goal": 132,
+  "start_verdict": "other",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start 2393 closeup; live FK goal 2398-99"
+ },
+ {
+  "goal": 133,
+  "start_verdict": "replay",
+  "goal_verdict": "live",
+  "end_verdict": "live_play",
+  "corrected_goal_time": null,
+  "note": "start 192 replay closeup; live goal 198; end 202 next build"
+ },
+ {
+  "goal": 134,
+  "start_verdict": "celebration",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start 2402 prev celeb+replay; live goal 2408-10"
+ },
+ {
+  "goal": 135,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "live goal 2434"
+ },
+ {
+  "goal": 136,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "live goal 2462"
+ },
+ {
+  "goal": 137,
+  "start_verdict": "other",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start 2479 closeup; live FK goal 2485"
+ },
+ {
+  "goal": 138,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "live goal 35"
+ },
+ {
+  "goal": 139,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "live goal 131"
+ },
+ {
+  "goal": 140,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "live long-shot goal 2558; bench celeb end"
+ },
+ {
+  "goal": 141,
+  "start_verdict": "other",
+  "goal_verdict": "live",
+  "end_verdict": "replay",
+  "corrected_goal_time": null,
+  "note": "start 2587 closeup; live goal 2593; end 2597 replay"
+ },
+ {
+  "goal": 142,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "live goal 2607"
+ },
+ {
+  "goal": 143,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "other",
+  "corrected_goal_time": null,
+  "note": "live FK goal 2641; end 2645 opp GK"
+ },
+ {
+  "goal": 144,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "live goal 2680"
+ },
+ {
+  "goal": 145,
+  "start_verdict": "celebration",
+  "goal_verdict": "live",
+  "end_verdict": "other",
+  "corrected_goal_time": null,
+  "note": "start 2697 prev celeb; live goal 2703; end 2707 GK closeup"
+ },
+ {
+  "goal": 146,
+  "start_verdict": "celebration",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start 22 prev celeb, new match 24s, live goal 28"
+ },
+ {
+  "goal": 147,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "live_play",
+  "corrected_goal_time": null,
+  "note": "live goal 44; end 48 next match FK setup"
+ },
+ {
+  "goal": 148,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "replay",
+  "corrected_goal_time": null,
+  "note": "goal 2 near video start, FK setup frame0; live FK goal; end 6 replay"
+ },
+ {
+  "goal": 149,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "live_play",
+  "corrected_goal_time": null,
+  "note": "live FK goal 33; end 37 next build"
+ },
+ {
+  "goal": 150,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "live goal 79"
+ },
+ {
+  "goal": 151,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "live goal 92"
+ },
+ {
+  "goal": 152,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "live goal 108"
+ },
+ {
+  "goal": 153,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "live goal 127"
+ },
+ {
+  "goal": 154,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "live goal 144"
+ },
+ {
+  "goal": 155,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "live goal 158, shirt-off celeb"
+ },
+ {
+  "goal": 156,
+  "start_verdict": "celebration",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start 161 prev celeb; live goal 167"
+ },
+ {
+  "goal": 157,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "live_play",
+  "corrected_goal_time": null,
+  "note": "live goal 179; end 183 next match"
+ },
+ {
+  "goal": 158,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "live_play",
+  "corrected_goal_time": null,
+  "note": "live goal 194; end 198 next match"
+ },
+ {
+  "goal": 159,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "live_play",
+  "corrected_goal_time": null,
+  "note": "live goal 206; end 210 next build"
+ },
+ {
+  "goal": 160,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "live_play",
+  "corrected_goal_time": null,
+  "note": "live goal 215; end 219 next match build"
+ },
+ {
+  "goal": 161,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "live_play",
+  "corrected_goal_time": null,
+  "note": "live goal 223; end 227 next build"
+ },
+ {
+  "goal": 162,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "other",
+  "corrected_goal_time": null,
+  "note": "live goal 234; end 238 blurry closeup/next FK"
+ },
+ {
+  "goal": 163,
+  "start_verdict": "celebration",
+  "goal_verdict": "live",
+  "end_verdict": "other",
+  "corrected_goal_time": null,
+  "note": "start 236 prev celeb; live FK goal 242; end 246 next-match closeup"
+ },
+ {
+  "goal": 164,
+  "start_verdict": "other",
+  "goal_verdict": "live",
+  "end_verdict": "replay",
+  "corrected_goal_time": null,
+  "note": "start 245 closeup intro; live goal 251; end 255 replay angle"
+ },
+ {
+  "goal": 165,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "live goal 265"
+ },
+ {
+  "goal": 166,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "live goal 280"
+ },
+ {
+  "goal": 167,
+  "start_verdict": "celebration",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start 285 prev celeb; live FK goal 291"
+ },
+ {
+  "goal": 168,
+  "start_verdict": "celebration",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start 295 prev celeb; live FK goal 301"
+ },
+ {
+  "goal": 169,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "live goal 318"
+ },
+ {
+  "goal": 170,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "live_play",
+  "corrected_goal_time": null,
+  "note": "live goal 334; end 338 next match"
+ },
+ {
+  "goal": 171,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "live goal 346"
+ },
+ {
+  "goal": 172,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "live goal 363"
+ },
+ {
+  "goal": 173,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "live goal 101"
+ },
+ {
+  "goal": 174,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "other",
+  "corrected_goal_time": null,
+  "note": "live goal 273; end 277 blur transition"
+ },
+ {
+  "goal": 175,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "live goal 405"
+ },
+ {
+  "goal": 176,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "live goal 425"
+ },
+ {
+  "goal": 177,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "live_play",
+  "corrected_goal_time": null,
+  "note": "live goal 446; end 450 next FK setup"
+ },
+ {
+  "goal": 178,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "live FK goal 456"
+ },
+ {
+  "goal": 179,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "replay",
+  "corrected_goal_time": null,
+  "note": "live goal 478; end 482 replay close"
+ },
+ {
+  "goal": 180,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "live goal 290"
+ },
+ {
+  "goal": 181,
+  "start_verdict": "celebration",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start 481 prev celeb; live goal 487"
+ },
+ {
+  "goal": 182,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "live goal 502-503"
+ },
+ {
+  "goal": 183,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "replay",
+  "corrected_goal_time": null,
+  "note": "live goal 216; end 220 replay angle"
+ },
+ {
+  "goal": 184,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "replay",
+  "corrected_goal_time": null,
+  "note": "live goal 232; end 236 behind-net replay"
+ },
+ {
+  "goal": 185,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "replay",
+  "corrected_goal_time": null,
+  "note": "live goal 516; end 520 replay angle"
+ },
+ {
+  "goal": 186,
+  "start_verdict": "other",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start 525 closeup; live goal 531"
+ },
+ {
+  "goal": 187,
+  "start_verdict": "other",
+  "goal_verdict": "live",
+  "end_verdict": "live_play",
+  "corrected_goal_time": null,
+  "note": "start 538 closeup; live FK goal 544; end 548 next match"
+ },
+ {
+  "goal": 188,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "live goal 554"
+ },
+ {
+  "goal": 189,
+  "start_verdict": "celebration",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start 560 prev celeb; live goal 566"
+ },
+ {
+  "goal": 190,
+  "start_verdict": "celebration",
+  "goal_verdict": "replay",
+  "end_verdict": "celebration",
+  "corrected_goal_time": 53,
+  "note": "wide sheet: live goal ~53, celeb 54-62, replay 63-68 at calibrated 68"
+ },
+ {
+  "goal": 191,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "live_play",
+  "corrected_goal_time": null,
+  "note": "live FK goal 591; end 595 next match"
+ },
+ {
+  "goal": 192,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "live goal 602"
+ },
+ {
+  "goal": 193,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "live goal 615"
+ },
+ {
+  "goal": 194,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "live_play",
+  "corrected_goal_time": null,
+  "note": "live goal 630; end 634 next match"
+ },
+ {
+  "goal": 195,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "live goal 84"
+ },
+ {
+  "goal": 196,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "live goal 251"
+ },
+ {
+  "goal": 197,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "live penalty goal 5806"
+ },
+ {
+  "goal": 198,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "live goal 676"
+ },
+ {
+  "goal": 199,
+  "start_verdict": "other",
+  "goal_verdict": "live",
+  "end_verdict": "live_play",
+  "corrected_goal_time": null,
+  "note": "start 681 closeup; live penalty goal 687; end 691 next match"
+ },
+ {
+  "goal": 200,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "live_play",
+  "corrected_goal_time": null,
+  "note": "live goal 697; end 701 next build"
+ }
+]

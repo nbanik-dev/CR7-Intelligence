@@ -292,7 +292,18 @@ export default function App() {
       else setScan({ status: "running", t });
     }, 100);
   }
-  function ytCommand(func) { const pl = ytPlayerRef.current; try { if (pl?.[func]) { pl[func](); return; } } catch {} const f = document.getElementById("goal-youtube-player"); f?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args: [] }), "*"); }
+  function ytCommand(func) { const pl = ytPlayerRef.current; try { pl?.[func]?.(); } catch {} try { const f = document.getElementById("goal-youtube-player"); f?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args: [] }), "*"); } catch {} }
+  // Auto-stop enforcer (boss/browser QA 18 Dec: guide hit 10s done but the
+  // underlying YouTube kept playing). One pauseVideo call is not reliable
+  // (buffering/iOS), so while scan is done, re-pause every 200ms for 5s.
+  useEffect(() => {
+    if (scan.status !== "done" || !embedOn) return;
+    ytCommand("pauseVideo");
+    let n = 0;
+    const iv = setInterval(() => { ytCommand("pauseVideo"); if (++n >= 25) clearInterval(iv); }, 200);
+    return () => clearInterval(iv);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scan.status, embedOn, embedNonce, selectedId]);
   function pauseScan() { stopScanTimer(); setScan(v => ({ status: "paused", t: v.t })); ytCommand("pauseVideo"); }
   function resumeScan() { if (!embedOn) setEmbedOn(true); else ytCommand("playVideo"); }
   function replayGoal() {
@@ -477,13 +488,13 @@ export default function App() {
       if (cur >= seg.start - 0.5 && cur <= seg.start + 3) { scanRef.current.entered = true; setSeekGate(false); }
       // Segment finished: pause + done. NEVER seek back to start here —
       // that made the clip auto-replay (boss: video on korle replay theke shuru).
-      if (scanRef.current.entered && cur >= seg.end - 0.15 && (state === 1 || advancing)) { try { player.pauseVideo(); } catch {} stopScanTimer(); setScan({ status: "done", t: scanDuration(seg) }); setNotice("Goal clip finished — tap REPLAY GOAL to watch again."); return; }
+      if (scanRef.current.entered && cur >= seg.end - 0.15 && (state === 1 || advancing)) { try { if (cur > seg.end + 1) player.seekTo(seg.end - 0.1, true); player.pauseVideo(); } catch {} ytCommand("pauseVideo"); stopScanTimer(); setScan({ status: "done", t: scanDuration(seg) }); setNotice("Goal clip finished — tap REPLAY GOAL to watch again."); return; }
       if (!scanRef.current.entered && (state === 1 || state === 3 || state === 5 || state === -1 || advancing) && (cur < seg.start - 0.5 || cur > seg.start + 3)) { const now = Date.now(); if (now - (scanRef.current.lastSeek || 0) > 1200) { scanRef.current.lastSeek = now; try { player.seekTo(seg.start, true); } catch {} } return; }
       if (state !== 1 && !advancing) return; const t = scanTAt(cur, seg);
       if (t >= siuuAt(seg) && !scanRef.current.celebrated) { scanRef.current.celebrated = true; setSiuuu(true); setTimeout(() => setSiuuu(false), 2600); }
       setScan({ status: "running", t }); } catch {} };
     scanRef.current.sync = syncFromPlayer;
-    const init = () => { if (window.YT?.Player && document.getElementById("goal-youtube-player")) player = ytPlayerRef.current = new window.YT.Player("goal-youtube-player", { videoId: youtubeId(selected?.videoUrl), playerVars: { playsinline: 1, rel: 0, modestbranding: 1, iv_load_policy: 3, autoplay: 1, start: seg.start, end: seg.end }, events: { onReady: e => { try { setSeekGate(true); scanRef.current.entered = false; scanRef.current.lastSeek = 0; e.target.loadVideoById({ videoId: youtubeId(selected?.videoUrl), startSeconds: seg.start, endSeconds: seg.end }); e.target.playVideo(); [700, 1800].forEach(ms => setTimeout(() => { try { if (scanRef.current.entered) return; const cur = e.target.getCurrentTime?.(); if (cur != null && (cur < seg.start - 0.5 || cur > seg.start + 3)) { e.target.seekTo(seg.start, true); e.target.playVideo(); } } catch {} }, ms)); } catch {} stopScanTimer(); scanRef.current.timer = setInterval(syncFromPlayer, 100); }, onStateChange: e => {
+    const init = () => { if (window.YT?.Player && document.getElementById("goal-youtube-player")) player = ytPlayerRef.current = new window.YT.Player("goal-youtube-player", { videoId: youtubeId(selected?.videoUrl), playerVars: { playsinline: 1, rel: 0, modestbranding: 1, iv_load_policy: 3, autoplay: 1, start: seg.start, end: seg.end, origin: window.location.origin }, events: { onReady: e => { try { setSeekGate(true); scanRef.current.entered = false; scanRef.current.lastSeek = 0; e.target.loadVideoById({ videoId: youtubeId(selected?.videoUrl), startSeconds: seg.start, endSeconds: seg.end }); e.target.playVideo(); [700, 1800].forEach(ms => setTimeout(() => { try { if (scanRef.current.entered) return; const cur = e.target.getCurrentTime?.(); if (cur != null && (cur < seg.start - 0.5 || cur > seg.start + 3)) { e.target.seekTo(seg.start, true); e.target.playVideo(); } } catch {} }, ms)); } catch {} stopScanTimer(); scanRef.current.timer = setInterval(syncFromPlayer, 100); }, onStateChange: e => {
       if (e.data === 1) { syncFromPlayer(); if (!scanRef.current.timer) scanRef.current.timer = setInterval(syncFromPlayer, 100); }
       if (e.data === 2) { try { const cur = player?.getCurrentTime?.(); if (cur != null) setScan(v => v.status === "done" ? v : { status: "paused", t: scanTAt(cur, seg) }); } catch {} }
       if (e.data === 0) { stopScanTimer(); setScan({ status: "done", t: scanDuration(seg) }); setNotice("Goal clip finished — tap REPLAY GOAL to watch again."); } }, onError: () => { stopScanTimer(); setEmbedBlocked(true); setEmbedOn(false); } } }); };

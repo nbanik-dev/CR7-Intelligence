@@ -1,0 +1,802 @@
+[
+ {
+  "goal": 701,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 702,
+  "start_verdict": "prev_goal",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start prev_goal, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 703,
+  "start_verdict": "prev_goal",
+  "goal_verdict": "live",
+  "end_verdict": "replay",
+  "corrected_goal_time": null,
+  "note": "start prev_goal, goal live at calibrated time, end replay; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 704,
+  "start_verdict": "prev_goal",
+  "goal_verdict": "live",
+  "end_verdict": "replay",
+  "corrected_goal_time": null,
+  "note": "start prev_goal, goal live at calibrated time, end replay; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 705,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "replay",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end replay; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 706,
+  "start_verdict": "prev_goal",
+  "goal_verdict": "live",
+  "end_verdict": "live_play",
+  "corrected_goal_time": null,
+  "note": "start prev_goal, goal live at calibrated time, end live_play; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 707,
+  "start_verdict": "other",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start other, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 708,
+  "start_verdict": "other",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start other, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 709,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 710,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 711,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 712,
+  "start_verdict": "replay",
+  "goal_verdict": "live",
+  "end_verdict": "replay",
+  "corrected_goal_time": null,
+  "note": "start replay, goal live at calibrated time, end replay; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 713,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 714,
+  "start_verdict": "other",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start other, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 715,
+  "start_verdict": "prev_goal",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start prev_goal, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 716,
+  "start_verdict": "other",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start other, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 717,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 718,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 719,
+  "start_verdict": "replay",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start replay, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 720,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 721,
+  "start_verdict": "other",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start other, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 722,
+  "start_verdict": "other",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start other, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 723,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 724,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 725,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 726,
+  "start_verdict": "other",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start other, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 727,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 728,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 729,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 730,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "live_play",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end live_play; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 731,
+  "start_verdict": "other",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start other, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 732,
+  "start_verdict": "other",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start other, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 733,
+  "start_verdict": "other",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start other, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 734,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 735,
+  "start_verdict": "other",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start other, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 736,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 737,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "replay",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end replay; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 738,
+  "start_verdict": "prev_goal",
+  "goal_verdict": "live",
+  "end_verdict": "replay",
+  "corrected_goal_time": null,
+  "note": "start prev_goal, goal live at calibrated time, end replay; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 739,
+  "start_verdict": "prev_goal",
+  "goal_verdict": "live",
+  "end_verdict": "live_play",
+  "corrected_goal_time": null,
+  "note": "start prev_goal, goal live at calibrated time, end live_play; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 740,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 741,
+  "start_verdict": "other",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start other, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 742,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 743,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 744,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 745,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 746,
+  "start_verdict": "prev_goal",
+  "goal_verdict": "replay",
+  "end_verdict": "replay",
+  "corrected_goal_time": 939.5,
+  "note": "goal940.5 close replay header; live goal939.5 wide sheet35/6"
+ },
+ {
+  "goal": 747,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 748,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 749,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "replay",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end replay; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 750,
+  "start_verdict": "prev_goal",
+  "goal_verdict": "live",
+  "end_verdict": "replay",
+  "corrected_goal_time": null,
+  "note": "start prev_goal, goal live at calibrated time, end replay; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 751,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 752,
+  "start_verdict": "other",
+  "goal_verdict": "live",
+  "end_verdict": "replay",
+  "corrected_goal_time": null,
+  "note": "start other, goal live at calibrated time, end replay; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 753,
+  "start_verdict": "other",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start other, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 754,
+  "start_verdict": "prev_goal",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start prev_goal, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 755,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 756,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 757,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 758,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 759,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 760,
+  "start_verdict": "other",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start other, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 761,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 762,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 763,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 764,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "replay",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end replay; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 765,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "replay",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end replay; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 766,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 767,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 768,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 769,
+  "start_verdict": "other",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start other, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 770,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 771,
+  "start_verdict": "prev_goal",
+  "goal_verdict": "live",
+  "end_verdict": "replay",
+  "corrected_goal_time": null,
+  "note": "start prev_goal, goal live at calibrated time, end replay; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 772,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 773,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 774,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "replay",
+  "end_verdict": "celebration",
+  "corrected_goal_time": 240.5,
+  "note": "goal242.5 replay; live penalty goal240.5 wide sheet35/6"
+ },
+ {
+  "goal": 775,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 776,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 777,
+  "start_verdict": "other",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start other, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 778,
+  "start_verdict": "prev_goal",
+  "goal_verdict": "live",
+  "end_verdict": "live_play",
+  "corrected_goal_time": null,
+  "note": "start prev_goal, goal live at calibrated time, end live_play; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 779,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "replay",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end replay; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 780,
+  "start_verdict": "replay",
+  "goal_verdict": "replay",
+  "end_verdict": "replay",
+  "corrected_goal_time": null,
+  "note": "goal963.5 inset replay; wide35/6 shows no live for this goal (live957.5 prev), corrected null"
+ },
+ {
+  "goal": 781,
+  "start_verdict": "replay",
+  "goal_verdict": "replay",
+  "end_verdict": "live_play",
+  "corrected_goal_time": null,
+  "note": "goal979.5 inset replay; wide35/6 no live for this goal, corrected null"
+ },
+ {
+  "goal": 782,
+  "start_verdict": "replay",
+  "goal_verdict": "live",
+  "end_verdict": "live_play",
+  "corrected_goal_time": null,
+  "note": "start replay, goal live at calibrated time, end live_play; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 783,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "replay",
+  "end_verdict": "replay",
+  "corrected_goal_time": 993.5,
+  "note": "goal999.5 inset replay; live 2nd France penalty993.5 wide sheet35/6"
+ },
+ {
+  "goal": 784,
+  "start_verdict": "replay",
+  "goal_verdict": "replay",
+  "end_verdict": "replay",
+  "corrected_goal_time": null,
+  "note": "goal998.5 inset replay; wide35/6 no live for this goal, corrected null"
+ },
+ {
+  "goal": 785,
+  "start_verdict": "replay",
+  "goal_verdict": "replay",
+  "end_verdict": "replay",
+  "corrected_goal_time": null,
+  "note": "goal1004.5 inset replay; wide35/6 no live for this goal, corrected null"
+ },
+ {
+  "goal": 786,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 787,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 788,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 789,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "live_play",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end live_play; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 790,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 791,
+  "start_verdict": "replay",
+  "goal_verdict": "replay",
+  "end_verdict": "replay",
+  "corrected_goal_time": null,
+  "note": "goal1014.5 grey-vignette replay; wide35/6 no live for this goal, corrected null"
+ },
+ {
+  "goal": 792,
+  "start_verdict": "replay",
+  "goal_verdict": "live",
+  "end_verdict": "live_play",
+  "corrected_goal_time": null,
+  "note": "start replay, goal live at calibrated time, end live_play; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 793,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "replay",
+  "end_verdict": "live_play",
+  "corrected_goal_time": 1030.5,
+  "note": "goal1032.5 behind-goal replay; live goal1030.5 wide sheet35/6"
+ },
+ {
+  "goal": 794,
+  "start_verdict": "other",
+  "goal_verdict": "live",
+  "end_verdict": "live_play",
+  "corrected_goal_time": null,
+  "note": "start other, goal live at calibrated time, end live_play; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 795,
+  "start_verdict": "prev_goal",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start prev_goal, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 796,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 797,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 798,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 799,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ },
+ {
+  "goal": 800,
+  "start_verdict": "live_attempt",
+  "goal_verdict": "live",
+  "end_verdict": "celebration",
+  "corrected_goal_time": null,
+  "note": "start live_attempt, goal live at calibrated time, end celebration; segment goal-6..goal+4 clamped, 1fps sheet read"
+ }
+]

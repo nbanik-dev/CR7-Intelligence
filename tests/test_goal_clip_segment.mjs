@@ -7,9 +7,9 @@ for (const r of rows) { const vid = r.video_url.match(/[?&]v=([\w-]+)/)[1]; cons
 Object.values(startsByVideo).forEach(a => a.sort((x,y)=>x-y));
 const clipFor = r => { const vid=r.video_url.match(/[?&]v=([\w-]+)/)[1]; const ts=Number((r.video_url.match(/[?&]t=(\d+)/)||[])[1]||0); const next=startsByVideo[vid].find(x=>x>ts); return {clip: next?Math.max(4,Math.min(16,next-ts-1)):16, next}; };
 let ok=0, overlaps=0, shortened=0;
-for (const r of rows) { const {clip,next}=clipFor(r); if(clip<15) shortened++; const e=youtubeEmbed(r.video_url,clip), seg=goalSegment(r.video_url,clip);
-  if(e.includes(`start=${Math.floor(seg.start)}`)&&e.includes(`end=${Math.ceil(seg.end)}`)&&(seg.handChecked || (seg.end-seg.goalAt===Math.max(4,Math.min(12,clip)) && seg.start===Math.max(0,seg.goalAt-4) && seg.estimated)) && seg.goalTime>seg.start && seg.goalTime<seg.end) ok++;
-  if(next && seg.end>=next) overlaps++; }
+for (const r of rows) { const {clip,next}=clipFor(r); if(clip<15) shortened++; const e=youtubeEmbed(r.video_url,clip,0,r.goal_number), seg=goalSegment(r.video_url,clip,r.goal_number);
+  if(e.includes(`start=${Math.floor(seg.start)}`)&&e.includes(`end=${Math.ceil(seg.end)}`)&&seg.calibrated && seg.goalTime>seg.start && seg.goalTime<seg.end) ok++;
+  const segNext = goalSegment(r.video_url,clip,r.goal_number+1); if(segNext && seg.videoId===segNext.videoId && seg.end>segNext.start+0.01) overlaps++; }
 console.log(`shortened before next goal: ${shortened}, overlaps: ${overlaps}`);
 if(overlaps) process.exit(1);
 const iconic = rows.filter(r => r.iconic);
@@ -33,5 +33,5 @@ console.log("iconic35",seg35,"scanT at goal",scanTAt(seg35.goalTime,seg35).toFix
 if (!app.includes("setSeekGate(true)")) throw new Error("seek gate missing");
 if (!app.includes("cur <= seg.start + 3")) throw new Error("exact segment entry window missing");
 const seg991 = goalSegment("https://www.youtube.com/watch?v=ziCibhCGvfk&t=1084s", 16, 991);
-if (!(seg991.start===1066.5 && seg991.goalTime===1072.5 && seg991.end===1076.5)) throw new Error("991 live segment wrong "+JSON.stringify(seg991));
+if (!(seg991.start===1066.5 && seg991.goalTime===1072.5 && seg991.end===1075.5)) throw new Error("991 live segment wrong "+JSON.stringify(seg991));
 console.log("replay: fresh remount + seek gate, 991 live segment", seg991);

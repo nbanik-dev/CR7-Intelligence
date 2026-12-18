@@ -7,6 +7,7 @@ if (!app.includes("let lastCur = null")) throw new Error("paused video can start
 if (app.includes("seg.goalAt + 9")) throw new Error("SIUU trigger outside short segments");
 if (!app.includes("scanRef.current.sync")) throw new Error("replay does not restart sync");
 if (!app.includes("scanPhaseAt(t, segment)")) throw new Error("tactics not on shared phase clock");
+if (!app.includes("Auto-stop enforcer")) throw new Error("segment-end pause enforcer missing (video kept playing after guide done)");
 const starts={}; for(const r of rows){const vid=r.video_url.match(/[?&]v=([\w-]+)/)[1];const ts=Number((r.video_url.match(/[?&]t=(\d+)/)||[])[1]||0);(starts[vid]||=[]).push(ts);}
 Object.values(starts).forEach(a=>a.sort((x,y)=>x-y));
 const clipFor=r=>{const vid=r.video_url.match(/[?&]v=([\w-]+)/)[1];const ts=Number((r.video_url.match(/[?&]t=(\d+)/)||[])[1]||0);const next=starts[vid].find(x=>x>ts);return next?Math.max(4,Math.min(16,next-ts-1)):16;};
@@ -23,6 +24,7 @@ for(const r of rows){
   }
   if(JSON.stringify(phases)!==JSON.stringify(order)) throw new Error(`#${r.goal_number} phases ${phases}`);
   if(siuuCur===null || siuuCur>seg.end) throw new Error(`#${r.goal_number} SIUU outside segment`);
+  if(siuuPlayerTime(seg) <= seg.goalTime) throw new Error(`#${r.goal_number} SIUU not after goal (celebration)`);
   if(Math.abs(siuuCur-siuuPlayerTime(seg))>0.11) throw new Error(`#${r.goal_number} SIUU offset`);
   if(scanTAt(seg.start,seg)!==0) throw new Error(`#${r.goal_number} replay not at 0`);
   if(!youtubeEmbed(calibratedVideoUrl(r.goal_number,r.video_url),clipFor(r),0,r.goal_number).includes(`end=${Math.ceil(seg.end)}`)) throw new Error(`#${r.goal_number} embed end`);

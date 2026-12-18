@@ -17,3 +17,17 @@ verify + scan sync restart. CR7 SHIRT label clarified. Iconic->Goal Lab
 select shows only 60 iconic (+SHOW ALL 991 button).
 Build pass, live sync + segment tests pass. Pushed to GitHub main via
 connector snapshot (boss allowed) to trigger Vercel deploy.
+
+## Live-vs-replay audit 18 Dec 2026 (boss order)
+991/991 goal videos frame-checked again (1fps sheets goal-8..goal+6, segment
+start/goal/end judged live vs replay). Counts: start live_attempt 555,
+celebration 149, prev_goal 116, other 101, replay 63, crowd 7; goal live 966,
+replay 25; end celebration 633, replay 186, live_play 116, other 56.
+19 replay goals corrected to live goal_time in src/calibrationData.js
+(190,231,302,443,533,534,579,583,655,684,746,774,783,793,814,829,838,859,901)
+plus timing fixes 307,502 and #991 live 1072.5. Unresolved 6 with no live
+footage in source: 482,780,781,784,785,791 (need alternate video).
+Segment rule changed: start at attempt clip start (source_t, 2.5-6s buildup),
+end goal+3 celebration; SIUU at celebration phase after goal; segment-end
+pause enforcer re-pauses YouTube until stopped. Per-goal verdicts:
+live-audit-*.json in this folder.

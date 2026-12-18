@@ -1,0 +1,802 @@
+[
+  {
+    "goal": 1,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "replay",
+    "corrected_goal_time": null,
+    "note": "start0 live,goal5-6 live,end9 replay tackle"
+  },
+  {
+    "goal": 2,
+    "start_verdict": "prev_goal",
+    "goal_verdict": "live",
+    "end_verdict": "replay",
+    "corrected_goal_time": null,
+    "note": "start12 prev replay,goal18-19 live,end22 replay"
+  },
+  {
+    "goal": 3,
+    "start_verdict": "prev_goal",
+    "goal_verdict": "live",
+    "end_verdict": "live_play",
+    "corrected_goal_time": null,
+    "note": "end32 next attack"
+  },
+  {
+    "goal": 4,
+    "start_verdict": "prev_goal",
+    "goal_verdict": "live",
+    "end_verdict": "replay",
+    "corrected_goal_time": null,
+    "note": "start prev_goal, goal live at calibrated time, end replay"
+  },
+  {
+    "goal": 5,
+    "start_verdict": "prev_goal",
+    "goal_verdict": "live",
+    "end_verdict": "replay",
+    "corrected_goal_time": null,
+    "note": "start prev_goal, goal live at calibrated time, end replay"
+  },
+  {
+    "goal": 6,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start live_attempt, goal live at calibrated time, end celebration"
+  },
+  {
+    "goal": 7,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start live_attempt, goal live at calibrated time, end celebration"
+  },
+  {
+    "goal": 8,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start live_attempt, goal live at calibrated time, end celebration"
+  },
+  {
+    "goal": 9,
+    "start_verdict": "prev_goal",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start91 prev replay"
+  },
+  {
+    "goal": 10,
+    "start_verdict": "prev_goal",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start108 prev net replay"
+  },
+  {
+    "goal": 11,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "other",
+    "corrected_goal_time": null,
+    "note": "end144 crowd/manager"
+  },
+  {
+    "goal": 12,
+    "start_verdict": "celebration",
+    "goal_verdict": "live",
+    "end_verdict": "live_play",
+    "corrected_goal_time": null,
+    "note": "start0 celeb intro,end8 next attack"
+  },
+  {
+    "goal": 13,
+    "start_verdict": "prev_goal",
+    "goal_verdict": "live",
+    "end_verdict": "replay",
+    "corrected_goal_time": null,
+    "note": "start prev_goal, goal live at calibrated time, end replay"
+  },
+  {
+    "goal": 14,
+    "start_verdict": "prev_goal",
+    "goal_verdict": "live",
+    "end_verdict": "live_play",
+    "corrected_goal_time": null,
+    "note": "start prev_goal, goal live at calibrated time, end live_play"
+  },
+  {
+    "goal": 15,
+    "start_verdict": "prev_goal",
+    "goal_verdict": "live",
+    "end_verdict": "replay",
+    "corrected_goal_time": null,
+    "note": "start prev_goal, goal live at calibrated time, end replay"
+  },
+  {
+    "goal": 16,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start live_attempt, goal live at calibrated time, end celebration"
+  },
+  {
+    "goal": 17,
+    "start_verdict": "prev_goal",
+    "goal_verdict": "live",
+    "end_verdict": "live_play",
+    "corrected_goal_time": null,
+    "note": "start prev_goal, goal live at calibrated time, end live_play"
+  },
+  {
+    "goal": 18,
+    "start_verdict": "prev_goal",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start prev_goal, goal live at calibrated time, end celebration"
+  },
+  {
+    "goal": 19,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "replay",
+    "corrected_goal_time": null,
+    "note": "end175 replay run"
+  },
+  {
+    "goal": 20,
+    "start_verdict": "prev_goal",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start183 prev net replay"
+  },
+  {
+    "goal": 21,
+    "start_verdict": "prev_goal",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start199 prev net replay"
+  },
+  {
+    "goal": 22,
+    "start_verdict": "prev_goal",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start217 prev replay"
+  },
+  {
+    "goal": 23,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start live_attempt, goal live at calibrated time, end celebration"
+  },
+  {
+    "goal": 24,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "replay",
+    "corrected_goal_time": null,
+    "note": "end282 replay overlay"
+  },
+  {
+    "goal": 25,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start live_attempt, goal live at calibrated time, end celebration"
+  },
+  {
+    "goal": 26,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start live_attempt, goal live at calibrated time, end celebration"
+  },
+  {
+    "goal": 27,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start live_attempt, goal live at calibrated time, end celebration"
+  },
+  {
+    "goal": 28,
+    "start_verdict": "prev_goal",
+    "goal_verdict": "live",
+    "end_verdict": "replay",
+    "corrected_goal_time": null,
+    "note": "start prev_goal, goal live at calibrated time, end replay"
+  },
+  {
+    "goal": 29,
+    "start_verdict": "prev_goal",
+    "goal_verdict": "live",
+    "end_verdict": "replay",
+    "corrected_goal_time": null,
+    "note": "start prev_goal, goal live at calibrated time, end replay"
+  },
+  {
+    "goal": 30,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start live_attempt, goal live at calibrated time, end celebration"
+  },
+  {
+    "goal": 31,
+    "start_verdict": "prev_goal",
+    "goal_verdict": "live",
+    "end_verdict": "other",
+    "corrected_goal_time": null,
+    "note": "start384 prev celeb,end394 dejected opp"
+  },
+  {
+    "goal": 32,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "FK setup back"
+  },
+  {
+    "goal": 33,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start live_attempt, goal live at calibrated time, end celebration"
+  },
+  {
+    "goal": 34,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start live_attempt, goal live at calibrated time, end celebration"
+  },
+  {
+    "goal": 35,
+    "start_verdict": "prev_goal",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start prev_goal, goal live at calibrated time, end celebration"
+  },
+  {
+    "goal": 36,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start live_attempt, goal live at calibrated time, end celebration"
+  },
+  {
+    "goal": 37,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start live_attempt, goal live at calibrated time, end celebration"
+  },
+  {
+    "goal": 38,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start live_attempt, goal live at calibrated time, end celebration"
+  },
+  {
+    "goal": 39,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start live_attempt, goal live at calibrated time, end celebration"
+  },
+  {
+    "goal": 40,
+    "start_verdict": "prev_goal",
+    "goal_verdict": "live",
+    "end_verdict": "live_play",
+    "corrected_goal_time": null,
+    "note": "start prev_goal, goal live at calibrated time, end live_play"
+  },
+  {
+    "goal": 41,
+    "start_verdict": "prev_goal",
+    "goal_verdict": "live",
+    "end_verdict": "replay",
+    "corrected_goal_time": null,
+    "note": "start prev_goal, goal live at calibrated time, end replay"
+  },
+  {
+    "goal": 42,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start live_attempt, goal live at calibrated time, end celebration"
+  },
+  {
+    "goal": 43,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start live_attempt, goal live at calibrated time, end celebration"
+  },
+  {
+    "goal": 44,
+    "start_verdict": "prev_goal",
+    "goal_verdict": "live",
+    "end_verdict": "live_play",
+    "corrected_goal_time": null,
+    "note": "start prev_goal, goal live at calibrated time, end live_play"
+  },
+  {
+    "goal": 45,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start live_attempt, goal live at calibrated time, end celebration"
+  },
+  {
+    "goal": 46,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start live_attempt, goal live at calibrated time, end celebration"
+  },
+  {
+    "goal": 47,
+    "start_verdict": "prev_goal",
+    "goal_verdict": "live",
+    "end_verdict": "replay",
+    "corrected_goal_time": null,
+    "note": "start prev_goal, goal live at calibrated time, end replay"
+  },
+  {
+    "goal": 48,
+    "start_verdict": "prev_goal",
+    "goal_verdict": "live",
+    "end_verdict": "replay",
+    "corrected_goal_time": null,
+    "note": "start prev_goal, goal live at calibrated time, end replay"
+  },
+  {
+    "goal": 49,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start live_attempt, goal live at calibrated time, end celebration"
+  },
+  {
+    "goal": 50,
+    "start_verdict": "prev_goal",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start681 prev celeb"
+  },
+  {
+    "goal": 51,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "replay",
+    "corrected_goal_time": null,
+    "note": "start live_attempt, goal live at calibrated time, end replay"
+  },
+  {
+    "goal": 52,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start live_attempt, goal live at calibrated time, end celebration"
+  },
+  {
+    "goal": 53,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start live_attempt, goal live at calibrated time, end celebration"
+  },
+  {
+    "goal": 54,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start live_attempt, goal live at calibrated time, end celebration"
+  },
+  {
+    "goal": 55,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "end801 wide arm up"
+  },
+  {
+    "goal": 56,
+    "start_verdict": "prev_goal",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start808 prev celeb"
+  },
+  {
+    "goal": 57,
+    "start_verdict": "prev_goal",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start820 prev replay"
+  },
+  {
+    "goal": 58,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "replay",
+    "corrected_goal_time": null,
+    "note": "end846 replay"
+  },
+  {
+    "goal": 59,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start live_attempt, goal live at calibrated time, end celebration"
+  },
+  {
+    "goal": 60,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start live_attempt, goal live at calibrated time, end celebration"
+  },
+  {
+    "goal": 61,
+    "start_verdict": "prev_goal",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start prev_goal, goal live at calibrated time, end celebration"
+  },
+  {
+    "goal": 62,
+    "start_verdict": "prev_goal",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start prev_goal, goal live at calibrated time, end celebration"
+  },
+  {
+    "goal": 63,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start live_attempt, goal live at calibrated time, end celebration"
+  },
+  {
+    "goal": 64,
+    "start_verdict": "prev_goal",
+    "goal_verdict": "live",
+    "end_verdict": "other",
+    "corrected_goal_time": null,
+    "note": "end972 next setup"
+  },
+  {
+    "goal": 65,
+    "start_verdict": "prev_goal",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start969 prev attack/celeb"
+  },
+  {
+    "goal": 66,
+    "start_verdict": "prev_goal",
+    "goal_verdict": "live",
+    "end_verdict": "replay",
+    "corrected_goal_time": null,
+    "note": "start prev_goal, goal live at calibrated time, end replay"
+  },
+  {
+    "goal": 67,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "replay",
+    "corrected_goal_time": null,
+    "note": "start live_attempt, goal live at calibrated time, end replay"
+  },
+  {
+    "goal": 68,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start live_attempt, goal live at calibrated time, end celebration"
+  },
+  {
+    "goal": 69,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start live_attempt, goal live at calibrated time, end celebration"
+  },
+  {
+    "goal": 70,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start live_attempt, goal live at calibrated time, end celebration"
+  },
+  {
+    "goal": 71,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start live_attempt, goal live at calibrated time, end celebration"
+  },
+  {
+    "goal": 72,
+    "start_verdict": "prev_goal",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start1082 prev replay"
+  },
+  {
+    "goal": 73,
+    "start_verdict": "prev_goal",
+    "goal_verdict": "live",
+    "end_verdict": "replay",
+    "corrected_goal_time": null,
+    "note": "start prev_goal, goal live at calibrated time, end replay"
+  },
+  {
+    "goal": 74,
+    "start_verdict": "prev_goal",
+    "goal_verdict": "live",
+    "end_verdict": "replay",
+    "corrected_goal_time": null,
+    "note": "start prev_goal, goal live at calibrated time, end replay"
+  },
+  {
+    "goal": 75,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start live_attempt, goal live at calibrated time, end celebration"
+  },
+  {
+    "goal": 76,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "other",
+    "corrected_goal_time": null,
+    "note": "end1122 manager"
+  },
+  {
+    "goal": 77,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start live_attempt, goal live at calibrated time, end celebration"
+  },
+  {
+    "goal": 78,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start live_attempt, goal live at calibrated time, end celebration"
+  },
+  {
+    "goal": 79,
+    "start_verdict": "prev_goal",
+    "goal_verdict": "live",
+    "end_verdict": "replay",
+    "corrected_goal_time": null,
+    "note": "start prev_goal, goal live at calibrated time, end replay"
+  },
+  {
+    "goal": 80,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start live_attempt, goal live at calibrated time, end celebration"
+  },
+  {
+    "goal": 81,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "FK setup"
+  },
+  {
+    "goal": 82,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start live_attempt, goal live at calibrated time, end celebration"
+  },
+  {
+    "goal": 83,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start live_attempt, goal live at calibrated time, end celebration"
+  },
+  {
+    "goal": 84,
+    "start_verdict": "prev_goal",
+    "goal_verdict": "live",
+    "end_verdict": "other",
+    "corrected_goal_time": null,
+    "note": "end1261 crowd"
+  },
+  {
+    "goal": 85,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start live_attempt, goal live at calibrated time, end celebration"
+  },
+  {
+    "goal": 86,
+    "start_verdict": "prev_goal",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start prev_goal, goal live at calibrated time, end celebration"
+  },
+  {
+    "goal": 87,
+    "start_verdict": "prev_goal",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start prev_goal, goal live at calibrated time, end celebration"
+  },
+  {
+    "goal": 88,
+    "start_verdict": "prev_goal",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start prev_goal, goal live at calibrated time, end celebration"
+  },
+  {
+    "goal": 89,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start live_attempt, goal live at calibrated time, end celebration"
+  },
+  {
+    "goal": 90,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start live_attempt, goal live at calibrated time, end celebration"
+  },
+  {
+    "goal": 91,
+    "start_verdict": "prev_goal",
+    "goal_verdict": "live",
+    "end_verdict": "other",
+    "corrected_goal_time": null,
+    "note": "end1431 manager"
+  },
+  {
+    "goal": 92,
+    "start_verdict": "prev_goal",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start prev_goal, goal live at calibrated time, end celebration"
+  },
+  {
+    "goal": 93,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start live_attempt, goal live at calibrated time, end celebration"
+  },
+  {
+    "goal": 94,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start live_attempt, goal live at calibrated time, end celebration"
+  },
+  {
+    "goal": 95,
+    "start_verdict": "prev_goal",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start prev_goal, goal live at calibrated time, end celebration"
+  },
+  {
+    "goal": 96,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start live_attempt, goal live at calibrated time, end celebration"
+  },
+  {
+    "goal": 97,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start live_attempt, goal live at calibrated time, end celebration"
+  },
+  {
+    "goal": 98,
+    "start_verdict": "prev_goal",
+    "goal_verdict": "live",
+    "end_verdict": "live_play",
+    "corrected_goal_time": null,
+    "note": "end1561 next attack"
+  },
+  {
+    "goal": 99,
+    "start_verdict": "prev_goal",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start prev_goal, goal live at calibrated time, end celebration"
+  },
+  {
+    "goal": 100,
+    "start_verdict": "live_attempt",
+    "goal_verdict": "live",
+    "end_verdict": "celebration",
+    "corrected_goal_time": null,
+    "note": "start live_attempt, goal live at calibrated time, end celebration"
+  }
+]
