@@ -1,38 +1,42 @@
 // Browser-side live detection.
-// Primary: YOLO11n (Ultralytics, AGPL-3.0) ONNX via onnxruntime-web,
-// WebGPU when available, WASM otherwise. Stronger person/ball boxes than
-// the old COCO-SSD lite model. Still a general COCO model: NOT
+// Primary: high-accuracy YOLO11 (Ultralytics, AGPL-3.0) ONNX via
+// onnxruntime-web WASM: YOLO11m on phone, YOLO11l on desktop (boss:
+// best model, accuracy first, slow is fine; x rejected: 220MB
+// download + tab-memory crash risk for +1.3 mAP over l). Still a general COCO model: NOT
 // football-trained, NOT CR7 identity recognition.
-// Fallback: TensorFlow.js COCO-SSD lite_mobilenet_v2 if YOLO fails to load.
+// Fallback chain: smaller YOLO11 -> TensorFlow.js COCO-SSD mobilenet_v2.
 let detectorPromise = null;
-// Phone-safe: iOS Safari tab crashes (memory jetsam) under YOLO11 ONNX
-// WebGPU/WASM at 640px auto-started on page entry. Phones/tablets use the
-// light COCO-SSD model; desktop keeps YOLO11n.
+// Crash-safe: iOS Safari tab crashed (memory jetsam) under full-rate
+// YOLO11 ONNX WebGPU + tensor leak. Fixes kept: WASM only, 1 thread,
+// tensor dispose, buffer reuse, throttled inference (slow is fine),
+// auto-stop on page leave (App.jsx). That makes the bigger s/m models
+// safe to run; interval is long so the tab never saturates.
 export const IS_PHONE = typeof navigator !== "undefined" && (
   /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
   (navigator.maxTouchPoints > 1 && Math.min(screen.width, screen.height) < 820));
-export const DETECT_INTERVAL_MS = IS_PHONE ? 400 : 150;
+export const DETECT_INTERVAL_MS = IS_PHONE ? 1200 : 600;
 
-const YOLO_URL = "https://huggingface.co/unileon-robotics/YOLO11-ONNX/resolve/main/dynamic/yolo11n.onnx";
+const YOLO_BASE = "https://huggingface.co/unileon-robotics/YOLO11-ONNX/resolve/main/dynamic/";
+const YOLO_CHAIN = IS_PHONE ? ["yolo11m", "yolo11s", "yolo11n"] : ["yolo11l", "yolo11m", "yolo11s", "yolo11n"];
 const SIZE = 640;
 const CLASSES = { 0: "person", 32: "sports ball" };
-const THRESH = { person: 0.35, "sports ball": 0.25 };
+const THRESH = { person: 0.30, "sports ball": 0.20 };
 
-async function loadYolo() {
+async function loadYolo(name) {
   const ort = await import("onnxruntime-web/webgpu");
   ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.2/dist/";
   ort.env.wasm.numThreads = 1;
   const providers = ["wasm"];
   const session = await Promise.race([
-    ort.InferenceSession.create(YOLO_URL, { executionProviders: providers, graphOptimizationLevel: "all" }),
-    new Promise((_, reject) => setTimeout(() => reject(new Error("yolo timeout")), 60000)),
+    ort.InferenceSession.create(YOLO_BASE + name + ".onnx", { executionProviders: providers, graphOptimizationLevel: "all" }),
+    new Promise((_, reject) => setTimeout(() => reject(new Error("yolo timeout")), 120000)),
   ]);
   const canvas = document.createElement("canvas");
   canvas.width = SIZE; canvas.height = SIZE;
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
   const input = new Float32Array(3 * SIZE * SIZE);
   return {
-    kind: "YOLO11n",
+    kind: name + " best accuracy",
     async detect(video) {
       const vw = video.videoWidth, vh = video.videoHeight;
       if (!vw || !vh) return [];
@@ -93,7 +97,7 @@ async function loadCoco() {
   const tf = await import("@tensorflow/tfjs");
   const cocoSsd = await import("@tensorflow-models/coco-ssd");
   const load = () => Promise.race([
-    cocoSsd.load({ base: "lite_mobilenet_v2" }),
+    cocoSsd.load({ base: "mobilenet_v2" }),
     new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 45000)),
   ]);
   try {
@@ -111,16 +115,17 @@ async function loadCoco() {
 export function loadBrowserDetector() {
   if (!detectorPromise) {
     detectorPromise = (async () => {
-      if (IS_PHONE) return loadCoco();
-      try { return await loadYolo(); }
-      catch { return loadCoco(); }
+      for (const name of YOLO_CHAIN) {
+        try { return await loadYolo(name); } catch { /* try smaller model */ }
+      }
+      return loadCoco();
     })();
     detectorPromise.catch(() => { detectorPromise = null; });
   }
   return detectorPromise;
 }
 
-const KEEP = { person: 0.35, "sports ball": 0.25 };
+const KEEP = { person: 0.30, "sports ball": 0.20 };
 
 export function filterDetections(raw) {
   return (raw || [])
