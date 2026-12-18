@@ -105,16 +105,17 @@ function PitchMap({ activeGoal, scan, localMode, liveBoxes = [], segment = null 
       {/* Lane starts where the play starts — corner/wing for headers, never midfield */}
       {showLanes && !localMode && <path d={scenario.label.startsWith('HEADER') ? `M655 38 Q690 115 612 182` : `M${keys[0][7]} ${keys[0][8]} Q${(keys[0][7]+685)/2} ${Math.min(keys[0][8],195)-40} 685 195`} fill="none" stroke="#e4c27e" strokeWidth="2.5" strokeDasharray="8 7" opacity=".9"/>}
       {!localMode && scenario.label.startsWith('HEADER') && <><circle cx="655" cy="38" r="7" fill="#e4c27e" stroke="#111" strokeWidth="2"/><text x="575" y="30" fill="#fff" fontSize="13" fontWeight="800" stroke="#062315" strokeWidth="3" paintOrder="stroke">CORNER / CROSS</text>{t < goalAtT && <path d={`M655 38 Q680 120 ${bx} ${by}`} fill="none" stroke="#fff" strokeWidth="2.5" strokeDasharray="6 5" opacity=".9"/>}</>}
-      {t >= contactAtT && <path d={`M${keys[2][7]} ${keys[2][8]} Q${(keys[2][7]+685)/2} ${Math.min(keys[2][8],by)-45} ${bx} ${by}`} fill="none" stroke="#fff" strokeWidth="3" opacity=".95"/>}
-      {localMode && liveBoxes.length ? liveBoxes.map((b,i)=><g key={i}><circle cx={30+b.cx*640} cy={30+b.cy*330} r={b.class==="ball"?6:11} fill={b.class==="ball"?"#fff":"#e6c47e"} stroke="#111" strokeWidth="2"/><text x={22+b.cx*640} y={18+b.cy*330} fill="#fff" fontSize="12" fontWeight="700">{b.class} #{b.track_id ?? "?"}</text></g>) : <>{showPressure && <circle cx={dx} cy={dy} r="55" fill="#e17b68" opacity=".16"/>}
+      {!localMode && t >= contactAtT && <path d={`M${keys[2][7]} ${keys[2][8]} Q${(keys[2][7]+685)/2} ${Math.min(keys[2][8],by)-45} ${bx} ${by}`} fill="none" stroke="#fff" strokeWidth="3" opacity=".95"/>}
+      {localMode ? (liveBoxes.length ? (() => { const placed=[]; return liveBoxes.map((b,i)=>{ const cx=30+b.cx*640, cy=30+b.cy*330; const label=`${b.class} #${b.track_id ?? "?"}`; const w=label.length*7+8; let lx=Math.min(700-w/2-4, Math.max(w/2+4, cx)), ly=Math.max(16, cy-18); for (let k=0;k<6 && placed.some(q=>Math.abs(q[0]-lx)<(q[2]+w)/2 && Math.abs(q[1]-ly)<16);k++) ly = ly-34>=16 ? ly-34 : Math.min(378, ly+52); placed.push([lx,ly,w]); return <g key={i}><circle cx={cx} cy={cy} r={b.class==="ball"?6:11} fill={b.class==="ball"?"#fff":"#e6c47e"} stroke="#111" strokeWidth="2"/><text x={lx} y={ly} textAnchor="middle" fill="#fff" fontSize="12" fontWeight="700" stroke="#062315" strokeWidth="3" paintOrder="stroke">{label}</text></g>; }); })()
+        : <text x="350" y="195" textAnchor="middle" fill="#fff" fontSize="16" fontWeight="800" stroke="#062315" strokeWidth="3" paintOrder="stroke">Waiting for live boxes — play the video</text>)
+      : <>{showPressure && <circle cx={dx} cy={dy} r="55" fill="#e17b68" opacity=".16"/>}
       <circle cx={ax} cy={ay} r="12" fill="#e6c47e" stroke="#fff" strokeWidth="2.5"/>
       <circle cx={dx} cy={dy} r="10" fill="#e27c6b" stroke="#fff" strokeWidth="2"/>
       <circle cx={dx+65} cy={dy+45} r="10" fill="#e27c6b" stroke="#fff" strokeWidth="2"/>
       <circle cx={kx} cy={ky} r="11" fill="#f3eee2" stroke="#e6c47e" strokeWidth="3"/>
       <circle cx={bx} cy={by} r="6" fill="#fff" stroke="#111" strokeWidth="1.5"/>
-      {t >= goalAtT && <text x="600" y="120" fill="#e6c47e" fontSize="34" fontWeight="900">GOAL!</text>}
-      <g fill="#fff" fontSize="13" fontWeight="700" stroke="#062315" strokeWidth="3" paintOrder="stroke">
-        <text x={ax-32} y={ay-20}>ATTACKER</text><text x={dx-34} y={dy-18}>DEFENDER</text><text x={kx-28} y={ky-20}>KEEPER</text></g></>}
+      {t >= goalAtT && <text x="635" y="72" textAnchor="middle" fill="#e6c47e" fontSize="30" fontWeight="900" stroke="#062315" strokeWidth="3" paintOrder="stroke">GOAL!</text>}
+      {(() => { const placed=[]; return [["ATTACKER",ax,ay],["DEFENDER",dx,dy],["KEEPER",kx,ky]].map(([label,x,y])=>{ const w=label.length*8+8; let lx=Math.min(700-w/2-4, Math.max(w/2+4, x)), ly=Math.max(16, y-20); for (let k=0;k<6 && placed.some(q=>Math.abs(q[0]-lx)<(q[2]+w)/2 && Math.abs(q[1]-ly)<16);k++) ly = ly-36>=16 ? ly-36 : Math.min(378, ly+56); placed.push([lx,ly,w]); return <text key={label} x={lx} y={ly} textAnchor="middle" fill="#fff" fontSize="13" fontWeight="700" stroke="#062315" strokeWidth="3" paintOrder="stroke">{label}</text>; }); })()}</>}
     </svg>
     <div className="pitch-legend"><span><i className="dot attacker"/> Attacker</span><span><i className="dot defender"/> Defender</span><span><i className="dot keeper"/> Goalkeeper</span><span className="legend-note">{localMode ? (liveBoxes.length ? `${liveBoxes.length} live box(es) on pitch` : "Waiting for live boxes") : "Moves with PLAY GUIDE"}</span></div>
   </div>;
@@ -1007,7 +1008,7 @@ export default function App() {
       </>}
       {(page === "lab" || page === "livebox") && <><section className="content-section" id={page === "livebox" ? "live-ai-box" : "goal-lab"}>
         {page === "livebox"
-          ? <SectionTitle eyebrow="LIVE AI BOX" title="LIVE AI BOX" detail="Load the demo or your own video and watch live boxes on the player and ball."/>
+          ? <SectionTitle eyebrow="LIVE AI BOX" title="LIVE AI BOX" detail="Load the demo or your own video: live player and ball boxes, ball path and speed, goal chance, heatmap, attempt / goal / celebration moments, teams, passes, offside, formation, sprints, highlights and a PDF report."/>
           : <SectionTitle eyebrow="GOAL LAB" title="THE GOAL LAB" detail="Watch the goal, follow the scan guide, and see why it worked."/>}
         {page === "lab" && <div className="goal-toolbar">
           <div className="goal-select-wrap">
@@ -1056,7 +1057,7 @@ export default function App() {
                 <div className="video-empty">
                   <div className="play-emblem"><Play size={25} fill="currentColor"/></div>
                   <b>YOUR VIDEO</b>
-                  <p>{page === "livebox" ? "Load the demo or your own video and watch live AI boxes on it." : "Pick a goal above to watch it here."}</p>
+                  <p>{page === "livebox" ? "Load the demo or your own video and watch live AI analysis on it: boxes, speed, goal chance, heatmap, moments, teams, passes and highlights." : "Pick a goal above to watch it here."}</p>
                   {page === "livebox" && <button onClick={loadStockDemo}><Play size={14}/> LOAD DEMO</button>}
                   <span className="video-disclaimer"></span>
                 </div>}
@@ -1092,7 +1093,7 @@ export default function App() {
             <div className="video-tools">
               <span><Clock3 size={13}/> VIDEO</span><span><Layers3 size={13}/> GOAL</span><span><ShieldCheck size={13}/> FAN SITE</span>
             </div>
-            {page === "livebox" && <p className="browser-ai-note">Boxes appear on the player and ball in your video.</p>}
+            {page === "livebox" && <p className="browser-ai-note">Live AI Box detects players and the ball, tracks ball path and speed, estimates goal chance, shows a player heatmap, finds attempt, goal and celebration moments, splits teams by jersey colour, estimates passes, offside and formation, tracks distance and sprints, and builds highlight clips with a PDF report — all in your browser. Numbers are screen estimates, not official tracking.</p>}
             {page === "qa" && videoUrl && <div className="backend-run-row">
               <button className="run-analysis-button" onClick={runBackendAnalysis} disabled={analysisState === "uploading" || analysisState === "processing"}>
                 <ScanEye size={14}/>{analysisState === "uploading" ? "UPLOADING…" : analysisState === "processing" ? "PROCESSING…" : "RUN ANALYSIS"}
@@ -1252,6 +1253,7 @@ export default function App() {
               </div>
               <p className="live-analysis-note" style={{ padding: "8px 0 0" }}>Screen estimate assuming the frame covers about 30m. Sprint = 25+ km/h estimated. Zoom changes the numbers.</p>
             </div>}
+          </> : <p className="live-analysis-summary">Play the demo or your video — analysis will appear here live: players, ball, ball speed, goal chance, heatmap, moments, teams, passes, offside, formation and sprints.</p>}
             <div className="shot-panel">
               <div className="moment-head"><b>HIGHLIGHTS + REPORT</b><span className="moment-chip">{highlightClips(moment.events).length} CLIP(S)</span></div>
               {highlightClips(moment.events).length ? <div className="moment-events" style={{ marginTop: 12 }}>
@@ -1264,7 +1266,7 @@ export default function App() {
               <button className="report-btn" onClick={downloadReport}><Download size={14}/> DOWNLOAD REPORT (PDF)</button>
               <p className="live-analysis-note" style={{ padding: "8px 0 0" }}>Export records the clip in real time on this device. The PDF report holds moments, shot metrics, team, passes, offside, formation, motion — with honest limits.</p>
             </div>
-          </> : <p className="live-analysis-summary">Play the demo or your video — analysis will appear here live: players, ball, movement and speed.</p>}
+
         </div>}
 
         {notice && <div className="notice"><CircleHelp size={15}/>{notice}<button onClick={() => setNotice("")}><X size={14}/></button></div>}
