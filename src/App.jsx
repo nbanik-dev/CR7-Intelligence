@@ -9,7 +9,7 @@ import {
   Video, Waves, X, Zap
 } from "lucide-react";
 import { activeDetections, insightsAt, youtubeEmbed, goalSegment, calibratedVideoUrl, scanTAt, scanPlayerTime, scanPhaseAt, tacticalScenario, scanDuration, goalOffset, siuuAt, scanPhaseTimes } from "./liveAnalysis.js";
-import { loadBrowserDetector, filterDetections, SimpleTracker, drawDetections } from "./browserDetection.js";
+import { loadBrowserDetector, filterDetections, SimpleTracker, drawDetections, DETECT_INTERVAL_MS } from "./browserDetection.js";
 import {
   Area, AreaChart, CartesianGrid, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis
 } from "recharts";
@@ -255,7 +255,7 @@ export default function App() {
   const [embedNonce, setEmbedNonce] = useState(0);
   const [seekGate, setSeekGate] = useState(false);
   const scanRef = useRef({ timer: 0, celebrated: false });
-  function goPage(next) { setPage(next); setMobileMenu(false); setShowCount(100); window.scrollTo({ top: 0, behavior: "smooth" }); if (next === "livebox" && !videoUrl) loadStockDemo(); if (next === "lab") { setEmbedOn(false); stopScanTimer(); setScan({ status: "idle", t: 0 }); } }
+  function goPage(next) { if (next !== "livebox") stopBrowserAi(); setPage(next); setMobileMenu(false); setShowCount(100); window.scrollTo({ top: 0, behavior: "smooth" }); if (next === "livebox" && !videoUrl) loadStockDemo(); if (next === "lab") { setEmbedOn(false); stopScanTimer(); setScan({ status: "idle", t: 0 }); } }
   function changeClubFilter(team) {
     // Browsing a team stays in Archive — never jump to Goal Lab.
     setClubFilter(team); setIconicOnly(false); setQuery(""); setShowCount(100);
@@ -379,7 +379,8 @@ export default function App() {
   async function loadStockDemo() {
     browserAiRef.current.suppressed = false;
     stopBrowserAi(); stopScanTimer(); setScan({ status: "idle", t: 0 }); setSiuuu(false);
-    const d = await (await fetch("/demo-stock-detections.json")).json();
+    let d = { detections: [], clip: "Demo video" };
+    try { d = await (await fetch("/demo-stock-detections.json")).json(); } catch {}
     setStockDetections(d.detections);
     setVideoUrl("/demo-video.mp4"); setVideoName(d.clip); setVideoFile(null);
     setNotice("Demo video playing — Live AI Box turning on.");
@@ -421,6 +422,7 @@ export default function App() {
     setNotice(`Live AI box on (${s.model.kind || "AI"}) — boxes will appear on the player and ball.`);
     const step = async () => {
       if (!s.running) return;
+      const stepAt = performance.now();
       const v = videoRef.current, cv = canvasRef.current;
       if (v && cv && v.readyState >= 2 && !v.ended) {
         try {
@@ -449,8 +451,12 @@ export default function App() {
         } catch { /* transient frame error: keep looping */ }
       }
       if (!s.running) return;
-      if (v && "requestVideoFrameCallback" in v && !v.paused) v.requestVideoFrameCallback(() => { s.raf = requestAnimationFrame(step); });
-      else s.raf = requestAnimationFrame(step);
+      // Throttle: full-rate inference overheats/oom-crashes phone tabs.
+      const wait = Math.max(0, DETECT_INTERVAL_MS - (performance.now() - stepAt));
+      const again = () => { if (s.running) s.raf = requestAnimationFrame(step); };
+      if (document.hidden) { s.raf = requestAnimationFrame(again); return; }
+      if (wait > 0) { setTimeout(again, wait); return; }
+      again();
     };
     step();
   }

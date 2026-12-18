@@ -5,6 +5,13 @@
 // football-trained, NOT CR7 identity recognition.
 // Fallback: TensorFlow.js COCO-SSD lite_mobilenet_v2 if YOLO fails to load.
 let detectorPromise = null;
+// Phone-safe: iOS Safari tab crashes (memory jetsam) under YOLO11 ONNX
+// WebGPU/WASM at 640px auto-started on page entry. Phones/tablets use the
+// light COCO-SSD model; desktop keeps YOLO11n.
+export const IS_PHONE = typeof navigator !== "undefined" && (
+  /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
+  (navigator.maxTouchPoints > 1 && Math.min(screen.width, screen.height) < 820));
+export const DETECT_INTERVAL_MS = IS_PHONE ? 400 : 150;
 
 const YOLO_URL = "https://huggingface.co/unileon-robotics/YOLO11-ONNX/resolve/main/dynamic/yolo11n.onnx";
 const SIZE = 640;
@@ -15,7 +22,7 @@ async function loadYolo() {
   const ort = await import("onnxruntime-web/webgpu");
   ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.2/dist/";
   ort.env.wasm.numThreads = 1;
-  const providers = navigator.gpu ? ["webgpu", "wasm"] : ["wasm"];
+  const providers = ["wasm"];
   const session = await Promise.race([
     ort.InferenceSession.create(YOLO_URL, { executionProviders: providers, graphOptimizationLevel: "all" }),
     new Promise((_, reject) => setTimeout(() => reject(new Error("yolo timeout")), 60000)),
@@ -23,6 +30,7 @@ async function loadYolo() {
   const canvas = document.createElement("canvas");
   canvas.width = SIZE; canvas.height = SIZE;
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  const input = new Float32Array(3 * SIZE * SIZE);
   return {
     kind: "YOLO11n",
     async detect(video) {
@@ -34,7 +42,6 @@ async function loadYolo() {
       ctx.fillStyle = "rgb(114,114,114)"; ctx.fillRect(0, 0, SIZE, SIZE);
       ctx.drawImage(video, dx, dy, dw, dh);
       const img = ctx.getImageData(0, 0, SIZE, SIZE).data;
-      const input = new Float32Array(3 * SIZE * SIZE);
       const plane = SIZE * SIZE;
       for (let i = 0; i < plane; i++) {
         input[i] = img[i * 4] / 255;
@@ -42,10 +49,16 @@ async function loadYolo() {
         input[2 * plane + i] = img[i * 4 + 2] / 255;
       }
       const tensor = new ort.Tensor("float32", input, [1, 3, SIZE, SIZE]);
-      const out = await session.run({ [session.inputNames[0]]: tensor });
-      const data = out[session.outputNames[0]].data;
-      const n = data.length / 84;
-      return decodeYolo(data, n, { scale, dx, dy, vw, vh });
+      let out;
+      try {
+        out = await session.run({ [session.inputNames[0]]: tensor });
+        const data = out[session.outputNames[0]].data;
+        const n = data.length / 84;
+        return decodeYolo(data, n, { scale, dx, dy, vw, vh });
+      } finally {
+        try { tensor.dispose?.(); } catch {}
+        if (out) for (const t of Object.values(out)) { try { t.dispose?.(); } catch {} }
+      }
     },
   };
 }
@@ -84,6 +97,7 @@ async function loadCoco() {
     new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 45000)),
   ]);
   try {
+    if (IS_PHONE) { try { await tf.setBackend("cpu"); } catch {} }
     await tf.ready();
     const model = await load();
     return { kind: "COCO-SSD fallback", detect: (v, max, min) => model.detect(v, max, min) };
@@ -97,6 +111,7 @@ async function loadCoco() {
 export function loadBrowserDetector() {
   if (!detectorPromise) {
     detectorPromise = (async () => {
+      if (IS_PHONE) return loadCoco();
       try { return await loadYolo(); }
       catch { return loadCoco(); }
     })();
