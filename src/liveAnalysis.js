@@ -55,9 +55,10 @@ export function goalSegment(url, clipSeconds = 16, goalId = null) {
     const buildup = offset >= 0 ? Math.min(6, Math.max(2.5, offset)) : 6;
     let start = Math.max(0, goalTime - buildup);
     if (prev && prev[0] === cal[0]) start = Math.max(start, Math.min(goalTime - 0.5, prev[2] + 2));
-    // End goal+3 (celebration, before replay in most clips; audit: goal+4
-    // was already replay in 186/991), capped before next clip/goal.
-    let end = goalTime + 3;
+    // Boss 18 Dec: video was OFF before his SIUU jump in all videos.
+    // End goal+6 includes run-up + SIUU jump + landing where the source
+    // clip shows it, capped before next clip/goal (never next goal).
+    let end = goalTime + 6;
     // #991 official SPL video (06gbKbveDcI, frame-checked 18 Dec): attempt
     // 541, live goal 547, SIUU jump 551 — end 552.5 includes jump+landing,
     // stops before crowd cut 555. Same format as other goals otherwise.
@@ -79,7 +80,7 @@ export function goalSegment(url, clipSeconds = 16, goalId = null) {
   // before the next goal's timestamp in a compilation (clipSeconds).
   const goalTime = goalAt + ESTIMATED_GOAL_OFFSET;
   const start = Math.max(0, goalTime - 6);
-  const end = goalTime + 4;
+  const end = goalTime + 6;
   const seconds = end - start;
   return { start, end, seconds, goalAt, goalTime, estimated: true };
 }
@@ -96,7 +97,10 @@ export function goalOffset(segment){
 export function siuuAt(segment){
   // #991: SIUU graphic exactly at his jump (551 = start 541 + 10).
   if (segment?.videoId === "06gbKbveDcI" && segment?.goalTime === 547) return 10;
-  return scanPhaseTimes(segment)[4][1];
+  // Graphic exactly at his SIUU jump (~goal+4), never after segment end:
+  // short capped segments put it 1.2s before end (landing still shown).
+  const g=goalOffset(segment), d=scanDuration(segment);
+  return Math.max(g+0.8, Math.min(g+4, d-1.2));
 }
 export function scanTAt(playerTime, segment) {
   if (!segment || playerTime == null) return 0;
