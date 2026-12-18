@@ -25,7 +25,7 @@ for(const r of rows){
   if(siuuCur===null || siuuCur>seg.end) throw new Error(`#${r.goal_number} SIUU outside segment`);
   if(Math.abs(siuuCur-siuuPlayerTime(seg))>0.11) throw new Error(`#${r.goal_number} SIUU offset`);
   if(scanTAt(seg.start,seg)!==0) throw new Error(`#${r.goal_number} replay not at 0`);
-  if(!youtubeEmbed(calibratedVideoUrl(r.goal_number,r.video_url),clipFor(r),0,r.goal_number).includes(`end=${seg.end}`)) throw new Error(`#${r.goal_number} embed end`);
+  if(!youtubeEmbed(calibratedVideoUrl(r.goal_number,r.video_url),clipFor(r),0,r.goal_number).includes(`end=${Math.ceil(seg.end)}`)) throw new Error(`#${r.goal_number} embed end`);
   ok++;
 }
 console.log(`scan timing simulation: ${ok}/${rows.length} pass, shortened segments ${short}, SIUU inside segment for all`);

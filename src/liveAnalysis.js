@@ -44,32 +44,29 @@ export function goalSegment(url, clipSeconds = 16, goalId = null) {
     // Frame recheck 18 Dec: #991 calibration 1079.8 was the REPLAY angle
     // goal moment. Live goal is ~1072.5 (buildup 1065, ball in net 1073,
     // replay angles 1074+). Boss saw replay footage — exact live segment:
-    if (Number(goalId) === 991) return { start: 1065, end: 1076, seconds: 11, goalAt: cal[1], goalTime: 1072.5, handChecked: true, calibrated: true };
-    const goalTime = cal[2];
-    // Only THIS goal's portion (boss): in compilations goals can be ~7s
-    // apart, so cap the segment before the next goal and after the
-    // previous goal on the same video.
+    // Boss 18 Dec: exact goal quickly — short 1s buildup, goal+4 end.
+    // #991: start 1071.5, goal 1072.5, end 1076.5.
+    const goalTime = Number(goalId) === 991 ? 1072.5 : cal[2];
     const prev = CALIBRATION[goalId - 1], next = CALIBRATION[goalId + 1];
-    let start = Math.max(0, Math.floor(goalTime - 6));
-    if (prev && prev[0] === cal[0]) start = Math.max(start, Math.min(Math.floor(goalTime - 2), Math.ceil(prev[2] + 1)));
-    let end = Math.ceil(goalTime + 5);
-    if (next && next[0] === cal[0]) end = Math.min(end, Math.max(Math.ceil(goalTime + 2.5), Math.floor(next[2] - 3)));
+    let start = Math.max(0, goalTime - 1);
+    if (prev && prev[0] === cal[0] && Number(goalId) !== 991) start = Math.max(start, Math.min(goalTime - 0.5, prev[2] + 1));
+    let end = goalTime + 4;
+    if (next && next[0] === cal[0]) end = Math.min(end, Math.max(goalTime + 1.5, next[2] - 3));
     return { start, end, seconds: end - start, goalAt: cal[1], goalTime, handChecked: true, calibrated: true };
   }
   const t = String(url || "").match(/[?&](?:t|start)=(\d+)s?/);
   const goalAt = t ? Number(t[1]) : 0;
   const vid = (String(url || "").match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{6,})/) || [])[1];
   const ov = SEGMENT_OVERRIDES[`${vid}:${goalAt}`];
-  if (ov) return { ...ov, seconds: ov.end - ov.start, goalAt };
+  if (ov) { const start=Math.max(0,ov.goalTime-1), end=ov.goalTime+4; return { ...ov, start, end, seconds: end-start, goalAt }; }
   // Source timestamp marks the START of the goal clip/build-up, not the goal
   // moment (boss QA: ending at t+6 cut videos before the goal). Start just
   // before it and run long enough to include goal + celebration, capped
   // before the next goal's timestamp in a compilation (clipSeconds).
-  const start = Math.max(0, goalAt - 4);
-  const after = Math.max(4, Math.min(12, clipSeconds || 12));
-  const end = goalAt + after;
+  const goalTime = goalAt + ESTIMATED_GOAL_OFFSET;
+  const start = Math.max(0, goalTime - 1);
+  const end = goalTime + 4;
   const seconds = end - start;
-  const goalTime = Math.min(end - 1, Math.max(start + 1, goalAt + ESTIMATED_GOAL_OFFSET));
   return { start, end, seconds, goalAt, goalTime, estimated: true };
 }
 // Scan position in REAL segment seconds from ACTUAL player time.
@@ -108,7 +105,7 @@ export function youtubeEmbed(url, clipSeconds, nonce = 0, goalId = null) {
   const { start, end } = goalSegment(url, clipSeconds, goalId);
   // One goal only: end stops the compilation at this goal's segment.
   // nonce cache-busts replay remounts so player cannot resume from 0:00.
-  return `https://www.youtube-nocookie.com/embed/${m[1]}?playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&autoplay=1&enablejsapi=1&start=${start}&end=${end}${nonce ? `&_r=${nonce}` : ""}`;
+  return `https://www.youtube-nocookie.com/embed/${m[1]}?playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&autoplay=1&enablejsapi=1&start=${Math.floor(start)}&end=${Math.ceil(end)}${nonce ? `&_r=${nonce}` : ""}`;
 }
 
 export function insightsAt(goal, t, detections) {
