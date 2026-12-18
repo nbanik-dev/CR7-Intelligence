@@ -109,7 +109,8 @@ export function insightsAt(goal, t, detections) {
   const out = [];
   if (goal && !goal.isDemo) {
     out.push({ kind: "observed", text: `Goal #${goal.id}: ${goal.type} · ${goal.goalType || ""} · minute ${goal.minute}' vs ${goal.opponent} (${goal.competition}, ${goal.date}). Score ${goal.scoreAtGoal || ""}, result ${goal.result || ""}.` });
-    if (goal.assist) out.push({ kind: "observed", text: `Assist: ${goal.assist}. Shirt #${goal.shirt}.` });
+    if (goal.assist) out.push({ kind: "observed", text: `Assist: ${goal.assist}` });
+    if (goal.shirt) out.push({ kind: "observed", text: `CR7 Shirt: #${goal.shirt}` });
     if (goal.iconic && goal.whyIconic) out.push({ kind: "observed", text: `★ Iconic #${goal.iconicRank}: ${goal.whyIconic}` });
     if (goal.intelligence?.inferred?.length) out.push({ kind: "inferred", text: goal.intelligence.inferred[0] });
     else out.push({ kind: "inferred", text: `Why this shot (inferred, not his thoughts): ${goal.goalType === "penalty" ? "penalty — placement/power choice under pressure" : goal.goalType === "free-kick" ? "free kick — trajectory over/around the wall" : goal.type === "Header" ? "aerial contact timed to the cross" : "first-time/early strike can beat the keeper before he sets"}.` });

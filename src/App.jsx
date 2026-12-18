@@ -86,7 +86,7 @@ function PitchMap({ activeGoal, scan, localMode, liveBoxes = [] }) {
   const f = b[0] === a[0] ? 0 : Math.min(1, Math.max(0,(t-a[0])/(b[0]-a[0])));
   const pos = i => a[i] + (b[i]-a[i])*f;
   const [ax,ay,dx,dy,kx,ky,bx,by] = [pos(1),pos(2),pos(3),pos(4),pos(5),pos(6),pos(7),pos(8)];
-  const phase = localMode ? "YOUR VIDEO" : scan?.status === "idle" ? "PRESS PLAY SCAN" : scanPhaseAt(t).replace("GOAL","GOAL!").replace("CELEBRATION / VERDICT","CELEBRATION");
+  const phase = localMode ? "YOUR VIDEO" : scan?.status === "idle" ? "PRESS PLAY GUIDE" : scanPhaseAt(t).replace("GOAL","GOAL!").replace("CELEBRATION / VERDICT","CELEBRATION");
   return <div className="pitch-wrap">
     <div className="pitch-toolbar">
       <span className="live-label"><i /> LIVE TACTICAL VIEW · {localMode ? phase : `${scenario.label} · ${phase}`}</span>
@@ -95,7 +95,7 @@ function PitchMap({ activeGoal, scan, localMode, liveBoxes = [] }) {
         <button className={showPressure ? "toggle active" : "toggle"} onClick={() => setShowPressure(v => !v)}><Focus size={13}/> Pressure</button>
       </div>
     </div>
-    <svg className="pitch" viewBox="0 0 700 390" role="img" aria-label="Live tactical pitch map synced with AI scan">
+    <svg className="pitch" viewBox="0 0 700 390" role="img" aria-label="Live tactical pitch map synced with the scan guide">
       <defs><pattern id="grass" width="140" height="390" patternUnits="userSpaceOnUse"><rect width="70" height="390" fill="#1d5c3a"/><rect x="70" width="70" height="390" fill="#237047"/></pattern></defs>
       <rect x="1" y="1" width="698" height="388" rx="5" fill="url(#grass)" stroke="#a8b6a8" strokeOpacity=".65" strokeWidth="2"/>
       <g fill="none" stroke="#d9e2d9" strokeOpacity=".9" strokeWidth="1.5"><path d="M350 1V389"/><circle cx="350" cy="195" r="58"/><rect x="589" y="91" width="110" height="208"/><rect x="659" y="143" width="40" height="104"/><rect x="1" y="91" width="110" height="208"/></g>
@@ -113,7 +113,7 @@ function PitchMap({ activeGoal, scan, localMode, liveBoxes = [] }) {
       <g fill="#fff" fontSize="13" fontWeight="700" stroke="#062315" strokeWidth="3" paintOrder="stroke">
         <text x={ax-32} y={ay-20}>ATTACKER</text><text x={dx-34} y={dy-18}>DEFENDER</text><text x={kx-28} y={ky-20}>KEEPER</text></g></>}
     </svg>
-    <div className="pitch-legend"><span><i className="dot attacker"/> Attacker</span><span><i className="dot defender"/> Defender</span><span><i className="dot keeper"/> Goalkeeper</span><span className="legend-note">{localMode ? (liveBoxes.length ? `${liveBoxes.length} live box(es) on pitch` : "Waiting for live boxes") : "Moves with PLAY SCAN"}</span></div>
+    <div className="pitch-legend"><span><i className="dot attacker"/> Attacker</span><span><i className="dot defender"/> Defender</span><span><i className="dot keeper"/> Goalkeeper</span><span className="legend-note">{localMode ? (liveBoxes.length ? `${liveBoxes.length} live box(es) on pitch` : "Waiting for live boxes") : "Moves with PLAY GUIDE"}</span></div>
   </div>;
 }
 
@@ -265,7 +265,7 @@ export default function App() {
     setVideoUrl(""); setVideoName(""); setVideoFile(null); setStockDetections([]);
     setSelectedId(id); setPage("lab"); setMobileMenu(false);
     setEmbedOn(false); setEmbedBlocked(false); stopScanTimer(); setScan({ status: "idle", t: 0 });
-    setNotice(`Goal #${id} loaded — tap PLAY VIDEO, AI scan starts with the video.`);
+    setNotice(`Goal #${id} loaded — tap PLAY VIDEO, scan guide starts with the video.`);
     setTimeout(() => document.getElementById("goal-player")?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
   }
   const SCAN_PHASES = [
@@ -302,7 +302,7 @@ export default function App() {
     setScan({ status: "idle", t: 0 }); setEmbedBlocked(false); setSeekGate(true);
     setEmbedOn(false);
     setTimeout(() => { setEmbedNonce(n => n + 1); setEmbedOn(true); }, 150);
-    setNotice("Replaying exact goal portion — AI scan restarting with the video.");
+    setNotice("Replaying exact goal portion — scan guide restarting with the video.");
   }
   function seekScan(t) { stopScanTimer(); if (t < SIUU_AT) scanRef.current.celebrated = false; setScan({ status: "paused", t }); const seg = goalSegment(selected?.videoUrl, selected?.clipSeconds, selected?.id); try { ytPlayerRef.current?.seekTo(scanPlayerTime(t, seg), true); ytPlayerRef.current?.pauseVideo(); } catch {} }
   const [videoUrl, setVideoUrl] = useState("");
@@ -355,7 +355,7 @@ export default function App() {
         intelligence: r.intelligence || null, whyHeIsBest: r.why_he_is_best || r.intelligence?.why_he_is_best || "",
         situation: r.goal_type,
         summary: `${r.team} vs ${r.opponent} · ${r.competition} · ${r.date} · minute ${r.minute}' · ${r.body_part} (${r.goal_type}). `,
-        observed: r.intelligence?.observed || [`${r.body_part} finish, ${r.goal_type}, minute ${r.minute}'.`, `Score at goal ${r.score_at_goal || r.result}, final result ${r.result}.`, r.assist ? `Assist: ${r.assist}.` : "No assist recorded."],
+        observed: r.intelligence?.observed || [`${r.body_part} finish, ${r.goal_type}, minute ${r.minute}'.`, `Score at goal ${r.score_at_goal || r.result}, final result ${r.result}.`, r.assist ? `Assist: ${r.assist}` : "No assist recorded.", r.shirt_number ? `CR7 Shirt: #${r.shirt_number}` : "CR7 Shirt: not recorded"],
         inferred: r.intelligence?.inferred || ["Best guess from the shot type — nobody knows his thoughts."],
         science: [["Shot type", `${r.body_part} · ${r.goal_type}`], ["Honest note", "Seen = in the video. Guess = labelled."]],
         
@@ -861,7 +861,7 @@ export default function App() {
       {(page === "lab" || page === "livebox") && <><section className="content-section" id={page === "livebox" ? "live-ai-box" : "goal-lab"}>
         {page === "livebox"
           ? <SectionTitle eyebrow="LIVE AI BOX" title="LIVE AI BOX" detail="Load the demo or your own video and watch live boxes on the player and ball."/>
-          : <SectionTitle eyebrow="GOAL LAB" title="THE GOAL LAB" detail="Watch the goal, follow the AI scan, and see why it worked."/>}
+          : <SectionTitle eyebrow="GOAL LAB" title="THE GOAL LAB" detail="Watch the goal, follow the scan guide, and see why it worked."/>}
         {page === "lab" && <div className="goal-toolbar">
           <div className="goal-select-wrap">
             <span className="field-label">{labIconicOnly ? "SELECT GOAL — ★ ICONIC 60" : "SELECT GOAL"}</span>
@@ -892,8 +892,8 @@ export default function App() {
                     <img src={youtubeThumb(selected.videoUrl)} alt={`Goal #${selected.id} vs ${selected.opponent}`} />
                     <div className="video-facade-actions">
                       {(embedBlocked || EMBED_BLOCKED_IDS.has(youtubeId(selected.videoUrl)))
-                        ? <><span className="video-blocked-note">This video opens on YouTube</span><a href={selected.videoUrl} target="_blank" rel="noreferrer">▶ WATCH ON YOUTUBE</a><button onClick={() => playScan(0)}>▶ PLAY AI SCAN</button></>
-                        : <><button onClick={() => { setSeekGate(true); setEmbedOn(true); }}>▶ PLAY VIDEO + AI SCAN</button><a href={selected.videoUrl} target="_blank" rel="noreferrer">WATCH ON YOUTUBE</a></>}
+                        ? <><span className="video-blocked-note">This video opens on YouTube</span><a href={selected.videoUrl} target="_blank" rel="noreferrer">▶ WATCH ON YOUTUBE</a><button onClick={() => playScan(0)}>▶ PLAY GUIDE GUIDE</button></>
+                        : <><button onClick={() => { setSeekGate(true); setEmbedOn(true); }}>▶ PLAY VIDEO + SCAN GUIDE</button><a href={selected.videoUrl} target="_blank" rel="noreferrer">WATCH ON YOUTUBE</a></>}
                     </div>
                   </div>}
                   {embedOn && scan.status === "done" && <button className="video-replay-overlay" onClick={replayGoal}>↻ REPLAY GOAL</button>}
@@ -902,7 +902,7 @@ export default function App() {
                   <div className={`scan-hud ${scan.status}`} aria-hidden="true">
                     <span className="scan-corner tl"/><span className="scan-corner tr"/><span className="scan-corner bl"/><span className="scan-corner br"/>
                     {scan.status !== "idle" && <><span className="scan-line" style={{ top: `${8 + (scan.t / 15) * 80}%` }}/>}
-                    <span className="scan-chip">{scan.status === "running" ? "● AI SCANNING" : scan.status === "done" ? "✓ SCAN COMPLETE" : "AI SCAN READY"} · {scanPhase[0]}</span>
+                    <span className="scan-chip">{scan.status === "running" ? "● SCAN GUIDE RUNNING" : scan.status === "done" ? "✓ GUIDE COMPLETE" : "SCAN GUIDE READY"} · {scanPhase[0]}</span>
                     <span className="scan-progress"><i style={{ width: `${(scan.t / 15) * 100}%` }}/></span></>}
                   </div>
                 </div> :
@@ -921,14 +921,14 @@ export default function App() {
             {page === "lab" && <div className="live-insights">
               {scan.status === "idle" ? <>
                 <b>{selected.label}</b>
-                <div className="scan-controls"><button onClick={() => { setSeekGate(true); setEmbedOn(true); }}>▶ PLAY VIDEO + AI SCAN</button></div>
+                <div className="scan-controls"><button onClick={() => { setSeekGate(true); setEmbedOn(true); }}>▶ PLAY VIDEO + SCAN GUIDE</button></div>
               </> : <>
               {selected.iconic && <div className="iconic-banner">★ ICONIC #{selected.iconicRank} — {selected.whyIconic}</div>}
               <div className="scan-controls">
                 {scan.status === "running"
-                  ? <button onClick={pauseScan}>❚❚ PAUSE SCAN</button>
-                  : scan.status === "done" ? <span>✓ SCAN COMPLETE — replay on the video</span> : <button onClick={resumeScan}>{scan.status === "paused" ? "▶ RESUME SCAN" : "▶ PLAY SCAN"}</button>}
-                <span>{scanPhase[0]} · {scan.t.toFixed(1)}s / 15s · scan guide, timing estimated</span>
+                  ? <button onClick={pauseScan}>❚❚ PAUSE GUIDE</button>
+                  : scan.status === "done" ? <span>✓ GUIDE COMPLETE — replay on the video</span> : <button onClick={resumeScan}>{scan.status === "paused" ? "▶ RESUME GUIDE" : "▶ PLAY GUIDE"}</button>}
+                <span>{scanPhase[0]} · {scan.t.toFixed(1)}s / 15s · scan guide matched to the goal moment</span>
               </div>
               <div className="scan-steps">{SCAN_PHASES.filter(([, at]) => scan.t >= at).map(([label, at]) =>
                 <button key={label} className={scanPhase[0] === label ? "active" : ""} onClick={() => seekScan(at)}>{label}</button>)}</div>
@@ -1129,7 +1129,7 @@ export default function App() {
         <SectionTitle eyebrow={page === "iconic" ? "ICONIC 60" : "ALL GOALS"} title={page === "iconic" ? "★ ICONIC 60" : "991 STORIES. ONE LEGACY."} detail="Browse all 991 goals here. Tap a row to select it, then Open in Goal Lab to watch."/>
         {page === "iconic" && <figure className="iconic-hero-photo">
           <img src="/ronaldo-hero.webp" alt="Cristiano Ronaldo dribbling for Al Nassr" loading="lazy" />
-          <figcaption>Photo: Mehdi Marizad / Fars Media Corporation, CC BY 4.0, via Wikimedia Commons</figcaption>
+          <figcaption>Photo: Mahdi Marizad / Fars Media Corporation, CC BY 4.0, via Wikimedia Commons</figcaption>
         </figure>}
         {page === "iconic" && <div className="iconic-grid">
           {goals.filter(g => g.iconic).sort((a, b) => a.iconicRank - b.iconicRank).slice(0, 60).map(g =>
@@ -1178,7 +1178,7 @@ export default function App() {
 
       <footer className="footer">
         <div className="footer-brand"><span>7</span><b>CR7 INTELLIGENCE</b></div>
-        <p>Fan-made site. Not official, not affiliated with Cristiano Ronaldo. Goal data from public sources; AI scan is a timeline guide with estimated timing, live boxes work on your own video.</p>
+        <p>Fan-made site. Not official, not affiliated with Cristiano Ronaldo. Goal data from public sources; the scan is a guide matched to each goal moment, live boxes work on your own video.</p>
         <span>SIUUU!</span>
       </footer>
     </main>
