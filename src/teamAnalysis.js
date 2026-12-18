@@ -248,37 +248,80 @@ export function highlightClips(events, duration = Infinity) {
 
 export function reportLines({ videoName = "video", moment, shot, team, generatedAt = "" } = {}) {
   const L = [];
-  L.push("CR7 INTELLIGENCE - LIVE AI BOX REPORT");
+  const events = moment?.events || [];
+  const chance = shot?.lastChance ?? shot?.chance;
+  L.push("CR7 INTELLIGENCE - YOUR VIDEO REPORT");
   L.push(`Video: ${videoName}`);
-  if (generatedAt) L.push(`Generated: ${generatedAt}`);
+  if (generatedAt) L.push(`Made on: ${generatedAt}`);
   L.push("");
-  L.push("KEY MOMENTS (AI guess from movement, not a referee)");
-  if (moment?.events?.length) for (const e of moment.events)
-    L.push(`- ${e.phase} at ${e.t.toFixed(1)}s (${e.confidence}%) - ${e.why}`);
-  else L.push("- No attempt / goal / celebration moment detected.");
+  L.push("Here is what the AI noticed while watching your video.");
+  L.push("Think of it like a friend sitting next to you, pointing things");
+  L.push("out as they happen - helpful, but not always perfect.");
   L.push("");
-  L.push("SHOT METRICS (screen estimate)");
-  L.push(`- Fastest shot: ${shot?.peakKmh ?? 0} km/h (est.)`);
-  L.push(`- Goal chance (last shot): ${(shot?.lastChance ?? shot?.chance) != null ? (shot.lastChance ?? shot.chance) + "% (heuristic guess)" : "no shot measured"}`);
+  L.push("THE BIG MOMENTS");
+  if (events.length) {
+    L.push("These are the moments that stood out:");
+    for (const e of events)
+      L.push(`- ${e.phase} at ${e.t.toFixed(1)}s - we are about ${e.confidence}% sure. ${e.why}`);
+  } else {
+    L.push("We did not spot a clear shot, goal or celebration this time.");
+    L.push("Try a clip where the shot and the goal are easy to see.");
+  }
   L.push("");
-  L.push("TEAM + MATCH (estimates from jersey colour + screen movement)");
-  L.push(`- Players seen now: Team A ${team?.countA ?? 0}, Team B ${team?.countB ?? 0}`);
-  L.push(`- Jersey number: ${team?.jerseyNumber != null ? "#" + team.jerseyNumber : "not readable on this device"}`);
-  L.push(`- Passes: ${team?.passes?.passes ?? 0} (completed ${team?.passes?.completed ?? 0}, interceptions ${team?.passes?.interceptions ?? 0}${team?.passes?.accuracy != null ? `, accuracy ${team.passes.accuracy}%` : ""})`);
-  L.push(`- Offside line: ${team?.offside ? `${team.offside.beyond} attacker(s) beyond the line (est., not VAR)` : "not enough players from both teams in view"}`);
-  L.push(`- Formation guess: A ${team?.motion?.formationA || "need wider view"}, B ${team?.motion?.formationB || "need wider view"}`);
+  L.push("THE SHOT");
+  if ((shot?.peakKmh ?? 0) > 0)
+    L.push(`The fastest shot we saw travelled at about ${shot.peakKmh} km/h.`);
+  else
+    L.push("We could not measure a shot speed in this clip.");
+  if (chance != null)
+    L.push(`When the last shot was taken, it looked like it had roughly a ${chance}% chance of going in.`);
+  else
+    L.push("There was no clear shot, so we did not guess a goal chance.");
   L.push("");
-  L.push("PLAYER MOTION (screen estimate, ~30m frame width)");
-  L.push(`- Total tracked distance: ${team?.motion?.distanceM ?? 0} m (est.)`);
-  L.push(`- Top player speed: ${team?.motion?.topKmh ?? 0} km/h (est.)`);
-  L.push(`- Sprints (25+ km/h est.): ${team?.motion?.sprints ?? 0}`);
+  L.push("THE TEAMS AND THE PASSING");
+  L.push(`Right now we can see ${team?.countA ?? 0} player(s) in one colour`);
+  L.push(`and ${team?.countB ?? 0} in the other. We split the teams by jersey`);
+  L.push("colour, so similar kits can sometimes get mixed up.");
+  L.push(team?.jerseyNumber != null
+    ? `We could read a jersey number: #${team.jerseyNumber}.`
+    : "The jersey number was not readable on this device - it needs a clear close-up.");
+  const p = team?.passes;
+  if ((p?.passes ?? 0) > 0)
+    L.push(`We counted ${p.passes} pass(es): ${p.completed ?? 0} reached a teammate, ${p.interceptions ?? 0} were cut out${p.accuracy != null ? `, so about ${p.accuracy}% found their man` : ""}.`);
+  else
+    L.push("We did not count any clear passes in this clip.");
+  L.push(team?.offside
+    ? `On the offside line, ${team.offside.beyond} attacker(s) looked beyond it. This is only a screen guess, not VAR.`
+    : "We could not judge the offside line - not enough players from both teams were in view.");
+  L.push(`Formation guess: Team A ${team?.motion?.formationA || "needs a wider view"}, Team B ${team?.motion?.formationB || "needs a wider view"}.`);
   L.push("");
-  L.push("HONEST LIMITS");
-  L.push("- Estimates from 2D screen movement only. No camera calibration,");
-  L.push("  no goal-line technology, no VAR, no official tracking data.");
-  L.push("- Team split is by jersey colour; similar kits can mix up.");
-  L.push("- Numbers change with camera framing and zoom.");
-  return L;
+  L.push("THE RUNNING");
+  L.push(`Together, the players we tracked covered about ${team?.motion?.distanceM ?? 0} metres.`);
+  L.push(`The quickest run we saw was around ${team?.motion?.topKmh ?? 0} km/h,`);
+  L.push(`with ${team?.motion?.sprints ?? 0} sprint(s) at roughly 25 km/h or faster.`);
+  L.push("");
+  L.push("PLEASE KEEP IN MIND (HONEST LIMITS)");
+  L.push("All of this comes from watching the flat screen, the same way");
+  L.push("you do. There is no special camera setup, no goal-line");
+  L.push("technology and no VAR behind these numbers, so treat them as");
+  L.push("friendly estimates, not official match data. Zooming in or");
+  L.push("changing the camera angle will change the numbers a little.");
+  L.push("");
+  L.push("Thanks for trying Live AI Box. SIUUU!");
+  // Wrap long lines so nothing runs off the PDF page.
+  const wrapped = [];
+  for (const line of L) {
+    if (line.length <= 82) { wrapped.push(line); continue; }
+    let rest = line;
+    while (rest.length > 82) {
+      let cut = rest.lastIndexOf(" ", 82);
+      if (cut < 30) cut = 82;
+      wrapped.push(rest.slice(0, cut));
+      rest = "  " + rest.slice(cut).trimStart();
+    }
+    wrapped.push(rest);
+  }
+  return wrapped;
 }
 
 // Minimal real PDF (text only) so the report downloads as .pdf anywhere.

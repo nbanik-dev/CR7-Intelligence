@@ -47,7 +47,7 @@ export class MomentDetector {
       if (ballSpeed != null && ballSpeed >= ATTEMPT_BALL_SPEED) {
         this.attemptAt = t; this.stopStreak = 0; this.lostStreak = 0;
         return this._emit("ATTEMPT", t, Math.min(95, 55 + ballSpeed * 45),
-          "Ball struck — sudden fast ball movement");
+          "The ball was hit hard and suddenly flew away.");
       }
       return null;
     }
@@ -65,11 +65,11 @@ export class MomentDetector {
       const flew = t - this.attemptAt >= 0.6;
       if (flew && this.stopStreak >= 2) {
         this.goalAt = t;
-        return this._emit("GOAL", t, 72, "Ball stopped dead right after the shot — guessed goal moment");
+        return this._emit("GOAL", t, 72, "The ball stopped right after the shot, like it hit the net.");
       }
       if (flew && this.lostStreak >= 2) {
         this.goalAt = t;
-        return this._emit("GOAL", t, 62, "Ball left the view right after the shot — guessed goal moment");
+        return this._emit("GOAL", t, 62, "The ball disappeared from view right after the shot.");
       }
       return null;
     }
@@ -77,7 +77,7 @@ export class MomentDetector {
     if (this.phase === "GOAL") {
       if (playerSpeed >= CELEB_PLAYER_SPEED && (s.players ?? 0) >= 1) {
         return this._emit("CELEBRATION", t, Math.min(90, 55 + playerSpeed * 90),
-          "Players burst into fast movement after the goal");
+          "The players suddenly ran off celebrating.");
       }
       if (t - this.goalAt > CELEB_WINDOW) {
         this.phase = "BUILD-UP"; this.cooldownUntil = t + COOLDOWN;

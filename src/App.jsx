@@ -446,7 +446,7 @@ export default function App() {
     const a = document.createElement("a");
     a.href = url; a.download = "cr7-live-ai-box-report.pdf"; a.click();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
-    setNotice("Report PDF downloaded — estimates and honest limits are inside.");
+    setNotice("Your report is downloaded. It explains what we saw, in simple words.");
   }
   function stopBrowserAi(clear = true) {
     const s = browserAiRef.current;
@@ -1262,9 +1262,9 @@ export default function App() {
                     <button onClick={() => playHighlight(clip)}><b>{clip.label}</b><span>{clip.start.toFixed(1)}s – {clip.end.toFixed(1)}s</span><small>Tap to play</small></button>
                     <button className="highlight-export" disabled={exportingClip != null} onClick={() => exportHighlight(clip, i)}>{exportingClip === i ? "RECORDING…" : "EXPORT CLIP"}</button>
                   </div>)}
-              </div> : <p className="moment-empty" style={{ marginTop: 12 }}>Highlights appear here when an attempt, goal or celebration is detected.</p>}
+              </div> : <p className="moment-empty" style={{ marginTop: 12 }}>When we spot a shot, a goal or a celebration, your highlight clips will appear here.</p>}
               <button className="report-btn" onClick={downloadReport}><Download size={14}/> DOWNLOAD REPORT (PDF)</button>
-              <p className="live-analysis-note" style={{ padding: "8px 0 0" }}>Export records the clip in real time on this device. The PDF report holds moments, shot metrics, team, passes, offside, formation, motion — with honest limits.</p>
+              <p className="live-analysis-note" style={{ padding: "8px 0 0" }}>Export saves the clip from this device. The report tells the story of your video in simple words: the big moments, the shot, the passing and the running.</p>
             </div>
 
         </div>}
