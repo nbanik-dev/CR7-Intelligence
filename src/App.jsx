@@ -407,7 +407,7 @@ export default function App() {
     s.starting = false;
     s.running = true; s.tracker.reset(); s.frames = 0; s.fpsAt = performance.now();
     setBrowserAi({ status: "running", count: 0, fps: 0 });
-    setNotice("Live AI box on — boxes will appear on the player and ball.");
+    setNotice(`Live AI box on (${s.model.kind || "AI"}) — boxes will appear on the player and ball.`);
     const step = async () => {
       if (!s.running) return;
       const v = videoRef.current, cv = canvasRef.current;

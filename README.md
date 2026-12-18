@@ -41,3 +41,10 @@ npm run build
 ```
 
 Labels used everywhere: Observed / Detected / Human-reviewed / Measured / Inferred. The system never claims to know what Ronaldo was thinking.
+
+## Live AI Box model
+Primary detector: YOLO11n (Ultralytics, AGPL-3.0) ONNX running in the
+browser via onnxruntime-web (WebGPU, WASM fallback), model served from
+Hugging Face (`unileon-robotics/YOLO11-ONNX`, AGPL-3.0). If it fails to
+load, the box falls back to TensorFlow.js COCO-SSD lite. General COCO
+model: person/ball boxes only, no identity recognition.

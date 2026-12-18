@@ -1,32 +1,111 @@
-// Browser-side live detection (TensorFlow.js COCO-SSD).
-// General COCO model running on the viewer's device: person / sports ball
-// boxes only. NOT football-trained, NOT CR7 identity recognition.
+// Browser-side live detection.
+// Primary: YOLO11n (Ultralytics, AGPL-3.0) ONNX via onnxruntime-web,
+// WebGPU when available, WASM otherwise. Stronger person/ball boxes than
+// the old COCO-SSD lite model. Still a general COCO model: NOT
+// football-trained, NOT CR7 identity recognition.
+// Fallback: TensorFlow.js COCO-SSD lite_mobilenet_v2 if YOLO fails to load.
 let detectorPromise = null;
+
+const YOLO_URL = "https://huggingface.co/unileon-robotics/YOLO11-ONNX/resolve/main/dynamic/yolo11n.onnx";
+const SIZE = 640;
+const CLASSES = { 0: "person", 32: "sports ball" };
+const THRESH = { person: 0.35, "sports ball": 0.25 };
+
+async function loadYolo() {
+  const ort = await import("onnxruntime-web/webgpu");
+  ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.2/dist/";
+  ort.env.wasm.numThreads = 1;
+  const providers = navigator.gpu ? ["webgpu", "wasm"] : ["wasm"];
+  const session = await Promise.race([
+    ort.InferenceSession.create(YOLO_URL, { executionProviders: providers, graphOptimizationLevel: "all" }),
+    new Promise((_, reject) => setTimeout(() => reject(new Error("yolo timeout")), 60000)),
+  ]);
+  const canvas = document.createElement("canvas");
+  canvas.width = SIZE; canvas.height = SIZE;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  return {
+    kind: "YOLO11n",
+    async detect(video) {
+      const vw = video.videoWidth, vh = video.videoHeight;
+      if (!vw || !vh) return [];
+      const scale = Math.min(SIZE / vw, SIZE / vh);
+      const dw = Math.round(vw * scale), dh = Math.round(vh * scale);
+      const dx = (SIZE - dw) / 2, dy = (SIZE - dh) / 2;
+      ctx.fillStyle = "rgb(114,114,114)"; ctx.fillRect(0, 0, SIZE, SIZE);
+      ctx.drawImage(video, dx, dy, dw, dh);
+      const img = ctx.getImageData(0, 0, SIZE, SIZE).data;
+      const input = new Float32Array(3 * SIZE * SIZE);
+      const plane = SIZE * SIZE;
+      for (let i = 0; i < plane; i++) {
+        input[i] = img[i * 4] / 255;
+        input[plane + i] = img[i * 4 + 1] / 255;
+        input[2 * plane + i] = img[i * 4 + 2] / 255;
+      }
+      const tensor = new ort.Tensor("float32", input, [1, 3, SIZE, SIZE]);
+      const out = await session.run({ [session.inputNames[0]]: tensor });
+      const data = out[session.outputNames[0]].data;
+      const n = data.length / 84;
+      return decodeYolo(data, n, { scale, dx, dy, vw, vh });
+    },
+  };
+}
+
+// data: [84 x n] cx,cy,w,h + 80 class scores. Returns COCO-SSD-shaped rows.
+export function decodeYolo(data, n, { scale, dx, dy, vw, vh }) {
+  const rows = [];
+  for (let i = 0; i < n; i++) {
+    for (const [clsIdx, name] of Object.entries(CLASSES)) {
+      const score = data[(4 + Number(clsIdx)) * n + i];
+      if (score < THRESH[name]) continue;
+      const cx = data[i], cy = data[n + i], w = data[2 * n + i], h = data[3 * n + i];
+      const x = (cx - w / 2 - dx) / scale, y = (cy - h / 2 - dy) / scale;
+      const bw = w / scale, bh = h / scale;
+      if (bw < 4 || bh < 4) continue;
+      rows.push({ class: name, score, bbox: [
+        Math.max(0, Math.min(vw - 1, x)), Math.max(0, Math.min(vh - 1, y)),
+        Math.min(bw, vw), Math.min(bh, vh)] });
+    }
+  }
+  rows.sort((a, b) => b.score - a.score);
+  const kept = [];
+  for (const r of rows) {
+    if (kept.some(k => k.class === r.class && iou(k.bbox, r.bbox) > 0.45)) continue;
+    kept.push(r);
+    if (kept.length >= 30) break;
+  }
+  return kept;
+}
+
+async function loadCoco() {
+  const tf = await import("@tensorflow/tfjs");
+  const cocoSsd = await import("@tensorflow-models/coco-ssd");
+  const load = () => Promise.race([
+    cocoSsd.load({ base: "lite_mobilenet_v2" }),
+    new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 45000)),
+  ]);
+  try {
+    await tf.ready();
+    const model = await load();
+    return { kind: "COCO-SSD fallback", detect: (v, max, min) => model.detect(v, max, min) };
+  } catch (firstError) {
+    try { await tf.setBackend("cpu"); await tf.ready(); } catch { /* keep original error path */ }
+    const model = await load();
+    return { kind: "COCO-SSD fallback", detect: (v, max, min) => model.detect(v, max, min) };
+  }
+}
 
 export function loadBrowserDetector() {
   if (!detectorPromise) {
     detectorPromise = (async () => {
-      const tf = await import("@tensorflow/tfjs");
-      const cocoSsd = await import("@tensorflow-models/coco-ssd");
-      const load = () => Promise.race([
-        cocoSsd.load({ base: "lite_mobilenet_v2" }),
-        new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 45000)),
-      ]);
-      try {
-        await tf.ready();
-        return await load();
-      } catch (firstError) {
-        // WebGL fails on some phones/browsers: fall back to CPU and retry once.
-        try { await tf.setBackend("cpu"); await tf.ready(); } catch { /* keep original error path */ }
-        return load();
-      }
+      try { return await loadYolo(); }
+      catch { return loadCoco(); }
     })();
     detectorPromise.catch(() => { detectorPromise = null; });
   }
   return detectorPromise;
 }
 
-const KEEP = { person: 0.45, "sports ball": 0.35 };
+const KEEP = { person: 0.35, "sports ball": 0.25 };
 
 export function filterDetections(raw) {
   return (raw || [])
@@ -34,11 +113,10 @@ export function filterDetections(raw) {
     .map(d => ({
       class: d.class === "sports ball" ? "ball" : d.class,
       confidence: d.score,
-      bbox: d.bbox, // [x, y, width, height] in video pixels
+      bbox: d.bbox,
     }));
 }
 
-// Tiny IoU tracker: stable-ish #ids across frames, no identity claim.
 export class SimpleTracker {
   constructor(maxAgeMs = 1200) { this.tracks = []; this.nextId = 1; this.maxAgeMs = maxAgeMs; }
   update(detections, now = performance.now()) {
