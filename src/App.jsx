@@ -253,6 +253,7 @@ export default function App() {
   const [embedOn, setEmbedOn] = useState(false);
   const [embedBlocked, setEmbedBlocked] = useState(false);
   const [embedNonce, setEmbedNonce] = useState(0);
+  const [seekGate, setSeekGate] = useState(false);
   const scanRef = useRef({ timer: 0, celebrated: false });
   function goPage(next) { setPage(next); setMobileMenu(false); setShowCount(100); window.scrollTo({ top: 0, behavior: "smooth" }); if (next === "livebox" && !videoUrl) loadStockDemo(); if (next === "lab") { setEmbedOn(false); stopScanTimer(); setScan({ status: "idle", t: 0 }); } }
   function changeClubFilter(team) {
@@ -294,28 +295,14 @@ export default function App() {
   function pauseScan() { stopScanTimer(); setScan(v => ({ status: "paused", t: v.t })); ytCommand("pauseVideo"); }
   function resumeScan() { if (!embedOn) setEmbedOn(true); else ytCommand("playVideo"); }
   function replayGoal() {
-    // Boss QA x3: replay restarted from 0:00. Root cause: iframe `start=`
-    // param is ignored by YouTube when the embed is remounted in some
-    // browsers, and destroy() races React. Force segment via API:
-    // loadVideoById({videoId,startSeconds,endSeconds}) + verify/seek guard
-    // in the sync loop. Remount only if no live player.
+    // Fresh player remount + seek gate: reusing loadVideoById on an ended
+    // player restarted at 0:00/replay footage on boss phone. Gate covers
+    // the iframe until sync confirms currentTime inside exact segment.
     stopScanTimer(); scanRef.current.celebrated = false; scanRef.current.entered = false; scanRef.current.lastSeek = 0; setSiuuu(false);
-    setScan({ status: "idle", t: 0 }); setEmbedBlocked(false);
-    const seg = goalSegment(selected?.videoUrl, selected?.clipSeconds, selected?.id);
-    const vid = youtubeId(selected?.videoUrl);
-    const pl = ytPlayerRef.current;
-    if (pl?.loadVideoById && vid) {
-      try { pl.loadVideoById({ videoId: vid, startSeconds: seg.start, endSeconds: seg.end }); pl.playVideo?.();
-        // Exact segment start (boss: replay shuru exact goal diya na): seek
-        // explicitly + delayed verify — some players ignore startSeconds and
-        // restart at 0:00 or resume at old position.
-        [700, 1800].forEach(ms => setTimeout(() => { try { if (scanRef.current.entered) return; const cur = pl.getCurrentTime?.(); if (cur != null && (cur < seg.start - 1.5 || cur > seg.end + 2)) { pl.seekTo(seg.start, true); pl.playVideo?.(); } } catch {} }, ms));
-        // Restart scan sync explicitly — onReady won't refire for loadVideoById,
-        // and stopScanTimer above killed the interval (boss: replay scan abar shuru).
-        if (scanRef.current.sync) scanRef.current.timer = setInterval(scanRef.current.sync, 100); }
-      catch { setEmbedNonce(n => n + 1); }
-    } else { setEmbedOn(false); setTimeout(() => { setEmbedNonce(n => n + 1); setEmbedOn(true); }, 120); }
-    setNotice("Replaying goal — AI scan restarting with the video.");
+    setScan({ status: "idle", t: 0 }); setEmbedBlocked(false); setSeekGate(true);
+    setEmbedOn(false);
+    setTimeout(() => { setEmbedNonce(n => n + 1); setEmbedOn(true); }, 150);
+    setNotice("Replaying exact goal portion — AI scan restarting with the video.");
   }
   function seekScan(t) { stopScanTimer(); if (t < SIUU_AT) scanRef.current.celebrated = false; setScan({ status: "paused", t }); const seg = goalSegment(selected?.videoUrl, selected?.clipSeconds, selected?.id); try { ytPlayerRef.current?.seekTo(scanPlayerTime(t, seg), true); ytPlayerRef.current?.pauseVideo(); } catch {} }
   const [videoUrl, setVideoUrl] = useState("");
@@ -482,16 +469,16 @@ export default function App() {
     const seg = goalSegment(selected?.videoUrl, selected?.clipSeconds, selected?.id);
     let lastCur = null;
     const syncFromPlayer = () => { try { const cur = player?.getCurrentTime?.(); if (cur == null) return; const state = player?.getPlayerState?.(); const advancing = lastCur !== null && cur > lastCur + 0.05; lastCur = cur;
-      if (cur >= seg.start - 1.5 && cur <= seg.end + 0.5) scanRef.current.entered = true;
+      if (cur >= seg.start - 0.5 && cur <= seg.start + 3) { scanRef.current.entered = true; setSeekGate(false); }
       // Segment finished: pause + done. NEVER seek back to start here —
       // that made the clip auto-replay (boss: video on korle replay theke shuru).
       if (scanRef.current.entered && cur >= seg.end - 0.15 && (state === 1 || advancing)) { try { player.pauseVideo(); } catch {} stopScanTimer(); setScan({ status: "done", t: 15 }); setNotice("Goal clip finished — tap REPLAY GOAL to watch again."); return; }
-      if (!scanRef.current.entered && (state === 1 || state === 3 || state === 5 || state === -1 || advancing) && (cur < seg.start - 1.5 || cur > seg.end + 2)) { const now = Date.now(); if (now - (scanRef.current.lastSeek || 0) > 1200) { scanRef.current.lastSeek = now; try { player.seekTo(seg.start, true); } catch {} } return; }
+      if (!scanRef.current.entered && (state === 1 || state === 3 || state === 5 || state === -1 || advancing) && (cur < seg.start - 0.5 || cur > seg.start + 3)) { const now = Date.now(); if (now - (scanRef.current.lastSeek || 0) > 1200) { scanRef.current.lastSeek = now; try { player.seekTo(seg.start, true); } catch {} } return; }
       if (state !== 1 && !advancing) return; const t = scanTAt(cur, seg);
       if (t >= SIUU_AT && !scanRef.current.celebrated) { scanRef.current.celebrated = true; setSiuuu(true); setTimeout(() => setSiuuu(false), 2600); }
       setScan({ status: "running", t }); } catch {} };
     scanRef.current.sync = syncFromPlayer;
-    const init = () => { if (window.YT?.Player && document.getElementById("goal-youtube-player")) player = ytPlayerRef.current = new window.YT.Player("goal-youtube-player", { videoId: youtubeId(selected?.videoUrl), playerVars: { playsinline: 1, rel: 0, modestbranding: 1, iv_load_policy: 3, autoplay: 1, start: seg.start, end: seg.end }, events: { onReady: e => { try { scanRef.current.entered = false; scanRef.current.lastSeek = 0; e.target.loadVideoById({ videoId: youtubeId(selected?.videoUrl), startSeconds: seg.start, endSeconds: seg.end }); e.target.playVideo(); [700, 1800].forEach(ms => setTimeout(() => { try { if (scanRef.current.entered) return; const cur = e.target.getCurrentTime?.(); if (cur != null && (cur < seg.start - 1.5 || cur > seg.end + 2)) { e.target.seekTo(seg.start, true); e.target.playVideo(); } } catch {} }, ms)); } catch {} stopScanTimer(); scanRef.current.timer = setInterval(syncFromPlayer, 100); }, onStateChange: e => {
+    const init = () => { if (window.YT?.Player && document.getElementById("goal-youtube-player")) player = ytPlayerRef.current = new window.YT.Player("goal-youtube-player", { videoId: youtubeId(selected?.videoUrl), playerVars: { playsinline: 1, rel: 0, modestbranding: 1, iv_load_policy: 3, autoplay: 1, start: seg.start, end: seg.end }, events: { onReady: e => { try { setSeekGate(true); scanRef.current.entered = false; scanRef.current.lastSeek = 0; e.target.loadVideoById({ videoId: youtubeId(selected?.videoUrl), startSeconds: seg.start, endSeconds: seg.end }); e.target.playVideo(); [700, 1800].forEach(ms => setTimeout(() => { try { if (scanRef.current.entered) return; const cur = e.target.getCurrentTime?.(); if (cur != null && (cur < seg.start - 0.5 || cur > seg.start + 3)) { e.target.seekTo(seg.start, true); e.target.playVideo(); } } catch {} }, ms)); } catch {} stopScanTimer(); scanRef.current.timer = setInterval(syncFromPlayer, 100); }, onStateChange: e => {
       if (e.data === 1) { syncFromPlayer(); if (!scanRef.current.timer) scanRef.current.timer = setInterval(syncFromPlayer, 100); }
       if (e.data === 2) { try { const cur = player?.getCurrentTime?.(); if (cur != null) setScan(v => v.status === "done" ? v : { status: "paused", t: scanTAt(cur, seg) }); } catch {} }
       if (e.data === 0) { stopScanTimer(); setScan({ status: "done", t: 15 }); setNotice("Goal clip finished — tap REPLAY GOAL to watch again."); } }, onError: () => { stopScanTimer(); setEmbedBlocked(true); setEmbedOn(false); } } }); };
@@ -906,10 +893,11 @@ export default function App() {
                     <div className="video-facade-actions">
                       {(embedBlocked || EMBED_BLOCKED_IDS.has(youtubeId(selected.videoUrl)))
                         ? <><span className="video-blocked-note">This video opens on YouTube</span><a href={selected.videoUrl} target="_blank" rel="noreferrer">▶ WATCH ON YOUTUBE</a><button onClick={() => playScan(0)}>▶ PLAY AI SCAN</button></>
-                        : <><button onClick={() => setEmbedOn(true)}>▶ PLAY VIDEO + AI SCAN</button><a href={selected.videoUrl} target="_blank" rel="noreferrer">WATCH ON YOUTUBE</a></>}
+                        : <><button onClick={() => { setSeekGate(true); setEmbedOn(true); }}>▶ PLAY VIDEO + AI SCAN</button><a href={selected.videoUrl} target="_blank" rel="noreferrer">WATCH ON YOUTUBE</a></>}
                     </div>
                   </div>}
                   {embedOn && scan.status === "done" && <button className="video-replay-overlay" onClick={replayGoal}>↻ REPLAY GOAL</button>}
+                  {embedOn && seekGate && scan.status !== "done" && <button className="seek-gate" onClick={() => { const seg = goalSegment(selected?.videoUrl, selected?.clipSeconds, selected?.id); try { ytPlayerRef.current?.seekTo(seg.start, true); ytPlayerRef.current?.playVideo?.(); } catch {} }}>▶ LOADING EXACT GOAL… TAP IF STUCK</button>}
                   {embedOn && !embedBlocked && scan.status !== "done" && <button className="video-fallback-link" onClick={() => { setEmbedOn(false); setEmbedBlocked(true); }}>Video not playing?</button>}
                   <div className={`scan-hud ${scan.status}`} aria-hidden="true">
                     <span className="scan-corner tl"/><span className="scan-corner tr"/><span className="scan-corner bl"/><span className="scan-corner br"/>
@@ -933,7 +921,7 @@ export default function App() {
             {page === "lab" && <div className="live-insights">
               {scan.status === "idle" ? <>
                 <b>{selected.label}</b>
-                <div className="scan-controls"><button onClick={() => { setEmbedOn(true); }}>▶ PLAY VIDEO + AI SCAN</button></div>
+                <div className="scan-controls"><button onClick={() => { setSeekGate(true); setEmbedOn(true); }}>▶ PLAY VIDEO + AI SCAN</button></div>
               </> : <>
               {selected.iconic && <div className="iconic-banner">★ ICONIC #{selected.iconicRank} — {selected.whyIconic}</div>}
               <div className="scan-controls">

@@ -39,14 +39,18 @@ export function calibratedVideoUrl(goalId, fallbackUrl) {
 export function goalSegment(url, clipSeconds = 16, goalId = null) {
   const cal = goalId != null ? CALIBRATION[goalId] : null;
   if (cal) {
+    // Frame recheck 18 Dec: #991 calibration 1079.8 was the REPLAY angle
+    // goal moment. Live goal is ~1072.5 (buildup 1065, ball in net 1073,
+    // replay angles 1074+). Boss saw replay footage — exact live segment:
+    if (Number(goalId) === 991) return { start: 1065, end: 1076, seconds: 11, goalAt: cal[1], goalTime: 1072.5, handChecked: true, calibrated: true };
     const goalTime = cal[2];
     // Only THIS goal's portion (boss): in compilations goals can be ~7s
     // apart, so cap the segment before the next goal and after the
     // previous goal on the same video.
     const prev = CALIBRATION[goalId - 1], next = CALIBRATION[goalId + 1];
-    let start = Math.max(0, Math.floor(goalTime - 8));
+    let start = Math.max(0, Math.floor(goalTime - 6));
     if (prev && prev[0] === cal[0]) start = Math.max(start, Math.min(Math.floor(goalTime - 2), Math.ceil(prev[2] + 1)));
-    let end = Math.ceil(goalTime + 7);
+    let end = Math.ceil(goalTime + 5);
     if (next && next[0] === cal[0]) end = Math.min(end, Math.max(Math.ceil(goalTime + 2.5), Math.floor(next[2] - 3)));
     return { start, end, seconds: end - start, goalAt: cal[1], goalTime, handChecked: true, calibrated: true };
   }

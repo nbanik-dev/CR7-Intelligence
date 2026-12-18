@@ -30,6 +30,8 @@ console.log("iconic35",seg35,"scanT at goal",scanTAt(seg35.goalAt,seg35).toFixed
 
 // Replay reloads segment via loadVideoById, then explicit seek + delayed verify
 // (some players ignore startSeconds and restart at 0:00)
-if (!app.includes("loadVideoById({ videoId: vid, startSeconds: seg.start, endSeconds: seg.end })")) throw new Error("replay segment reload missing");
-if (!app.includes("pl.seekTo(seg.start, true)")) throw new Error("replay explicit segment seek missing");
-console.log("replay segment start: loadVideoById + seek verify OK");
+if (!app.includes("setSeekGate(true)")) throw new Error("seek gate missing");
+if (!app.includes("cur <= seg.start + 3")) throw new Error("exact segment entry window missing");
+const seg991 = goalSegment("https://www.youtube.com/watch?v=ziCibhCGvfk&t=1084s", 16, 991);
+if (!(seg991.start===1065 && seg991.goalTime===1072.5 && seg991.end===1076)) throw new Error("991 live segment wrong "+JSON.stringify(seg991));
+console.log("replay: fresh remount + seek gate, 991 live segment", seg991);
