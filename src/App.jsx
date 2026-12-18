@@ -11,6 +11,7 @@ import {
 import { activeDetections, insightsAt, youtubeEmbed, goalSegment, calibratedVideoUrl, scanTAt, scanPlayerTime, scanPhaseAt, tacticalScenario, scanDuration, goalOffset, siuuAt, scanPhaseTimes } from "./liveAnalysis.js";
 import { loadBrowserDetector, filterDetections, SimpleTracker, drawDetections, DETECT_INTERVAL_MS } from "./browserDetection.js";
 import { MomentDetector } from "./eventDetection.js";
+import { ShotMetrics } from "./shotMetrics.js";
 import {
   Area, AreaChart, CartesianGrid, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis
 } from "recharts";
@@ -398,7 +399,7 @@ export default function App() {
       c.getContext("2d").clearRect(0, 0, c.width, c.height);
     }
     setBrowserAi({ status: "idle", count: 0, fps: 0 }); setLiveBoxes([]); setLiveAnalysis(null); prevBoxesRef.current = { at: 0, map: {} };
-    momentRef.current = { detector: new MomentDetector(), prevBall: null, prevAt: 0, prevPlayers: {}, lastPhase: "BUILD-UP" };
+    momentRef.current = { detector: new MomentDetector(), metrics: new ShotMetrics(), prevBall: null, prevAt: 0, prevPlayers: {}, lastPhase: "BUILD-UP" };
     setMoment({ phase: "BUILD-UP", events: [] });
   }
   async function toggleBrowserAi() {
@@ -444,6 +445,8 @@ export default function App() {
             let playerSpeed = 0;
             for (const b of norm) { if (b.class !== "person") continue; const q = (m.prevPlayers || {})[b.track_id]; if (q) playerSpeed = Math.max(playerSpeed, Math.hypot(b.cx - q.cx, b.cy - q.cy) / dt); }
             const ev = m.detector.update({ t: v.currentTime, ballSeen: !!ball, ballSpeed, playerSpeed, players: norm.filter(b => b.class === "person").length });
+            if (!m.metrics) m.metrics = new ShotMetrics();
+            m.metrics.update({ ballSpeed, ball, vel: ball && m.prevBall ? { dx: (ball.cx - m.prevBall.cx) / dt, dy: (ball.cy - m.prevBall.cy) / dt } : { dx: 0, dy: 0 }, players: norm.filter(b => b.class === "person") });
             if (ball) m.prevBall = ball;
             m.prevPlayers = Object.fromEntries(norm.map(b => [b.track_id, b]));
             m.prevAt = v.currentTime;
@@ -464,7 +467,7 @@ export default function App() {
             const players = boxes.filter(b=>b.class==="person").length, balls = boxes.filter(b=>b.class==="ball").length;
             const speedLabel = !boxes.length ? "—" : fastest < 0.03 ? "Still" : fastest < 0.12 ? "Slow" : fastest < 0.3 ? "Medium" : "Fast";
             const direction = Math.abs(dirX) < 0.01 ? "Holding position" : dirX > 0 ? "Moving right →" : "← Moving left";
-            setLiveAnalysis({ players, balls, speedLabel, direction, moved,
+            setLiveAnalysis({ players, balls, speedLabel, direction, moved, shot: momentRef.current.metrics ? momentRef.current.metrics.snapshot() : null,
               summary: !boxes.length ? "Looking for the player and ball…" : `${players} player${players===1?"":"s"}${balls?` and the ball`:""} in view. ${direction}. Movement looks ${speedLabel.toLowerCase()}.` });
           }
         } catch { /* transient frame error: keep looping */ }
@@ -1091,7 +1094,7 @@ export default function App() {
               <div><small>SPEED</small><b>{liveAnalysis.speedLabel}</b></div>
             </div>
             <p className="live-analysis-summary">{liveAnalysis.summary}</p>
-            <p className="live-analysis-note">Speed is a rough guide from the screen — real speed needs the camera distance, so no fake km/h number.</p>
+            <p className="live-analysis-note">Movement is a rough guide from the screen. Shot speed below is an estimate from the same screen movement.</p>
             <div className="moment-panel">
               <div className="moment-head"><b>MOMENT DETECTION</b><span className={`moment-chip ${moment.phase.toLowerCase().replace("-", "")}`}>{moment.phase}</span></div>
               <div className="moment-steps">{["BUILD-UP", "ATTEMPT", "GOAL", "CELEBRATION"].map(p => <span key={p} className={moment.phase === p ? "active" : ""}>{p}</span>)}</div>
@@ -1102,6 +1105,20 @@ export default function App() {
               : <p className="moment-empty">Watching for the attempt, the goal and the celebration…</p>}
               <p className="live-analysis-note">AI guess from ball and player movement in your video — not a referee. Tap a moment to replay it.</p>
             </div>
+            {liveAnalysis.shot && <div className="shot-panel">
+              <div className="moment-head"><b>SHOT METRICS</b><span className="moment-chip">ESTIMATE</span></div>
+              <div className="shot-grid">
+                <div><small>BALL SPEED</small><b>{liveAnalysis.shot.ballKmh} km/h</b></div>
+                <div><small>FASTEST SHOT</small><b>{liveAnalysis.shot.peakKmh} km/h</b></div>
+                <div><small>GOAL CHANCE</small><b>{liveAnalysis.shot.chance != null ? `${liveAnalysis.shot.chance}%` : "—"}</b></div>
+              </div>
+              {liveAnalysis.shot.chance != null && <div className="chance-bar"><span style={{ width: `${liveAnalysis.shot.chance}%` }}/></div>}
+              <small className="heat-label">PLAYER HEATMAP — WHERE PLAYERS SPEND TIME</small>
+              <div className="heatmap" style={{ gridTemplateColumns: `repeat(${liveAnalysis.shot.heatCols}, 1fr)` }}>
+                {liveAnalysis.shot.heat.map((h, i) => <span key={i} style={{ opacity: liveAnalysis.shot.heatMax ? 0.06 + 0.94 * (h / liveAnalysis.shot.heatMax) : 0.06 }}/>)}
+              </div>
+              <p className="live-analysis-note" style={{ padding: "8px 0 0" }}>Speed and goal chance are screen estimates, not official tracking — real numbers need camera calibration.</p>
+            </div>}
           </> : <p className="live-analysis-summary">Play the demo or your video — analysis will appear here live: players, ball, movement and speed.</p>}
         </div>}
 

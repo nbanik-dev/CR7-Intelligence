@@ -294,3 +294,14 @@
 .moment-events button span{font-size:12px}
 .moment-events button small{color:#8a8f98;font-size:11px}
 .moment-empty{margin:0;color:#8a8f98;font-size:13px}
+.shot-panel{border-top:1px solid var(--line);padding:14px 16px}
+.shot-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);margin-top:12px}
+.shot-grid>div{background:#14181e;padding:12px 14px}
+.shot-grid small{display:block;font-size:8px;letter-spacing:1.2px;color:#8a8f98;font-weight:700}
+.shot-grid b{display:block;margin-top:6px;font-size:20px;color:#e6c47e}
+.chance-bar{height:8px;background:#1c2129;margin-top:10px;border-radius:999px;overflow:hidden}
+.chance-bar span{display:block;height:100%;background:linear-gradient(90deg,#7ee2a8,#e6c47e);transition:width .4s}
+.heat-label{display:block;margin:16px 0 8px;font-size:8px;letter-spacing:1.2px;color:#8a8f98;font-weight:700}
+.heatmap{display:grid;gap:2px;background:#0d3b22;padding:8px;border:1px solid var(--line)}
+.heatmap span{aspect-ratio:1.4;background:#e6c47e;border-radius:2px}
+@media(max-width:700px){.shot-grid b{font-size:16px}}
