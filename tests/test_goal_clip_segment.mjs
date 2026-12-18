@@ -19,14 +19,14 @@ console.log(`goal clip segment: ${ok}/${rows.length}, iconic ${iconic.length}`);
 if (ok !== 991 || iconic.length !== 60) process.exit(1);
 
 // Timing audit: SIUU only after goal moment, scan from player time
-import { scanTAt, SIUU_AT } from "../src/liveAnalysis.js";
+import { scanTAt, siuuAt, scanDuration, calibratedVideoUrl } from "../src/liveAnalysis.js";
 let early=0; const ic2=rows.filter(r=>r.iconic);
-for (const r of [...rows]) { const {clip}=clipFor(r); const seg=goalSegment(r.video_url,clip);
+for (const r of [...rows]) { const {clip}=clipFor(r); const seg=goalSegment(calibratedVideoUrl(r.goal_number,r.video_url),clip,r.goal_number); if(scanDuration(seg)!==seg.seconds) early++;
   if (!(seg.goalAt + 0.5 > seg.goalAt)) early++; if (scanTAt(seg.start,seg) !== 0) early++; }
 console.log(`SIUU before goal: ${early}/${rows.length}, iconic ${ic2.length}`);
 if (early) process.exit(1);
-const r35=ic2.find(r=>r.iconic_rank===35); const seg35=goalSegment(r35.video_url,clipFor(r35).clip);
-console.log("iconic35",seg35,"scanT at goal",scanTAt(seg35.goalAt,seg35).toFixed(2),"SIUU at player", (seg35.start+SIUU_AT/15*seg35.seconds).toFixed(1));
+const r35=ic2.find(r=>r.iconic_rank===35); const seg35=goalSegment(calibratedVideoUrl(r35.goal_number,r35.video_url),clipFor(r35).clip,r35.goal_number);
+console.log("iconic35",seg35,"scanT at goal",scanTAt(seg35.goalTime,seg35).toFixed(2),"SIUU at player", seg35.goalTime, "scan dur", scanDuration(seg35));
 
 // Replay reloads segment via loadVideoById, then explicit seek + delayed verify
 // (some players ignore startSeconds and restart at 0:00)

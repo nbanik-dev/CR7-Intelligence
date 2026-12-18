@@ -13,7 +13,9 @@ export function activeDetections(detections, t, windowSec = 0.26) {
 }
 
 export const GOAL_CLIP_SECONDS = 18;
-export const SIUU_AT = 9.5; // scan-scale goal moment
+// Scan clock = REAL seconds inside the segment (0..segment.seconds).
+// Fixed 15s scale removed 18 Dec: #991 segment is 11s, scan ran 15s and
+// phases lagged into replay footage. SIUU/GOAL = goalTime-start per goal.
 // Hand-checked segment overrides (boss QA, frame-checked): source timestamp
 // is NOT always clip start. Goal #991: t=1084 is already AFTER the goal
 // (ball in net ~1079.8, crowd/replay after) — old segment 1082-1100 showed
@@ -70,33 +72,40 @@ export function goalSegment(url, clipSeconds = 16, goalId = null) {
   const goalTime = Math.min(end - 1, Math.max(start + 1, goalAt + ESTIMATED_GOAL_OFFSET));
   return { start, end, seconds, goalAt, goalTime, estimated: true };
 }
-// Scan position (0-15 scale) from the ACTUAL player time — never a free timer.
-// Piecewise so the real goal moment always lands at SIUU_AT (9.5): approach/
-// contact/ball-path before it, celebration after — tactics share this clock.
+// Scan position in REAL segment seconds from ACTUAL player time.
+// Duration == segment length exactly; goal moment at goalOffset(segment).
+export function scanDuration(segment){ return segment?.seconds ?? Math.max(0,(segment?.end??0)-(segment?.start??0)); }
+export function goalOffset(segment){
+  if(!segment) return 0;
+  const gt = segment.goalTime ?? (segment.start + scanDuration(segment)*0.63);
+  return Math.min(scanDuration(segment), Math.max(0, gt - segment.start));
+}
+export function siuuAt(segment){ return goalOffset(segment); }
 export function scanTAt(playerTime, segment) {
-  if (!segment || playerTime == null || playerTime <= segment.start) return 0;
-  if (playerTime >= segment.end) return 15;
-  const gt = segment.goalTime ?? (segment.start + (SIUU_AT / 15) * segment.seconds);
-  if (playerTime <= gt) return ((playerTime - segment.start) / Math.max(0.1, gt - segment.start)) * SIUU_AT;
-  return SIUU_AT + ((playerTime - gt) / Math.max(0.1, segment.end - gt)) * (15 - SIUU_AT);
+  if (!segment || playerTime == null) return 0;
+  return Math.min(scanDuration(segment), Math.max(0, playerTime - segment.start));
 }
 export function scanPlayerTime(scanT, segment) {
-  const gt = segment.goalTime ?? (segment.start + (SIUU_AT / 15) * segment.seconds);
-  if (scanT <= SIUU_AT) return segment.start + (scanT / SIUU_AT) * (gt - segment.start);
-  return gt + ((scanT - SIUU_AT) / (15 - SIUU_AT)) * (segment.end - gt);
+  return segment.start + Math.min(scanDuration(segment), Math.max(0, scanT));
 }
-// Single phase clock shared by scan HUD, intelligence and tactical pitch.
+// Phases mapped to actual goal moment: approach, contact ~2s before goal,
+// ball path ~1s before/at goal, GOAL at goal, celebration after.
+export function scanPhaseTimes(segment){
+  const g=goalOffset(segment), d=scanDuration(segment);
+  const at=(v)=>Math.min(d,Math.max(0,v));
+  return [["APPROACH / RUN-UP",0],["CONTACT / SHOT",at(g-Math.min(2,g*0.6))],["BALL PATH",at(g-Math.min(1,g*0.3))],["GOAL",g],["CELEBRATION / VERDICT",at(g+Math.min(2.5,Math.max(0.3,(d-g)/2)))]];
+}
 export const SCAN_PHASE_AT = [["APPROACH / RUN-UP",0],["CONTACT / SHOT",7.5],["BALL PATH",8.5],["GOAL",9.5],["CELEBRATION / VERDICT",12]];
-export function scanPhaseAt(t){ let cur=SCAN_PHASE_AT[0][0]; for(const [label,at] of SCAN_PHASE_AT) if(t>=at) cur=label; return cur; }
-// Player time at which SIUU fires — always inside the segment, even for
-// shortened compilation clips (previously goalAt+9 was past the end for
-// 95 goals, so SIUU/GOAL never fired or fired out of sync).
-export function siuuPlayerTime(segment){ return segment.goalTime ?? (segment.start + (SIUU_AT/15)*segment.seconds); }
-export function youtubeEmbed(url, clipSeconds, nonce = 0) {
+export function scanPhaseAt(t, segment){
+  const times = segment ? scanPhaseTimes(segment) : SCAN_PHASE_AT;
+  let cur=times[0][0]; for(const [label,at] of times) if(t>=at) cur=label; return cur;
+}
+export function siuuPlayerTime(segment){ return segment.goalTime ?? (segment.start + goalOffset(segment)); }
+export function youtubeEmbed(url, clipSeconds, nonce = 0, goalId = null) {
   if (!url) return "";
   const m = String(url).match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{6,})/);
   if (!m) return "";
-  const { start, end } = goalSegment(url, clipSeconds);
+  const { start, end } = goalSegment(url, clipSeconds, goalId);
   // One goal only: end stops the compilation at this goal's segment.
   // nonce cache-busts replay remounts so player cannot resume from 0:00.
   return `https://www.youtube-nocookie.com/embed/${m[1]}?playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&autoplay=1&enablejsapi=1&start=${start}&end=${end}${nonce ? `&_r=${nonce}` : ""}`;
@@ -127,37 +136,46 @@ export function insightsAt(goal, t, detections) {
 // Tactical scenario per goal type — positions match the actual situation,
 // not one generic midfield run for every goal. Pitch is 700x390, goal right.
 // Keyframes: [scanT, attackerX,Y, defenderX,Y, keeperX,Y, ballX,Y]
-export function tacticalScenario(goal) {
+export function tacticalScenario(goal, segment = null) {
+  let scenario;
   const type = goal?.goalType || goal?.situation || "";
   const body = goal?.type || goal?.body_part || "";
-  if (type === "penalty") return { label: "PENALTY", keys: [
+  if (type === "penalty") scenario = { label: "PENALTY", keys: [
     [0, 600,215, 560,120, 688,195, 626,195],
     [6, 608,208, 560,120, 688,195, 626,195],
     [7.5, 620,200, 560,120, 686,190, 626,195],
     [9.5, 628,198, 560,120, 672,168, 688,168],
     [15, 650,215, 560,120, 665,175, 688,168]] };
-  if (type === "free-kick") return { label: "FREE KICK", keys: [
+  else if (type === "free-kick") scenario = { label: "FREE KICK", keys: [
     [0, 478,238, 558,168, 682,205, 500,220],
     [6, 488,232, 558,168, 682,205, 500,220],
     [7.5, 498,224, 558,168, 680,200, 500,220],
     [9.5, 505,220, 558,168, 668,165, 688,142],
     [15, 540,235, 558,168, 662,170, 688,142]] };
-  if (/header/i.test(body)) return { label: "HEADER — CROSS FROM THE WING", keys: [
+  else if (/header/i.test(body)) scenario = { label: "HEADER — CROSS FROM THE WING", keys: [
     [0, 520,250, 600,205, 682,195, 655,38],
     [6, 575,215, 605,198, 682,195, 660,70],
     [7.5, 608,188, 618,192, 680,192, 612,182],
     [9.5, 612,190, 620,198, 670,205, 688,178],
     [15, 640,225, 620,210, 665,205, 688,178]] };
-  if (type === "outside-open-play") return { label: "LONG SHOT — OUTSIDE THE BOX", keys: [
+  else if (type === "outside-open-play") scenario = { label: "LONG SHOT — OUTSIDE THE BOX", keys: [
     [0, 390,235, 500,200, 682,195, 412,228],
     [6, 435,218, 505,198, 682,195, 452,212],
     [7.5, 462,208, 512,196, 680,192, 470,205],
     [9.5, 468,208, 515,200, 670,168, 688,160],
     [15, 520,230, 520,210, 662,172, 688,160]] };
-  return { label: "OPEN PLAY — FINAL THIRD", keys: [
+  else scenario = { label: "OPEN PLAY — FINAL THIRD", keys: [
     [0, 400,245, 540,200, 682,195, 425,238],
     [6, 500,218, 555,195, 682,195, 520,212],
     [7.5, 565,202, 580,196, 680,192, 578,198],
     [9.5, 580,202, 588,205, 668,220, 688,222],
     [15, 625,232, 590,215, 660,220, 688,222]] };
+  if (segment) {
+    const g=goalOffset(segment), d=scanDuration(segment);
+    const times=[0, Math.max(0,g-Math.min(3.5,g*0.8)), Math.max(0,g-Math.min(2,g*0.6)), g, d];
+    // ensure monotonic
+    for(let i=1;i<times.length;i++) times[i]=Math.max(times[i],times[i-1]);
+    scenario.keys = scenario.keys.map((k,i)=>[times[i],...k.slice(1)]);
+  }
+  return scenario;
 }

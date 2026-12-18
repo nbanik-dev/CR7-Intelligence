@@ -8,7 +8,7 @@ import {
   Search, ShieldCheck, SlidersHorizontal, Sparkles, Target, Upload,
   Video, Waves, X, Zap
 } from "lucide-react";
-import { activeDetections, insightsAt, youtubeEmbed, goalSegment, calibratedVideoUrl, scanTAt, scanPlayerTime, scanPhaseAt, tacticalScenario, SIUU_AT } from "./liveAnalysis.js";
+import { activeDetections, insightsAt, youtubeEmbed, goalSegment, calibratedVideoUrl, scanTAt, scanPlayerTime, scanPhaseAt, tacticalScenario, scanDuration, goalOffset, siuuAt, scanPhaseTimes } from "./liveAnalysis.js";
 import { loadBrowserDetector, filterDetections, SimpleTracker, drawDetections } from "./browserDetection.js";
 import {
   Area, AreaChart, CartesianGrid, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis
@@ -75,18 +75,18 @@ function SectionTitle({ eyebrow, title, detail }) {
   </div>;
 }
 
-function PitchMap({ activeGoal, scan, localMode, liveBoxes = [] }) {
+function PitchMap({ activeGoal, scan, localMode, liveBoxes = [], segment = null }) {
   const [showLanes, setShowLanes] = useState(true);
   const [showPressure, setShowPressure] = useState(true);
   const t = scan?.t || 0;
-  const scenario = tacticalScenario(activeGoal);
+  const scenario = tacticalScenario(activeGoal, segment); const goalAtT = segment ? goalOffset(segment) : 9.5; const contactAtT = segment ? Math.max(0, goalAtT - 2) : 7.5;
   const keys = scenario.keys;
   const seg = keys.findIndex((k,i) => i < keys.length-1 && t >= k[0] && t <= keys[i+1][0]);
   const a = keys[Math.max(0,seg)], b = keys[Math.min(keys.length-1,Math.max(0,seg)+1)];
   const f = b[0] === a[0] ? 0 : Math.min(1, Math.max(0,(t-a[0])/(b[0]-a[0])));
   const pos = i => a[i] + (b[i]-a[i])*f;
   const [ax,ay,dx,dy,kx,ky,bx,by] = [pos(1),pos(2),pos(3),pos(4),pos(5),pos(6),pos(7),pos(8)];
-  const phase = localMode ? "YOUR VIDEO" : scan?.status === "idle" ? "PRESS PLAY GUIDE" : scanPhaseAt(t).replace("GOAL","GOAL!").replace("CELEBRATION / VERDICT","CELEBRATION");
+  const phase = localMode ? "YOUR VIDEO" : scan?.status === "idle" ? "PRESS PLAY GUIDE" : scanPhaseAt(t, segment).replace("GOAL","GOAL!").replace("CELEBRATION / VERDICT","CELEBRATION");
   return <div className="pitch-wrap">
     <div className="pitch-toolbar">
       <span className="live-label"><i /> LIVE TACTICAL VIEW · {localMode ? phase : `${scenario.label} · ${phase}`}</span>
@@ -101,15 +101,15 @@ function PitchMap({ activeGoal, scan, localMode, liveBoxes = [] }) {
       <g fill="none" stroke="#d9e2d9" strokeOpacity=".9" strokeWidth="1.5"><path d="M350 1V389"/><circle cx="350" cy="195" r="58"/><rect x="589" y="91" width="110" height="208"/><rect x="659" y="143" width="40" height="104"/><rect x="1" y="91" width="110" height="208"/></g>
       {/* Lane starts where the play starts — corner/wing for headers, never midfield */}
       {showLanes && !localMode && <path d={scenario.label.startsWith('HEADER') ? `M655 38 Q690 115 612 182` : `M${keys[0][7]} ${keys[0][8]} Q${(keys[0][7]+685)/2} ${Math.min(keys[0][8],195)-40} 685 195`} fill="none" stroke="#e4c27e" strokeWidth="2.5" strokeDasharray="8 7" opacity=".9"/>}
-      {!localMode && scenario.label.startsWith('HEADER') && <><circle cx="655" cy="38" r="7" fill="#e4c27e" stroke="#111" strokeWidth="2"/><text x="575" y="30" fill="#fff" fontSize="13" fontWeight="800" stroke="#062315" strokeWidth="3" paintOrder="stroke">CORNER / CROSS</text>{t < 9.5 && <path d={`M655 38 Q680 120 ${bx} ${by}`} fill="none" stroke="#fff" strokeWidth="2.5" strokeDasharray="6 5" opacity=".9"/>}</>}
-      {t >= 7.5 && <path d={`M${keys[2][7]} ${keys[2][8]} Q${(keys[2][7]+685)/2} ${Math.min(keys[2][8],by)-45} ${bx} ${by}`} fill="none" stroke="#fff" strokeWidth="3" opacity=".95"/>}
+      {!localMode && scenario.label.startsWith('HEADER') && <><circle cx="655" cy="38" r="7" fill="#e4c27e" stroke="#111" strokeWidth="2"/><text x="575" y="30" fill="#fff" fontSize="13" fontWeight="800" stroke="#062315" strokeWidth="3" paintOrder="stroke">CORNER / CROSS</text>{t < goalAtT && <path d={`M655 38 Q680 120 ${bx} ${by}`} fill="none" stroke="#fff" strokeWidth="2.5" strokeDasharray="6 5" opacity=".9"/>}</>}
+      {t >= contactAtT && <path d={`M${keys[2][7]} ${keys[2][8]} Q${(keys[2][7]+685)/2} ${Math.min(keys[2][8],by)-45} ${bx} ${by}`} fill="none" stroke="#fff" strokeWidth="3" opacity=".95"/>}
       {localMode && liveBoxes.length ? liveBoxes.map((b,i)=><g key={i}><circle cx={30+b.cx*640} cy={30+b.cy*330} r={b.class==="ball"?6:11} fill={b.class==="ball"?"#fff":"#e6c47e"} stroke="#111" strokeWidth="2"/><text x={22+b.cx*640} y={18+b.cy*330} fill="#fff" fontSize="12" fontWeight="700">{b.class} #{b.track_id ?? "?"}</text></g>) : <>{showPressure && <circle cx={dx} cy={dy} r="55" fill="#e17b68" opacity=".16"/>}
       <circle cx={ax} cy={ay} r="12" fill="#e6c47e" stroke="#fff" strokeWidth="2.5"/>
       <circle cx={dx} cy={dy} r="10" fill="#e27c6b" stroke="#fff" strokeWidth="2"/>
       <circle cx={dx+65} cy={dy+45} r="10" fill="#e27c6b" stroke="#fff" strokeWidth="2"/>
       <circle cx={kx} cy={ky} r="11" fill="#f3eee2" stroke="#e6c47e" strokeWidth="3"/>
       <circle cx={bx} cy={by} r="6" fill="#fff" stroke="#111" strokeWidth="1.5"/>
-      {t >= 9.5 && <text x="600" y="120" fill="#e6c47e" fontSize="34" fontWeight="900">GOAL!</text>}
+      {t >= goalAtT && <text x="600" y="120" fill="#e6c47e" fontSize="34" fontWeight="900">GOAL!</text>}
       <g fill="#fff" fontSize="13" fontWeight="700" stroke="#062315" strokeWidth="3" paintOrder="stroke">
         <text x={ax-32} y={ay-20}>ATTACKER</text><text x={dx-34} y={dy-18}>DEFENDER</text><text x={kx-28} y={ky-20}>KEEPER</text></g></>}
     </svg>
@@ -268,14 +268,13 @@ export default function App() {
     setNotice(`Goal #${id} loaded — tap PLAY VIDEO, scan guide starts with the video.`);
     setTimeout(() => document.getElementById("goal-player")?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
   }
-  const SCAN_PHASES = [
-    ["APPROACH / RUN-UP", 0, g => `Seen: ${g.club} vs ${g.opponent}, minute ${g.minute}', ${g.competition}. Approach and body shape set up the ${String(g.type).toLowerCase()} finish.`],
-    ["CONTACT / SHOT", 7.5, g => `Seen: ${g.type} contact (${g.goalType || g.situation})${g.assist ? `, assist by ${g.assist}` : ""}. Guess: early contact can beat the keeper before he sets.`],
-    ["BALL PATH", 8.5, g => `Ball path guess from shot type and score state ${g.scoreAtGoal || g.result || "the match"} — simple guide, not tracking.`],
-    ["GOAL", 9.5, g => `Goal #${g.id} confirmed in archive. Result ${g.result || "confirmed"}. ${g.whyIconic || ""}`],
-    ["CELEBRATION / VERDICT", 12, g => g.whyHeIsBest || "Facts above, guesses labelled."],
+  const SCAN_PHASE_TEXT = [
+    ["APPROACH / RUN-UP", g => `Seen: ${g.club} vs ${g.opponent}, minute ${g.minute}', ${g.competition}. Approach and body shape set up the ${String(g.type).toLowerCase()} finish.`],
+    ["CONTACT / SHOT", g => `Seen: ${g.type} contact (${g.goalType || g.situation})${g.assist ? `, assist by ${g.assist}` : ""}. Guess: early contact can beat the keeper before he sets.`],
+    ["BALL PATH", g => `Ball path guess from shot type and score state ${g.scoreAtGoal || g.result || "the match"} — simple guide, not tracking.`],
+    ["GOAL", g => `Goal #${g.id} confirmed in archive. Result ${g.result || "confirmed"}. ${g.whyIconic || ""}`],
+    ["CELEBRATION / VERDICT", g => g.whyHeIsBest || "Facts above, guesses labelled."],
   ];
-  const scanPhase = [...SCAN_PHASES].reverse().find(([, at]) => scan.t >= at) || SCAN_PHASES[0];
   function stopScanTimer() { if (scanRef.current.timer) clearInterval(scanRef.current.timer); scanRef.current.timer = 0; }
   const ytPlayerRef = useRef(null);
   function playScan(from = null) {
@@ -283,11 +282,13 @@ export default function App() {
     const start = from !== null ? from : (scan.status === "paused" ? scan.t : 0);
     if (start === 0) scanRef.current.celebrated = false;
     let t = start;
+    const seg0 = goalSegment(selected?.videoUrl, selected?.clipSeconds, selected?.id);
+    const dur = scanDuration(seg0), gAt = siuuAt(seg0);
     setScan({ status: "running", t });
     scanRef.current.timer = setInterval(() => {
-      t = Math.min(15, +(t + 0.1 * 15 / ((scanRef.current.clipSeconds || 16) + 2)).toFixed(2));
-      if (t >= SIUU_AT && !scanRef.current.celebrated) { scanRef.current.celebrated = true; setSiuuu(true); setTimeout(() => setSiuuu(false), 2600); }
-      if (t >= 15) { stopScanTimer(); setScan({ status: "done", t: 15 }); ytCommand("pauseVideo"); setNotice("Goal clip finished — tap REPLAY GOAL to watch again."); }
+      t = Math.min(dur, +(t + 0.1).toFixed(2));
+      if (t >= gAt && !scanRef.current.celebrated) { scanRef.current.celebrated = true; setSiuuu(true); setTimeout(() => setSiuuu(false), 2600); }
+      if (t >= dur) { stopScanTimer(); setScan({ status: "done", t: dur }); ytCommand("pauseVideo"); setNotice("Goal clip finished — tap REPLAY GOAL to watch again."); }
       else setScan({ status: "running", t });
     }, 100);
   }
@@ -304,7 +305,7 @@ export default function App() {
     setTimeout(() => { setEmbedNonce(n => n + 1); setEmbedOn(true); }, 150);
     setNotice("Replaying exact goal portion — scan guide restarting with the video.");
   }
-  function seekScan(t) { stopScanTimer(); if (t < SIUU_AT) scanRef.current.celebrated = false; setScan({ status: "paused", t }); const seg = goalSegment(selected?.videoUrl, selected?.clipSeconds, selected?.id); try { ytPlayerRef.current?.seekTo(scanPlayerTime(t, seg), true); ytPlayerRef.current?.pauseVideo(); } catch {} }
+  function seekScan(t) { stopScanTimer(); const segS = goalSegment(selected?.videoUrl, selected?.clipSeconds, selected?.id); if (t < siuuAt(segS)) scanRef.current.celebrated = false; setScan({ status: "paused", t }); const seg = goalSegment(selected?.videoUrl, selected?.clipSeconds, selected?.id); try { ytPlayerRef.current?.seekTo(scanPlayerTime(t, seg), true); ytPlayerRef.current?.pauseVideo(); } catch {} }
   const [videoUrl, setVideoUrl] = useState("");
   const [videoName, setVideoName] = useState("");
   const [videoFile, setVideoFile] = useState(null);
@@ -463,6 +464,10 @@ export default function App() {
   const fileRef = useRef(null);
 
   const selected = goals.find(g => String(g.id) === String(selectedId)) || goals[0];
+  const selectedSeg = goalSegment(selected?.videoUrl, selected?.clipSeconds, selected?.id);
+  const scanDur = scanDuration(selectedSeg), goalOff = goalOffset(selectedSeg);
+  const SCAN_PHASES = scanPhaseTimes(selectedSeg).map(([label, at], i) => [label, at, SCAN_PHASE_TEXT[i][1]]);
+  const scanPhase = [...SCAN_PHASES].reverse().find(([, at]) => scan.t >= at) || SCAN_PHASES[0];
   useEffect(() => {
     if (!embedOn || embedBlocked) return;
     let player;
@@ -472,16 +477,16 @@ export default function App() {
       if (cur >= seg.start - 0.5 && cur <= seg.start + 3) { scanRef.current.entered = true; setSeekGate(false); }
       // Segment finished: pause + done. NEVER seek back to start here —
       // that made the clip auto-replay (boss: video on korle replay theke shuru).
-      if (scanRef.current.entered && cur >= seg.end - 0.15 && (state === 1 || advancing)) { try { player.pauseVideo(); } catch {} stopScanTimer(); setScan({ status: "done", t: 15 }); setNotice("Goal clip finished — tap REPLAY GOAL to watch again."); return; }
+      if (scanRef.current.entered && cur >= seg.end - 0.15 && (state === 1 || advancing)) { try { player.pauseVideo(); } catch {} stopScanTimer(); setScan({ status: "done", t: scanDuration(seg) }); setNotice("Goal clip finished — tap REPLAY GOAL to watch again."); return; }
       if (!scanRef.current.entered && (state === 1 || state === 3 || state === 5 || state === -1 || advancing) && (cur < seg.start - 0.5 || cur > seg.start + 3)) { const now = Date.now(); if (now - (scanRef.current.lastSeek || 0) > 1200) { scanRef.current.lastSeek = now; try { player.seekTo(seg.start, true); } catch {} } return; }
       if (state !== 1 && !advancing) return; const t = scanTAt(cur, seg);
-      if (t >= SIUU_AT && !scanRef.current.celebrated) { scanRef.current.celebrated = true; setSiuuu(true); setTimeout(() => setSiuuu(false), 2600); }
+      if (t >= siuuAt(seg) && !scanRef.current.celebrated) { scanRef.current.celebrated = true; setSiuuu(true); setTimeout(() => setSiuuu(false), 2600); }
       setScan({ status: "running", t }); } catch {} };
     scanRef.current.sync = syncFromPlayer;
     const init = () => { if (window.YT?.Player && document.getElementById("goal-youtube-player")) player = ytPlayerRef.current = new window.YT.Player("goal-youtube-player", { videoId: youtubeId(selected?.videoUrl), playerVars: { playsinline: 1, rel: 0, modestbranding: 1, iv_load_policy: 3, autoplay: 1, start: seg.start, end: seg.end }, events: { onReady: e => { try { setSeekGate(true); scanRef.current.entered = false; scanRef.current.lastSeek = 0; e.target.loadVideoById({ videoId: youtubeId(selected?.videoUrl), startSeconds: seg.start, endSeconds: seg.end }); e.target.playVideo(); [700, 1800].forEach(ms => setTimeout(() => { try { if (scanRef.current.entered) return; const cur = e.target.getCurrentTime?.(); if (cur != null && (cur < seg.start - 0.5 || cur > seg.start + 3)) { e.target.seekTo(seg.start, true); e.target.playVideo(); } } catch {} }, ms)); } catch {} stopScanTimer(); scanRef.current.timer = setInterval(syncFromPlayer, 100); }, onStateChange: e => {
       if (e.data === 1) { syncFromPlayer(); if (!scanRef.current.timer) scanRef.current.timer = setInterval(syncFromPlayer, 100); }
       if (e.data === 2) { try { const cur = player?.getCurrentTime?.(); if (cur != null) setScan(v => v.status === "done" ? v : { status: "paused", t: scanTAt(cur, seg) }); } catch {} }
-      if (e.data === 0) { stopScanTimer(); setScan({ status: "done", t: 15 }); setNotice("Goal clip finished — tap REPLAY GOAL to watch again."); } }, onError: () => { stopScanTimer(); setEmbedBlocked(true); setEmbedOn(false); } } }); };
+      if (e.data === 0) { stopScanTimer(); setScan({ status: "done", t: scanDuration(seg) }); setNotice("Goal clip finished — tap REPLAY GOAL to watch again."); } }, onError: () => { stopScanTimer(); setEmbedBlocked(true); setEmbedOn(false); } } }); };
     if (window.YT?.Player) init();
     else { const prev = window.onYouTubeIframeAPIReady; window.onYouTubeIframeAPIReady = () => { prev?.(); init(); };
       if (!document.querySelector('script[src*="youtube.com/iframe_api"]')) { const sc = document.createElement("script"); sc.src = "https://www.youtube.com/iframe_api"; document.body.appendChild(sc); } }
@@ -901,9 +906,9 @@ export default function App() {
                   {embedOn && !embedBlocked && scan.status !== "done" && <button className="video-fallback-link" onClick={() => { setEmbedOn(false); setEmbedBlocked(true); }}>Video not playing?</button>}
                   <div className={`scan-hud ${scan.status}`} aria-hidden="true">
                     <span className="scan-corner tl"/><span className="scan-corner tr"/><span className="scan-corner bl"/><span className="scan-corner br"/>
-                    {scan.status !== "idle" && <><span className="scan-line" style={{ top: `${8 + (scan.t / 15) * 80}%` }}/>}
+                    {scan.status !== "idle" && <><span className="scan-line" style={{ top: `${8 + (scan.t / scanDur) * 80}%` }}/>}
                     <span className="scan-chip">{scan.status === "running" ? "● SCAN GUIDE RUNNING" : scan.status === "done" ? "✓ GUIDE COMPLETE" : "SCAN GUIDE READY"} · {scanPhase[0]}</span>
-                    <span className="scan-progress"><i style={{ width: `${(scan.t / 15) * 100}%` }}/></span></>}
+                    <span className="scan-progress"><i style={{ width: `${(scan.t / scanDur) * 100}%` }}/></span></>}
                   </div>
                 </div> :
                 <div className="video-empty">
@@ -928,7 +933,7 @@ export default function App() {
                 {scan.status === "running"
                   ? <button onClick={pauseScan}>❚❚ PAUSE GUIDE</button>
                   : scan.status === "done" ? <span>✓ GUIDE COMPLETE — replay on the video</span> : <button onClick={resumeScan}>{scan.status === "paused" ? "▶ RESUME GUIDE" : "▶ PLAY GUIDE"}</button>}
-                <span>{scanPhase[0]} · {scan.t.toFixed(1)}s / 15s · scan guide matched to the goal moment</span>
+                <span>{scanPhase[0]} · {scan.t.toFixed(1)}s / {scanDur}s · scan guide matched to the goal moment</span>
               </div>
               <div className="scan-steps">{SCAN_PHASES.filter(([, at]) => scan.t >= at).map(([label, at]) =>
                 <button key={label} className={scanPhase[0] === label ? "active" : ""} onClick={() => seekScan(at)}>{label}</button>)}</div>
@@ -937,8 +942,8 @@ export default function App() {
               <b>LIVE INTELLIGENCE</b>
               {insightsAt(selected, scan.t, liveDetections).slice(0, SCAN_PHASES.filter(([, at]) => scan.t >= at).length).map((x, i) => <span key={i}><em>{x.kind.toUpperCase()}</em> {x.text}</span>)}
               {selected.videoUrl && <a href={selected.videoUrl} target="_blank" rel="noreferrer">WATCH ON YOUTUBE</a>}
-              {scan.t >= 12 && selected.whyHeIsBest && <div className="why-best"><b>WHY HE IS THE BEST</b><p>{selected.whyHeIsBest}</p></div>}
-              {scan.t >= SIUU_AT && <button className="siuuu-button" onClick={() => { setSiuuu(false); requestAnimationFrame(() => setSiuuu(true)); setTimeout(() => setSiuuu(false), 2600); }}>SIUUU! CELEBRATE</button>}
+              {scan.t >= goalOff + Math.min(2.5, Math.max(0.3, (scanDur - goalOff) / 2)) && selected.whyHeIsBest && <div className="why-best"><b>WHY HE IS THE BEST</b><p>{selected.whyHeIsBest}</p></div>}
+              {scan.t >= goalOff && <button className="siuuu-button" onClick={() => { setSiuuu(false); requestAnimationFrame(() => setSiuuu(true)); setTimeout(() => setSiuuu(false), 2600); }}>SIUUU! CELEBRATE</button>}
               {siuuu && <div className="siuuu-pop" aria-live="polite">SIUUU!</div>}
               </>}
             </div>}
