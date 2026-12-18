@@ -17,14 +17,14 @@ assert.equal(activeDetections(dets, 999).length, 0);
 const ins = insightsAt({ id: 991, isDemo: false, type: "Left foot", goalType: "inside-open-play", minute: "82", opponent: "Al Feiha", competition: "Saudi Pro League", date: "2026-12-16", scoreAtGoal: "4–2", result: "4–2", assist: "Samú Costa", shirt: "7" }, 0, dets);
 assert.ok(ins.some(x => x.kind === "observed") && ins.some(x => x.kind === "inferred" && /not his thoughts/.test(x.text)));
 assert.ok(ins.some(x => x.kind === "detected"));
-// Goal #991 live segment 1071.5-1076.5, goal 1072.5; scan duration == 5s segment
+// Goal #991 live segment 1066.5-1076.5, goal 1072.5; scan duration == 10s segment
 const seg991 = goalSegment("https://www.youtube.com/watch?v=ziCibhCGvfk&t=1084s", 16, 991);
-assert.deepEqual([seg991.start, seg991.end, seg991.goalTime], [1071.5, 1076.5, 1072.5]);
-assert.ok(youtubeEmbed("https://www.youtube.com/watch?v=ziCibhCGvfk&t=1084s", 16, 7, 991).includes("start=1071&end=1077&_r=7"));
-assert.equal(scanPhaseAt(scanTAt(1071.6, seg991), seg991), "APPROACH / RUN-UP");
-assert.ok(Math.abs(scanTAt(1072.5, seg991) - 1) < 0.01);
+assert.deepEqual([seg991.start, seg991.end, seg991.goalTime], [1066.5, 1076.5, 1072.5]);
+assert.ok(youtubeEmbed("https://www.youtube.com/watch?v=ziCibhCGvfk&t=1084s", 16, 7, 991).includes("start=1066&end=1077&_r=7"));
+assert.equal(scanPhaseAt(scanTAt(1066.6, seg991), seg991), "APPROACH / RUN-UP");
+assert.ok(Math.abs(scanTAt(1072.5, seg991) - 6) < 0.01);
 assert.equal(scanPhaseAt(scanTAt(1072.6, seg991), seg991), "GOAL");
-assert.ok(Math.abs(scanPlayerTime(1, seg991) - 1072.5) < 0.01);
-assert.equal(scanTAt(1076.5, seg991), 5);
+assert.ok(Math.abs(scanPlayerTime(6, seg991) - 1072.5) < 0.01);
+assert.equal(scanTAt(1076.5, seg991), 10);
 assert.equal(tacticalScenario({ goalType: "inside-open-play", type: "Left foot" }).label, "OPEN PLAY — FINAL THIRD");
 console.log("PASS live sync: overlay timestamp alignment + insights + youtube embed");

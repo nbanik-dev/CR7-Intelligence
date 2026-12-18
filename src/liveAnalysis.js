@@ -44,12 +44,12 @@ export function goalSegment(url, clipSeconds = 16, goalId = null) {
     // Frame recheck 18 Dec: #991 calibration 1079.8 was the REPLAY angle
     // goal moment. Live goal is ~1072.5 (buildup 1065, ball in net 1073,
     // replay angles 1074+). Boss saw replay footage — exact live segment:
-    // Boss 18 Dec: exact goal quickly — short 1s buildup, goal+4 end.
-    // #991: start 1071.5, goal 1072.5, end 1076.5.
+    // Boss 18 Dec: exact goal quickly — 6s buildup, goal+4 end (boss: 1s showed only celebration).
+    // #991: start 1066.5, goal 1072.5, end 1076.5.
     const goalTime = Number(goalId) === 991 ? 1072.5 : cal[2];
     const prev = CALIBRATION[goalId - 1], next = CALIBRATION[goalId + 1];
-    let start = Math.max(0, goalTime - 1);
-    if (prev && prev[0] === cal[0] && Number(goalId) !== 991) start = Math.max(start, Math.min(goalTime - 0.5, prev[2] + 1));
+    let start = Math.max(0, goalTime - 6);
+    if (prev && prev[0] === cal[0] && Number(goalId) !== 991) start = Math.max(start, Math.min(goalTime - 0.5, prev[2] + 2));
     let end = goalTime + 4;
     if (next && next[0] === cal[0]) end = Math.min(end, Math.max(goalTime + 1.5, next[2] - 3));
     return { start, end, seconds: end - start, goalAt: cal[1], goalTime, handChecked: true, calibrated: true };
@@ -58,13 +58,13 @@ export function goalSegment(url, clipSeconds = 16, goalId = null) {
   const goalAt = t ? Number(t[1]) : 0;
   const vid = (String(url || "").match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{6,})/) || [])[1];
   const ov = SEGMENT_OVERRIDES[`${vid}:${goalAt}`];
-  if (ov) { const start=Math.max(0,ov.goalTime-1), end=ov.goalTime+4; return { ...ov, start, end, seconds: end-start, goalAt }; }
+  if (ov) { const start=Math.max(0,ov.goalTime-6), end=ov.goalTime+4; return { ...ov, start, end, seconds: end-start, goalAt }; }
   // Source timestamp marks the START of the goal clip/build-up, not the goal
   // moment (boss QA: ending at t+6 cut videos before the goal). Start just
   // before it and run long enough to include goal + celebration, capped
   // before the next goal's timestamp in a compilation (clipSeconds).
   const goalTime = goalAt + ESTIMATED_GOAL_OFFSET;
-  const start = Math.max(0, goalTime - 1);
+  const start = Math.max(0, goalTime - 6);
   const end = goalTime + 4;
   const seconds = end - start;
   return { start, end, seconds, goalAt, goalTime, estimated: true };

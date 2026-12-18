@@ -33,5 +33,5 @@ console.log("iconic35",seg35,"scanT at goal",scanTAt(seg35.goalTime,seg35).toFix
 if (!app.includes("setSeekGate(true)")) throw new Error("seek gate missing");
 if (!app.includes("cur <= seg.start + 3")) throw new Error("exact segment entry window missing");
 const seg991 = goalSegment("https://www.youtube.com/watch?v=ziCibhCGvfk&t=1084s", 16, 991);
-if (!(seg991.start===1071.5 && seg991.goalTime===1072.5 && seg991.end===1076.5)) throw new Error("991 live segment wrong "+JSON.stringify(seg991));
+if (!(seg991.start===1066.5 && seg991.goalTime===1072.5 && seg991.end===1076.5)) throw new Error("991 live segment wrong "+JSON.stringify(seg991));
 console.log("replay: fresh remount + seek gate, 991 live segment", seg991);
