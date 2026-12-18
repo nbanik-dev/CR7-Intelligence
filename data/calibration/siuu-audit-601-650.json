@@ -1,0 +1,352 @@
+[
+ {
+  "goal": 601,
+  "goal_time": 649.5,
+  "siuu_time": null,
+  "end_time": 651,
+  "reason": "replay_cut"
+ },
+ {
+  "goal": 602,
+  "goal_time": 654.5,
+  "siuu_time": null,
+  "end_time": 656,
+  "reason": "replay_cut"
+ },
+ {
+  "goal": 603,
+  "goal_time": 663.5,
+  "siuu_time": null,
+  "end_time": 665,
+  "reason": "replay_cut"
+ },
+ {
+  "goal": 604,
+  "goal_time": 671.5,
+  "siuu_time": null,
+  "end_time": 676,
+  "reason": "no_siuu_celebration"
+ },
+ {
+  "goal": 605,
+  "goal_time": 89.0,
+  "siuu_time": null,
+  "end_time": 99,
+  "reason": "no_siuu_celebration"
+ },
+ {
+  "goal": 606,
+  "goal_time": 679.5,
+  "siuu_time": null,
+  "end_time": 681,
+  "reason": "replay_cut"
+ },
+ {
+  "goal": 607,
+  "goal_time": 688.5,
+  "siuu_time": null,
+  "end_time": 690,
+  "reason": "replay_cut"
+ },
+ {
+  "goal": 608,
+  "goal_time": 696.5,
+  "siuu_time": null,
+  "end_time": 699,
+  "reason": "replay_cut"
+ },
+ {
+  "goal": 609,
+  "goal_time": 5128.5,
+  "siuu_time": 5133,
+  "end_time": 5134,
+  "reason": null
+ },
+ {
+  "goal": 610,
+  "goal_time": 5138.5,
+  "siuu_time": null,
+  "end_time": 5146,
+  "reason": "no_siuu_celebration"
+ },
+ {
+  "goal": 611,
+  "goal_time": 5151.5,
+  "siuu_time": null,
+  "end_time": 5157,
+  "reason": "no_siuu_celebration"
+ },
+ {
+  "goal": 612,
+  "goal_time": 5163.5,
+  "siuu_time": 5170,
+  "end_time": 5171,
+  "reason": null
+ },
+ {
+  "goal": 613,
+  "goal_time": 708.5,
+  "siuu_time": null,
+  "end_time": 710,
+  "reason": "replay_cut"
+ },
+ {
+  "goal": 614,
+  "goal_time": 5180.5,
+  "siuu_time": null,
+  "end_time": 5191,
+  "reason": "no_siuu_celebration"
+ },
+ {
+  "goal": 615,
+  "goal_time": 5192.5,
+  "siuu_time": null,
+  "end_time": 5197,
+  "reason": "next_clip_cut"
+ },
+ {
+  "goal": 616,
+  "goal_time": 5202.5,
+  "siuu_time": null,
+  "end_time": 5214,
+  "reason": "no_siuu_celebration"
+ },
+ {
+  "goal": 617,
+  "goal_time": 5221.5,
+  "siuu_time": null,
+  "end_time": 5229,
+  "reason": "no_siuu_celebration"
+ },
+ {
+  "goal": 618,
+  "goal_time": 5236.5,
+  "siuu_time": null,
+  "end_time": 5243,
+  "reason": "no_siuu_celebration"
+ },
+ {
+  "goal": 619,
+  "goal_time": 5246.5,
+  "siuu_time": null,
+  "end_time": 5257,
+  "reason": "no_siuu_celebration"
+ },
+ {
+  "goal": 620,
+  "goal_time": 5263.5,
+  "siuu_time": null,
+  "end_time": 5272,
+  "reason": "no_siuu_celebration"
+ },
+ {
+  "goal": 621,
+  "goal_time": 5278.5,
+  "siuu_time": null,
+  "end_time": 5289,
+  "reason": "no_siuu_celebration"
+ },
+ {
+  "goal": 622,
+  "goal_time": 5291.5,
+  "siuu_time": null,
+  "end_time": 5302,
+  "reason": "no_siuu_celebration"
+ },
+ {
+  "goal": 623,
+  "goal_time": 5305.5,
+  "siuu_time": null,
+  "end_time": 5312,
+  "reason": "no_siuu_celebration"
+ },
+ {
+  "goal": 624,
+  "goal_time": 5315.5,
+  "siuu_time": null,
+  "end_time": 5322,
+  "reason": "no_siuu_celebration"
+ },
+ {
+  "goal": 625,
+  "goal_time": 5347.5,
+  "siuu_time": null,
+  "end_time": 5356,
+  "reason": "no_siuu_celebration"
+ },
+ {
+  "goal": 626,
+  "goal_time": 5361.5,
+  "siuu_time": null,
+  "end_time": 5371,
+  "reason": "no_siuu_celebration"
+ },
+ {
+  "goal": 627,
+  "goal_time": 5373.5,
+  "siuu_time": null,
+  "end_time": 5379,
+  "reason": "no_siuu_celebration"
+ },
+ {
+  "goal": 628,
+  "goal_time": 5381.5,
+  "siuu_time": 5387,
+  "end_time": 5388,
+  "reason": null
+ },
+ {
+  "goal": 629,
+  "goal_time": 5397.5,
+  "siuu_time": null,
+  "end_time": 5408,
+  "reason": "no_siuu_celebration"
+ },
+ {
+  "goal": 630,
+  "goal_time": 5413.5,
+  "siuu_time": 5417,
+  "end_time": 5418,
+  "reason": null
+ },
+ {
+  "goal": 631,
+  "goal_time": 5425.5,
+  "siuu_time": null,
+  "end_time": 5437,
+  "reason": "no_siuu_celebration"
+ },
+ {
+  "goal": 632,
+  "goal_time": 5438.5,
+  "siuu_time": null,
+  "end_time": 5443,
+  "reason": "no_siuu_celebration"
+ },
+ {
+  "goal": 633,
+  "goal_time": 5450.5,
+  "siuu_time": 5454,
+  "end_time": 5455,
+  "reason": null
+ },
+ {
+  "goal": 634,
+  "goal_time": 5465.5,
+  "siuu_time": 5469,
+  "end_time": 5470,
+  "reason": null
+ },
+ {
+  "goal": 635,
+  "goal_time": 5478.5,
+  "siuu_time": 5487,
+  "end_time": 5488,
+  "reason": null
+ },
+ {
+  "goal": 636,
+  "goal_time": 5492.5,
+  "siuu_time": null,
+  "end_time": 5500,
+  "reason": "no_siuu_celebration"
+ },
+ {
+  "goal": 637,
+  "goal_time": 5505.5,
+  "siuu_time": null,
+  "end_time": 5515,
+  "reason": "no_siuu_celebration"
+ },
+ {
+  "goal": 638,
+  "goal_time": 5520.5,
+  "siuu_time": null,
+  "end_time": 5526,
+  "reason": "no_siuu_celebration"
+ },
+ {
+  "goal": 639,
+  "goal_time": 5530.5,
+  "siuu_time": null,
+  "end_time": 5540,
+  "reason": "no_siuu_celebration"
+ },
+ {
+  "goal": 640,
+  "goal_time": 5546.5,
+  "siuu_time": null,
+  "end_time": 5555,
+  "reason": "no_siuu_celebration"
+ },
+ {
+  "goal": 641,
+  "goal_time": 5560.5,
+  "siuu_time": null,
+  "end_time": 5566,
+  "reason": "no_siuu_celebration"
+ },
+ {
+  "goal": 642,
+  "goal_time": 5570.5,
+  "siuu_time": null,
+  "end_time": 5580,
+  "reason": "no_siuu_celebration"
+ },
+ {
+  "goal": 643,
+  "goal_time": 5586.5,
+  "siuu_time": 5592,
+  "end_time": 5593,
+  "reason": null
+ },
+ {
+  "goal": 644,
+  "goal_time": 5606.5,
+  "siuu_time": null,
+  "end_time": 5616,
+  "reason": "no_siuu_celebration"
+ },
+ {
+  "goal": 645,
+  "goal_time": 5621.5,
+  "siuu_time": null,
+  "end_time": 5630,
+  "reason": "no_siuu_celebration"
+ },
+ {
+  "goal": 646,
+  "goal_time": 718.5,
+  "siuu_time": null,
+  "end_time": 720,
+  "reason": "next_clip_cut"
+ },
+ {
+  "goal": 647,
+  "goal_time": 728.5,
+  "siuu_time": null,
+  "end_time": 729,
+  "reason": "replay_cut"
+ },
+ {
+  "goal": 648,
+  "goal_time": 7.5,
+  "siuu_time": null,
+  "end_time": 10,
+  "reason": "replay_cut"
+ },
+ {
+  "goal": 649,
+  "goal_time": 38.5,
+  "siuu_time": null,
+  "end_time": 41,
+  "reason": "replay_cut"
+ },
+ {
+  "goal": 650,
+  "goal_time": 5712.5,
+  "siuu_time": null,
+  "end_time": 5721,
+  "reason": "no_siuu_celebration"
+ }
+]

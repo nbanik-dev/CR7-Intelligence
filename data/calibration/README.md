@@ -31,3 +31,11 @@ Segment rule changed: start at attempt clip start (source_t, 2.5-6s buildup),
 end goal+3 celebration; SIUU at celebration phase after goal; segment-end
 pause enforcer re-pauses YouTube until stopped. Per-goal verdicts:
 live-audit-*.json in this folder.
+
+## SIUU jump audit 18 Dec 2026 (boss order)
+991/991 goals frame-checked (1fps sheets goal-2..goal+14, every sheet read
+visually). SIUU jump visible in source clip: 103 goals — graphic fires
+exactly at jump second (src/siuuData.js), segment end extended to landing.
+No jump in footage: 888 (no_siuu_celebration 563, replay_cut 195,
+next_clip_cut 74, crowd_cut 47, not_visible 9) — graphic after goal in
+celebration (boss approved). Per-goal verdicts: siuu-audit-*.json.

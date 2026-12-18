@@ -19,12 +19,12 @@ assert.ok(ins.some(x => x.kind === "observed") && ins.some(x => x.kind === "infe
 assert.ok(ins.some(x => x.kind === "detected"));
 // Goal #991 official SPL segment 541-552.5, goal 547, SIUU jump 551
 const seg991 = goalSegment("https://www.youtube.com/watch?v=06gbKbveDcI&t=541s", 16, 991);
-assert.deepEqual([seg991.start, seg991.end, seg991.goalTime], [541, 552.5, 547]);
+assert.deepEqual([seg991.start, seg991.end, seg991.goalTime], [541, 553, 547]);
 assert.ok(youtubeEmbed("https://www.youtube.com/watch?v=06gbKbveDcI&t=541s", 16, 7, 991).includes("start=541&end=553&_r=7"));
 assert.equal(scanPhaseAt(scanTAt(541.1, seg991), seg991), "APPROACH / RUN-UP");
 assert.ok(Math.abs(scanTAt(547, seg991) - 6) < 0.01);
 assert.equal(scanPhaseAt(scanTAt(547.1, seg991), seg991), "GOAL");
 assert.ok(Math.abs(scanPlayerTime(6, seg991) - 547) < 0.01);
-assert.equal(scanTAt(552.5, seg991), 11.5);
+assert.equal(scanTAt(553, seg991), 12);
 assert.equal(tacticalScenario({ goalType: "inside-open-play", type: "Left foot" }).label, "OPEN PLAY — FINAL THIRD");
 console.log("PASS live sync: overlay timestamp alignment + insights + youtube embed");

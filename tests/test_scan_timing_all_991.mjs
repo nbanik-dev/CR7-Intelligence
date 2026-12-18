@@ -32,3 +32,7 @@ for(const r of rows){
 }
 console.log(`scan timing simulation: ${ok}/${rows.length} pass, shortened segments ${short}, SIUU inside segment for all`);
 for(const n of [1,35,97,117,649,820,987,991]){const r=rows.find(x=>x.goal_number===n);const seg=goalSegment(calibratedVideoUrl(r.goal_number,r.video_url),clipFor(r),r.goal_number);console.log(`sample #${n} seg ${seg.start}-${seg.end} siuu@${siuuPlayerTime(seg).toFixed(1)}`);}
+// SIUU audit exact: jump visible 103 goals, graphic at jump second
+import { SIUU } from "../src/siuuData.js";
+let exact=0; for(const [g,[st,en]] of Object.entries(SIUU)){const r=rows.find(x=>x.goal_number===+g);const seg=goalSegment(calibratedVideoUrl(r.goal_number,r.video_url),clipFor(r),r.goal_number);if(Math.abs(siuuPlayerTime(seg)-st)>0.001) throw new Error(`#${g} SIUU not exact`);if(seg.end<en) throw new Error(`#${g} ends before landing`);exact++;}
+console.log(`SIUU exact jump: ${exact}/103, fallback after goal: ${991-exact}`);

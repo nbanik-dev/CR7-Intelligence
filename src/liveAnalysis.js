@@ -1,4 +1,5 @@
 import { CALIBRATION } from "./calibrationData.js";
+import { SIUU } from "./siuuData.js";
 // Pure sync logic for Live Analysis Player (unit-tested in tests/test_live_sync.mjs)
 export function activeDetections(detections, t, windowSec = 0.26) {
   if (!Array.isArray(detections)) return [];
@@ -67,7 +68,13 @@ export function goalSegment(url, clipSeconds = 16, goalId = null) {
       end = Math.min(end, Math.max(goalTime + 1.2, next[2] - 3));
       if (next[1] > goalTime + 1.2) end = Math.min(end, Math.max(goalTime + 1.2, next[1] - 0.5));
     }
-    return { start, end, seconds: end - start, goalAt: cal[1], goalTime, videoId: cal[0], handChecked: true, calibrated: true };
+    // SIUU audit 18 Dec (991/991 frame-checked): jump visible in 103 clips.
+    // Extend end to landing so video never stops before his SIUU; graphic
+    // fires exactly at jump time. No jump in footage (888): graphic after
+    // goal in celebration (boss approved).
+    const siuu = SIUU[goalId];
+    if (siuu) end = Math.max(end, siuu[1] + 0.5);
+    return { start, end, seconds: end - start, goalAt: cal[1], goalTime, videoId: cal[0], siuuTime: siuu ? siuu[0] : null, handChecked: true, calibrated: true };
   }
   const t = String(url || "").match(/[?&](?:t|start)=(\d+)s?/);
   const goalAt = t ? Number(t[1]) : 0;
@@ -95,8 +102,8 @@ export function goalOffset(segment){
 // Boss 18 Dec: SIUU during CELEBRATION after the goal, never before/at goal.
 // = celebration phase start (goal + ~2s, compressed on short segments).
 export function siuuAt(segment){
-  // #991: SIUU graphic exactly at his jump (551 = start 541 + 10).
-  if (segment?.videoId === "06gbKbveDcI" && segment?.goalTime === 547) return 10;
+  // Frame-checked jump (103 goals incl #991 jump 551): graphic exactly then.
+  if (segment?.siuuTime != null) return segment.siuuTime - segment.start;
   // Graphic exactly at his SIUU jump (~goal+4), never after segment end:
   // short capped segments put it 1.2s before end (landing still shown).
   const g=goalOffset(segment), d=scanDuration(segment);
