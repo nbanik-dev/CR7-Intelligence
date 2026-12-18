@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { activeDetections, insightsAt, youtubeEmbed, goalSegment, calibratedVideoUrl, scanTAt, scanPlayerTime, scanPhaseAt, tacticalScenario, scanDuration, goalOffset, siuuAt, scanPhaseTimes } from "./liveAnalysis.js";
 import { loadBrowserDetector, filterDetections, SimpleTracker, drawDetections, DETECT_INTERVAL_MS } from "./browserDetection.js";
+import { MomentDetector } from "./eventDetection.js";
 import {
   Area, AreaChart, CartesianGrid, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis
 } from "recharts";
@@ -347,6 +348,8 @@ export default function App() {
   const [browserAi, setBrowserAi] = useState({ status: "idle", count: 0, fps: 0 });
   const [liveBoxes, setLiveBoxes] = useState([]);
   const [liveAnalysis, setLiveAnalysis] = useState(null);
+  const [moment, setMoment] = useState({ phase: "BUILD-UP", events: [] });
+  const momentRef = useRef({ detector: new MomentDetector(), prevBall: null, prevAt: 0 });
   const prevBoxesRef = useRef({ at: 0, map: {} });
   const browserAiRef = useRef({ running: false, starting: false, suppressed: false, model: null, tracker: new SimpleTracker(), raf: 0, lastUi: 0, frames: 0, fpsAt: 0 });
   // Load the real per-goal 991 archive (public/cr7_goals_991.json)
@@ -395,6 +398,8 @@ export default function App() {
       c.getContext("2d").clearRect(0, 0, c.width, c.height);
     }
     setBrowserAi({ status: "idle", count: 0, fps: 0 }); setLiveBoxes([]); setLiveAnalysis(null); prevBoxesRef.current = { at: 0, map: {} };
+    momentRef.current = { detector: new MomentDetector(), prevBall: null, prevAt: 0, prevPlayers: {}, lastPhase: "BUILD-UP" };
+    setMoment({ phase: "BUILD-UP", events: [] });
   }
   async function toggleBrowserAi() {
     const s = browserAiRef.current;
@@ -430,6 +435,20 @@ export default function App() {
           if (!s.running) return;
           const dets = s.tracker.update(filterDetections(raw));
           drawDetections(cv, v, dets);
+          { // Moment detection: attempt -> goal -> celebration (AI guess)
+            const m = momentRef.current, vw = v.videoWidth || 1280, vh = v.videoHeight || 720;
+            const norm = dets.map(d => ({ class: d.class, track_id: d.track_id, cx: (d.bbox[0] + d.bbox[2] / 2) / vw, cy: (d.bbox[1] + d.bbox[3] / 2) / vh }));
+            const ball = norm.find(b => b.class === "ball");
+            const dt = Math.max(0.1, v.currentTime - m.prevAt);
+            const ballSpeed = ball && m.prevBall ? Math.hypot(ball.cx - m.prevBall.cx, ball.cy - m.prevBall.cy) / dt : 0;
+            let playerSpeed = 0;
+            for (const b of norm) { if (b.class !== "person") continue; const q = (m.prevPlayers || {})[b.track_id]; if (q) playerSpeed = Math.max(playerSpeed, Math.hypot(b.cx - q.cx, b.cy - q.cy) / dt); }
+            const ev = m.detector.update({ t: v.currentTime, ballSeen: !!ball, ballSpeed, playerSpeed, players: norm.filter(b => b.class === "person").length });
+            if (ball) m.prevBall = ball;
+            m.prevPlayers = Object.fromEntries(norm.map(b => [b.track_id, b]));
+            m.prevAt = v.currentTime;
+            if (ev || m.lastPhase !== m.detector.phase) { m.lastPhase = m.detector.phase; setMoment({ phase: m.detector.phase, events: [...m.detector.events] }); }
+          }
           s.frames++;
           const now = performance.now();
           if (now - s.lastUi > 500) {
@@ -1073,6 +1092,16 @@ export default function App() {
             </div>
             <p className="live-analysis-summary">{liveAnalysis.summary}</p>
             <p className="live-analysis-note">Speed is a rough guide from the screen — real speed needs the camera distance, so no fake km/h number.</p>
+            <div className="moment-panel">
+              <div className="moment-head"><b>MOMENT DETECTION</b><span className={`moment-chip ${moment.phase.toLowerCase().replace("-", "")}`}>{moment.phase}</span></div>
+              <div className="moment-steps">{["BUILD-UP", "ATTEMPT", "GOAL", "CELEBRATION"].map(p => <span key={p} className={moment.phase === p ? "active" : ""}>{p}</span>)}</div>
+              {moment.events.length ? <div className="moment-events">{moment.events.map((e, i) =>
+                <button key={i} onClick={() => { if (videoRef.current) { videoRef.current.currentTime = Math.max(0, e.t - 2); videoRef.current.play?.(); } }}>
+                  <b>{e.phase}</b><span>{e.t.toFixed(1)}s · {e.confidence}%</span><small>{e.why}</small>
+                </button>)}</div>
+              : <p className="moment-empty">Watching for the attempt, the goal and the celebration…</p>}
+              <p className="live-analysis-note">AI guess from ball and player movement in your video — not a referee. Tap a moment to replay it.</p>
+            </div>
           </> : <p className="live-analysis-summary">Play the demo or your video — analysis will appear here live: players, ball, movement and speed.</p>}
         </div>}
 

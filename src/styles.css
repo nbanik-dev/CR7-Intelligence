@@ -278,3 +278,19 @@
 .goal-embed-wrap{position:absolute;inset:0}.goal-embed-wrap iframe{width:100%;height:100%;border:0}
 
 .seek-gate{position:absolute;inset:0;z-index:7;background:#050505;color:#e4c27e;border:0;font-size:14px;font-weight:800;letter-spacing:.8px;cursor:pointer}
+.moment-panel{border-top:1px solid var(--line);padding:14px 16px}
+.moment-head{display:flex;justify-content:space-between;align-items:center}
+.moment-head b{font-size:11px;letter-spacing:1.5px;color:#e8dfc8}
+.moment-chip{font-size:11px;font-weight:800;letter-spacing:1px;padding:4px 10px;border-radius:999px;background:#1c2129;color:#aaa}
+.moment-chip.attempt{background:#3a2f14;color:#e6c47e}
+.moment-chip.goal{background:#e6c47e;color:#14100a}
+.moment-chip.celebration{background:#7ee2a8;color:#0c1a10}
+.moment-steps{display:flex;gap:6px;margin:12px 0;flex-wrap:wrap}
+.moment-steps span{font-size:10px;letter-spacing:1px;padding:5px 9px;border:1px solid var(--line);border-radius:999px;color:#8a8f98}
+.moment-steps span.active{border-color:#e6c47e;color:#e6c47e;font-weight:800}
+.moment-events{display:grid;gap:6px}
+.moment-events button{display:flex;gap:10px;align-items:baseline;text-align:left;background:#14181e;border:1px solid var(--line);color:#f0eadc;padding:9px 12px;cursor:pointer;flex-wrap:wrap}
+.moment-events button b{color:#e6c47e;font-size:12px;letter-spacing:1px}
+.moment-events button span{font-size:12px}
+.moment-events button small{color:#8a8f98;font-size:11px}
+.moment-empty{margin:0;color:#8a8f98;font-size:13px}
