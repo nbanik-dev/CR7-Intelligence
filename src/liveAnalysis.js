@@ -40,8 +40,14 @@ export function goalSegment(url, clipSeconds = 16, goalId = null) {
   const cal = goalId != null ? CALIBRATION[goalId] : null;
   if (cal) {
     const goalTime = cal[2];
-    const start = Math.max(0, Math.floor(goalTime - 8));
-    const end = Math.ceil(goalTime + 7);
+    // Only THIS goal's portion (boss): in compilations goals can be ~7s
+    // apart, so cap the segment before the next goal and after the
+    // previous goal on the same video.
+    const prev = CALIBRATION[goalId - 1], next = CALIBRATION[goalId + 1];
+    let start = Math.max(0, Math.floor(goalTime - 8));
+    if (prev && prev[0] === cal[0]) start = Math.max(start, Math.min(Math.floor(goalTime - 2), Math.ceil(prev[2] + 1)));
+    let end = Math.ceil(goalTime + 7);
+    if (next && next[0] === cal[0]) end = Math.min(end, Math.max(Math.ceil(goalTime + 2.5), Math.floor(next[2] - 3)));
     return { start, end, seconds: end - start, goalAt: cal[1], goalTime, handChecked: true, calibrated: true };
   }
   const t = String(url || "").match(/[?&](?:t|start)=(\d+)s?/);

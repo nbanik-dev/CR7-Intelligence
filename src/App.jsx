@@ -299,7 +299,7 @@ export default function App() {
     // browsers, and destroy() races React. Force segment via API:
     // loadVideoById({videoId,startSeconds,endSeconds}) + verify/seek guard
     // in the sync loop. Remount only if no live player.
-    stopScanTimer(); scanRef.current.celebrated = false; setSiuuu(false);
+    stopScanTimer(); scanRef.current.celebrated = false; scanRef.current.entered = false; scanRef.current.lastSeek = 0; setSiuuu(false);
     setScan({ status: "idle", t: 0 }); setEmbedBlocked(false);
     const seg = goalSegment(selected?.videoUrl, selected?.clipSeconds, selected?.id);
     const vid = youtubeId(selected?.videoUrl);
@@ -309,8 +309,7 @@ export default function App() {
         // Exact segment start (boss: replay shuru exact goal diya na): seek
         // explicitly + delayed verify — some players ignore startSeconds and
         // restart at 0:00 or resume at old position.
-        try { pl.seekTo(seg.start, true); } catch {}
-        setTimeout(() => { try { const cur = pl.getCurrentTime?.(); if (cur != null && (cur < seg.start - 1.5 || cur > seg.end + 2)) { pl.seekTo(seg.start, true); pl.playVideo?.(); } } catch {} }, 900);
+        [700, 1800].forEach(ms => setTimeout(() => { try { if (scanRef.current.entered) return; const cur = pl.getCurrentTime?.(); if (cur != null && (cur < seg.start - 1.5 || cur > seg.end + 2)) { pl.seekTo(seg.start, true); pl.playVideo?.(); } } catch {} }, ms));
         // Restart scan sync explicitly — onReady won't refire for loadVideoById,
         // and stopScanTimer above killed the interval (boss: replay scan abar shuru).
         if (scanRef.current.sync) scanRef.current.timer = setInterval(scanRef.current.sync, 100); }
@@ -482,11 +481,17 @@ export default function App() {
     let player;
     const seg = goalSegment(selected?.videoUrl, selected?.clipSeconds, selected?.id);
     let lastCur = null;
-    const syncFromPlayer = () => { try { const cur = player?.getCurrentTime?.(); if (cur == null) return; const state = player?.getPlayerState?.(); const advancing = lastCur !== null && cur > lastCur + 0.05; lastCur = cur; if ((state === 1 || state === 3 || state === 5 || state === -1 || advancing) && (cur < seg.start - 1.5 || cur > seg.end + 2)) { try { player.seekTo(seg.start, true); } catch {} return; } if (state !== 1 && !advancing) return; const t = scanTAt(cur, seg);
+    const syncFromPlayer = () => { try { const cur = player?.getCurrentTime?.(); if (cur == null) return; const state = player?.getPlayerState?.(); const advancing = lastCur !== null && cur > lastCur + 0.05; lastCur = cur;
+      if (cur >= seg.start - 1.5 && cur <= seg.end + 0.5) scanRef.current.entered = true;
+      // Segment finished: pause + done. NEVER seek back to start here —
+      // that made the clip auto-replay (boss: video on korle replay theke shuru).
+      if (scanRef.current.entered && cur >= seg.end - 0.15 && (state === 1 || advancing)) { try { player.pauseVideo(); } catch {} stopScanTimer(); setScan({ status: "done", t: 15 }); setNotice("Goal clip finished — tap REPLAY GOAL to watch again."); return; }
+      if (!scanRef.current.entered && (state === 1 || state === 3 || state === 5 || state === -1 || advancing) && (cur < seg.start - 1.5 || cur > seg.end + 2)) { const now = Date.now(); if (now - (scanRef.current.lastSeek || 0) > 1200) { scanRef.current.lastSeek = now; try { player.seekTo(seg.start, true); } catch {} } return; }
+      if (state !== 1 && !advancing) return; const t = scanTAt(cur, seg);
       if (t >= SIUU_AT && !scanRef.current.celebrated) { scanRef.current.celebrated = true; setSiuuu(true); setTimeout(() => setSiuuu(false), 2600); }
       setScan({ status: "running", t }); } catch {} };
     scanRef.current.sync = syncFromPlayer;
-    const init = () => { if (window.YT?.Player && document.getElementById("goal-youtube-player")) player = ytPlayerRef.current = new window.YT.Player("goal-youtube-player", { videoId: youtubeId(selected?.videoUrl), playerVars: { playsinline: 1, rel: 0, modestbranding: 1, iv_load_policy: 3, autoplay: 1, start: seg.start, end: seg.end }, events: { onReady: e => { try { e.target.loadVideoById({ videoId: youtubeId(selected?.videoUrl), startSeconds: seg.start, endSeconds: seg.end }); e.target.seekTo(seg.start, true); e.target.playVideo(); [600, 1500].forEach(ms => setTimeout(() => { try { const cur = e.target.getCurrentTime?.(); if (cur != null && (cur < seg.start - 1.5 || cur > seg.end + 2)) { e.target.seekTo(seg.start, true); e.target.playVideo(); } } catch {} }, ms)); } catch {} stopScanTimer(); scanRef.current.timer = setInterval(syncFromPlayer, 100); }, onStateChange: e => {
+    const init = () => { if (window.YT?.Player && document.getElementById("goal-youtube-player")) player = ytPlayerRef.current = new window.YT.Player("goal-youtube-player", { videoId: youtubeId(selected?.videoUrl), playerVars: { playsinline: 1, rel: 0, modestbranding: 1, iv_load_policy: 3, autoplay: 1, start: seg.start, end: seg.end }, events: { onReady: e => { try { scanRef.current.entered = false; scanRef.current.lastSeek = 0; e.target.loadVideoById({ videoId: youtubeId(selected?.videoUrl), startSeconds: seg.start, endSeconds: seg.end }); e.target.playVideo(); [700, 1800].forEach(ms => setTimeout(() => { try { if (scanRef.current.entered) return; const cur = e.target.getCurrentTime?.(); if (cur != null && (cur < seg.start - 1.5 || cur > seg.end + 2)) { e.target.seekTo(seg.start, true); e.target.playVideo(); } } catch {} }, ms)); } catch {} stopScanTimer(); scanRef.current.timer = setInterval(syncFromPlayer, 100); }, onStateChange: e => {
       if (e.data === 1) { syncFromPlayer(); if (!scanRef.current.timer) scanRef.current.timer = setInterval(syncFromPlayer, 100); }
       if (e.data === 2) { try { const cur = player?.getCurrentTime?.(); if (cur != null) setScan(v => v.status === "done" ? v : { status: "paused", t: scanTAt(cur, seg) }); } catch {} }
       if (e.data === 0) { stopScanTimer(); setScan({ status: "done", t: 15 }); setNotice("Goal clip finished — tap REPLAY GOAL to watch again."); } }, onError: () => { stopScanTimer(); setEmbedBlocked(true); setEmbedOn(false); } } }); };
