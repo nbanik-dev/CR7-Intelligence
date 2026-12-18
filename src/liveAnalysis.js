@@ -1,3 +1,4 @@
+import { CALIBRATION } from "./calibrationData.js";
 // Pure sync logic for Live Analysis Player (unit-tested in tests/test_live_sync.mjs)
 export function activeDetections(detections, t, windowSec = 0.26) {
   if (!Array.isArray(detections)) return [];
@@ -30,7 +31,19 @@ const SEGMENT_OVERRIDES = {
   "G4vcAxJA0-8:43": { start: 39, end: 55, goalTime: 47.5, handChecked: true },
   "ClS9ul7ZM-w:84": { start: 80, end: 96, goalTime: 89, handChecked: true },
 };
-export function goalSegment(url, clipSeconds = 16) {
+export function calibratedVideoUrl(goalId, fallbackUrl) {
+  const c = CALIBRATION[goalId];
+  if (!c) return fallbackUrl;
+  return `https://www.youtube.com/watch?v=${c[0]}&t=${Math.floor(c[1])}s`;
+}
+export function goalSegment(url, clipSeconds = 16, goalId = null) {
+  const cal = goalId != null ? CALIBRATION[goalId] : null;
+  if (cal) {
+    const goalTime = cal[2];
+    const start = Math.max(0, Math.floor(goalTime - 8));
+    const end = Math.ceil(goalTime + 7);
+    return { start, end, seconds: end - start, goalAt: cal[1], goalTime, handChecked: true, calibrated: true };
+  }
   const t = String(url || "").match(/[?&](?:t|start)=(\d+)s?/);
   const goalAt = t ? Number(t[1]) : 0;
   const vid = (String(url || "").match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{6,})/) || [])[1];

@@ -1,0 +1,821 @@
+[
+ {
+  "goal": 901,
+  "video_id": "1SlQeS9eeDo",
+  "source_t": 1174,
+  "goal_time": 1178.5,
+  "offset": 4.5,
+  "status": "ok",
+  "note": "slide contact 1178 frame, ball in net by replay 1182-1183, 1fps sheet t-6..t+20"
+ },
+ {
+  "goal": 902,
+  "video_id": "Rnga-3_tHcY",
+  "source_t": 7,
+  "goal_time": 14.5,
+  "offset": 7.5,
+  "status": "ok",
+  "note": "penalty kick 14 frame, ball in net 15 frame, celebration 18"
+ },
+ {
+  "goal": 903,
+  "video_id": "0IEt9vrHOGg",
+  "source_t": 110,
+  "goal_time": 118.5,
+  "offset": 8.5,
+  "status": "ok",
+  "note": "penalty kick 118 frame, ball in net 119 frame, celebration 125"
+ },
+ {
+  "goal": 904,
+  "video_id": "n96z5L0H8MA",
+  "source_t": 820,
+  "goal_time": 833.5,
+  "offset": 13.5,
+  "status": "ok",
+  "note": "shot 833 frame, ball in net 834 frame, celebration 835"
+ },
+ {
+  "goal": 905,
+  "video_id": "X1jF2W4oiD0",
+  "source_t": 26,
+  "goal_time": 31.5,
+  "offset": 5.5,
+  "status": "ok",
+  "note": "penalty kick 31 frame, ball in net 32 frame, celebration 33"
+ },
+ {
+  "goal": 906,
+  "video_id": "1SlQeS9eeDo",
+  "source_t": 1184,
+  "goal_time": 1184.5,
+  "offset": 0.5,
+  "status": "ok",
+  "note": "tap-in live 1184 frame, ball in net 1185 frame, replays 1186-1189"
+ },
+ {
+  "goal": 907,
+  "video_id": "knAba3b05Io",
+  "source_t": 214,
+  "goal_time": 220.5,
+  "offset": 6.5,
+  "status": "ok",
+  "note": "penalty kick 220 frame, ball in net 221 frame, celebration 225"
+ },
+ {
+  "goal": 908,
+  "video_id": "xwJH7rUFe40",
+  "source_t": 40,
+  "goal_time": 49.5,
+  "offset": 9.5,
+  "status": "ok",
+  "note": "shot 49 frame, ball in net 50 frame, celebration 51"
+ },
+ {
+  "goal": 909,
+  "video_id": "1SlQeS9eeDo",
+  "source_t": 1190,
+  "goal_time": 1191.5,
+  "offset": 1.5,
+  "status": "ok",
+  "note": "penalty kick 1191 frame, ball in net 1192 frame"
+ },
+ {
+  "goal": 910,
+  "video_id": "1SlQeS9eeDo",
+  "source_t": 1195,
+  "goal_time": 1200.5,
+  "offset": 5.5,
+  "status": "ok",
+  "note": "bicycle kick 1199-1200 frames, ball in net 1201 frame, replay 1202-1205"
+ },
+ {
+  "goal": 911,
+  "video_id": "5vcdrDnrL0s",
+  "source_t": 6640,
+  "goal_time": 6642.5,
+  "offset": 2.5,
+  "status": "ok",
+  "note": "goalmouth finish 6642 frame, ball in net 6643 frame"
+ },
+ {
+  "goal": 912,
+  "video_id": "Onh4gUINc4A",
+  "source_t": 89,
+  "goal_time": 101.5,
+  "offset": 12.5,
+  "status": "ok",
+  "note": "header 101 frame, ball in net 102 frame, celebration 103"
+ },
+ {
+  "goal": 913,
+  "video_id": "Onh4gUINc4A",
+  "source_t": 130,
+  "goal_time": 139.5,
+  "offset": 9.5,
+  "status": "ok",
+  "note": "shot 139 frame, ball in net 140 frame, celebration 141"
+ },
+ {
+  "goal": 914,
+  "video_id": "WaYZOAlN8vU",
+  "source_t": 30,
+  "goal_time": 36.5,
+  "offset": 6.5,
+  "status": "ok",
+  "note": "penalty kick 36 frame, ball in net 37 frame, celebration 38"
+ },
+ {
+  "goal": 915,
+  "video_id": "WaYZOAlN8vU",
+  "source_t": 128,
+  "goal_time": 134.5,
+  "offset": 6.5,
+  "status": "ok",
+  "note": "shot 134 frame, celebration 135 frame, replay ball in net 143-144"
+ },
+ {
+  "goal": 916,
+  "video_id": "WsBY7iWt2JE",
+  "source_t": 98,
+  "goal_time": 108.5,
+  "offset": 10.5,
+  "status": "ok",
+  "note": "shot 108 frame, ball in net 109 frame, celebration 110"
+ },
+ {
+  "goal": 917,
+  "video_id": "Usd8XryjeV8",
+  "source_t": 60,
+  "goal_time": 64.5,
+  "offset": 4.5,
+  "status": "ok",
+  "note": "penalty kick 64 frame, ball in net 65 frame, celebration 66"
+ },
+ {
+  "goal": 918,
+  "video_id": "9FUs_o6ARhM",
+  "source_t": 68,
+  "goal_time": 79.5,
+  "offset": 11.5,
+  "status": "ok",
+  "note": "shot 79 frame, celebration 80 frame"
+ },
+ {
+  "goal": 919,
+  "video_id": "9FUs_o6ARhM",
+  "source_t": 147,
+  "goal_time": 154.5,
+  "offset": 7.5,
+  "status": "ok",
+  "note": "shot 154 frame, replay ball in net 159-160, celebration 161"
+ },
+ {
+  "goal": 920,
+  "video_id": "hIz-FgeuXUU",
+  "source_t": 140,
+  "goal_time": 148.5,
+  "offset": 8.5,
+  "status": "ok",
+  "note": "shot 148 frame, celebration 149 frame, replay ball in net 157-158"
+ },
+ {
+  "goal": 921,
+  "video_id": "giYQ4cz50OY",
+  "source_t": 48,
+  "goal_time": 57.5,
+  "offset": 9.5,
+  "status": "ok",
+  "note": "shot 57 frame, celebration 58 frame"
+ },
+ {
+  "goal": 922,
+  "video_id": "QpMhmfs4JOk",
+  "source_t": 92,
+  "goal_time": 99.5,
+  "offset": 7.5,
+  "status": "ok",
+  "note": "penalty kick 99 frame, ball in net 100 frame, celebration 101"
+ },
+ {
+  "goal": 923,
+  "video_id": "QpMhmfs4JOk",
+  "source_t": 127,
+  "goal_time": 137.5,
+  "offset": 10.5,
+  "status": "ok",
+  "note": "header 137 frame, ball in net 138 frame, celebration 139"
+ },
+ {
+  "goal": 924,
+  "video_id": "jYuF24bNmhg",
+  "source_t": 573,
+  "goal_time": 577.5,
+  "offset": 4.5,
+  "status": "ok",
+  "note": "shot 577 frame, fans 578 frame, replay finish 585-586"
+ },
+ {
+  "goal": 925,
+  "video_id": "iw7bWN34OvY",
+  "source_t": 94,
+  "goal_time": 103.5,
+  "offset": 9.5,
+  "status": "ok",
+  "note": "shot 103 frame, celebration 104 frame, replay ball in net 111-112"
+ },
+ {
+  "goal": 926,
+  "video_id": "6Ro9sCoFtls",
+  "source_t": 81,
+  "goal_time": 87.5,
+  "offset": 6.5,
+  "status": "ok",
+  "note": "shot 87 frame, celebration 88 frame"
+ },
+ {
+  "goal": 927,
+  "video_id": "lDDs_LYS9JI",
+  "source_t": 61,
+  "goal_time": 65.5,
+  "offset": 4.5,
+  "status": "ok",
+  "note": "penalty kick 65 frame, ball in net 66 frame, celebration 67"
+ },
+ {
+  "goal": 928,
+  "video_id": "Yk_DMukapIM",
+  "source_t": 3,
+  "goal_time": 13.5,
+  "offset": 10.5,
+  "status": "ok",
+  "note": "shot 13 frame, celebration 14 frame, replay ball in net 19-20"
+ },
+ {
+  "goal": 929,
+  "video_id": "oqz5fJJiDP0",
+  "source_t": 411,
+  "goal_time": 416.5,
+  "offset": 5.5,
+  "status": "ok",
+  "note": "rebound finish 416 frame, ball in net 417 frame, celebration 421"
+ },
+ {
+  "goal": 930,
+  "video_id": "qpfy4V0FTSs",
+  "source_t": 97,
+  "goal_time": 107.5,
+  "offset": 10.5,
+  "status": "ok",
+  "note": "shot 107 frame, celebration 108 frame"
+ },
+ {
+  "goal": 931,
+  "video_id": "qpfy4V0FTSs",
+  "source_t": 165,
+  "goal_time": 167.5,
+  "offset": 2.5,
+  "status": "ok",
+  "note": "penalty kick 167 frame, ball in net 168 frame, celebration 169"
+ },
+ {
+  "goal": 932,
+  "video_id": "aIeqvgPWnGw",
+  "source_t": 69,
+  "goal_time": 75.5,
+  "offset": 6.5,
+  "status": "ok",
+  "note": "shot 75 frame, ball in net 76 frame"
+ },
+ {
+  "goal": 933,
+  "video_id": "aIeqvgPWnGw",
+  "source_t": 90,
+  "goal_time": 101.5,
+  "offset": 11.5,
+  "status": "ok",
+  "note": "volley 101 frame, celebration 102 frame"
+ },
+ {
+  "goal": 934,
+  "video_id": "kxMdDhyFGC0",
+  "source_t": 65,
+  "goal_time": 76.5,
+  "offset": 11.5,
+  "status": "ok",
+  "note": "header 76 frame, ball in net 77 frame, replay header 82-83"
+ },
+ {
+  "goal": 935,
+  "video_id": "7sXFkFg_vPg",
+  "source_t": 162,
+  "goal_time": 170.5,
+  "offset": 8.5,
+  "status": "ok",
+  "note": "free kick 170 frame, ball in net 171 frame, celebration 172"
+ },
+ {
+  "goal": 936,
+  "video_id": "Fo4JXOOm4-k",
+  "source_t": 40,
+  "goal_time": 45.5,
+  "offset": 5.5,
+  "status": "ok",
+  "note": "header 45 frame, celebration 46 frame"
+ },
+ {
+  "goal": 937,
+  "video_id": "1SlQeS9eeDo",
+  "source_t": 1218,
+  "goal_time": 1226.5,
+  "offset": 8.5,
+  "status": "ok",
+  "note": "finish 1226 frame, replay ball in net 1227-1230"
+ },
+ {
+  "goal": 938,
+  "video_id": "1SlQeS9eeDo",
+  "source_t": 1231,
+  "goal_time": 1238.5,
+  "offset": 7.5,
+  "status": "ok",
+  "note": "cross 1237 frame, finish 1238 frame, ball in net 1239 frame"
+ },
+ {
+  "goal": 939,
+  "video_id": "mqtL9bB_yIA",
+  "source_t": 274,
+  "goal_time": 276.5,
+  "offset": 2.5,
+  "status": "ok",
+  "note": "header 276 frame, ball in net 277 frame, fans 278"
+ },
+ {
+  "goal": 940,
+  "video_id": "lb2y0e6rYXw",
+  "source_t": 324,
+  "goal_time": 329.5,
+  "offset": 5.5,
+  "status": "ok",
+  "note": "penalty kick 329 frame, ball in net 330 frame, celebration 335"
+ },
+ {
+  "goal": 941,
+  "video_id": "1SlQeS9eeDo",
+  "source_t": 1247,
+  "goal_time": 1249.5,
+  "offset": 2.5,
+  "status": "ok",
+  "note": "finish 1249 frame, close replay 1250 frame"
+ },
+ {
+  "goal": 942,
+  "video_id": "1SlQeS9eeDo",
+  "source_t": 1256,
+  "goal_time": 1263.5,
+  "offset": 7.5,
+  "status": "ok",
+  "note": "shot 1263 frame, replay ball in net 1267-1269"
+ },
+ {
+  "goal": 943,
+  "video_id": "1SlQeS9eeDo",
+  "source_t": 1270,
+  "goal_time": 1272.5,
+  "offset": 2.5,
+  "status": "ok",
+  "note": "penalty kick 1272 frame, ball in net 1273 frame"
+ },
+ {
+  "goal": 944,
+  "video_id": "eIwhK5-Olrs",
+  "source_t": 251,
+  "goal_time": 258.5,
+  "offset": 7.5,
+  "status": "ok",
+  "note": "shot 258 frame, celebration 259 frame"
+ },
+ {
+  "goal": 945,
+  "video_id": "eIwhK5-Olrs",
+  "source_t": 502,
+  "goal_time": 510.5,
+  "offset": 8.5,
+  "status": "ok",
+  "note": "shot 510 frame, celebration 511 frame"
+ },
+ {
+  "goal": 946,
+  "video_id": "C--v0LnYtw4",
+  "source_t": 58,
+  "goal_time": 70.5,
+  "offset": 12.5,
+  "status": "ok",
+  "note": "cross 69 frame, ball in net 70 frame, celebration 71"
+ },
+ {
+  "goal": 947,
+  "video_id": "jwrqqiBuVeo",
+  "source_t": 75,
+  "goal_time": 73.5,
+  "offset": -1.5,
+  "status": "ok",
+  "note": "finish 73 frame, ball in net 74 frame, before source t"
+ },
+ {
+  "goal": 948,
+  "video_id": "jwrqqiBuVeo",
+  "source_t": 116,
+  "goal_time": 122.5,
+  "offset": 6.5,
+  "status": "ok",
+  "note": "finish 122 frame, replay ball in net 123-124, celebration 125"
+ },
+ {
+  "goal": 949,
+  "video_id": "s3tNLQ2WREQ",
+  "source_t": 0,
+  "goal_time": 13.5,
+  "offset": 13.5,
+  "status": "ok",
+  "note": "ALT searched (EVERY ANGLE 949th): primary 8LyxB6fpPSM t=74 region-blocked; shot 13 frame, celebration 14 frame; source_t 0 = no t for alt"
+ },
+ {
+  "goal": 950,
+  "video_id": "dy4uhA83uLM",
+  "source_t": 611,
+  "goal_time": 618.5,
+  "offset": 7.5,
+  "status": "ok",
+  "note": "finish 618 frame, celebration 619 frame"
+ },
+ {
+  "goal": 951,
+  "video_id": "dTWZQVfSudg",
+  "source_t": 75,
+  "goal_time": 85.5,
+  "offset": 10.5,
+  "status": "ok",
+  "note": "shot 85 frame, ball in net 86 frame, celebration 87"
+ },
+ {
+  "goal": 952,
+  "video_id": "dTWZQVfSudg",
+  "source_t": 150,
+  "goal_time": 155.5,
+  "offset": 5.5,
+  "status": "ok",
+  "note": "penalty kick 155 frame, ball in net 156 frame, celebration 157"
+ },
+ {
+  "goal": 953,
+  "video_id": "GDfz4bUn04M",
+  "source_t": 64,
+  "goal_time": 70.5,
+  "offset": 6.5,
+  "status": "ok",
+  "note": "penalty kick 70 frame, ball in net 71 frame, celebration 72"
+ },
+ {
+  "goal": 954,
+  "video_id": "jN41i6BnU5w",
+  "source_t": 154,
+  "goal_time": 162.5,
+  "offset": 8.5,
+  "status": "ok",
+  "note": "bicycle kick 162 frame, ball in net 163 frame, celebration 164"
+ },
+ {
+  "goal": 955,
+  "video_id": "SjkPIdwcW30",
+  "source_t": 70,
+  "goal_time": 75.5,
+  "offset": 5.5,
+  "status": "ok",
+  "note": "header 75 frame, celebration 76 frame"
+ },
+ {
+  "goal": 956,
+  "video_id": "SjkPIdwcW30",
+  "source_t": 90,
+  "goal_time": 98.5,
+  "offset": 8.5,
+  "status": "ok",
+  "note": "shot 98 frame, celebration 99 frame"
+ },
+ {
+  "goal": 957,
+  "video_id": "Z2vZTVXHtKo",
+  "source_t": 60,
+  "goal_time": 69.5,
+  "offset": 9.5,
+  "status": "ok",
+  "note": "shot 69 frame, celebration 70 frame"
+ },
+ {
+  "goal": 958,
+  "video_id": "GoU5pZGM6kw",
+  "source_t": 41,
+  "goal_time": 48.5,
+  "offset": 7.5,
+  "status": "ok",
+  "note": "penalty kick 48 frame, ball in net 49 frame, celebration 50"
+ },
+ {
+  "goal": 959,
+  "video_id": "E0a3tJUN_dQ",
+  "source_t": 0,
+  "goal_time": 171.5,
+  "offset": 171.5,
+  "status": "ok",
+  "note": "ALT searched (Toyota highlights): primary JC0t2lYlNpQ t=36 region-blocked; shot 171 frame, celebration 172 frame; source_t 0 = no t for alt"
+ },
+ {
+  "goal": 960,
+  "video_id": "x9psc2dwllw",
+  "source_t": 568,
+  "goal_time": 575.5,
+  "offset": 7.5,
+  "status": "ok",
+  "note": "shot 575 frame, celebration 576 frame"
+ },
+ {
+  "goal": 961,
+  "video_id": "Map8upQzRVM",
+  "source_t": 0,
+  "goal_time": 377.5,
+  "offset": 377.5,
+  "status": "ok",
+  "note": "ALT searched (Toyota highlights): primary UdiSevISqJo t=88 region-blocked; shot 377 frame, celebration 378 frame; source_t 0 = no t for alt"
+ },
+ {
+  "goal": 962,
+  "video_id": "1I7eEBweH24",
+  "source_t": 61,
+  "goal_time": 70.5,
+  "offset": 9.5,
+  "status": "ok",
+  "note": "shot 70 frame, celebration 71 frame"
+ },
+ {
+  "goal": 963,
+  "video_id": "lI-FE8M-9ew",
+  "source_t": 92,
+  "goal_time": 98.5,
+  "offset": 6.5,
+  "status": "ok",
+  "note": "shot 98 frame, celebration 99 frame"
+ },
+ {
+  "goal": 964,
+  "video_id": "lI-FE8M-9ew",
+  "source_t": 466,
+  "goal_time": 473.5,
+  "offset": 7.5,
+  "status": "ok",
+  "note": "shot 473 frame, celebration 474 frame"
+ },
+ {
+  "goal": 965,
+  "video_id": "eKzhe3ISCDY",
+  "source_t": 5,
+  "goal_time": 8.5,
+  "offset": 3.5,
+  "status": "ok",
+  "note": "penalty kick 8 frame, ball in net 9 frame, celebration 11"
+ },
+ {
+  "goal": 966,
+  "video_id": "2J9OEzw39zE",
+  "source_t": 0,
+  "goal_time": 4.5,
+  "offset": 4.5,
+  "status": "ok",
+  "note": "no source t in data; section from 0; free kick 4 frame, ball in net 5 frame, celebration 7"
+ },
+ {
+  "goal": 967,
+  "video_id": "2J9OEzw39zE",
+  "source_t": 9,
+  "goal_time": 12.5,
+  "offset": 3.5,
+  "status": "ok",
+  "note": "shot 12 frame, ball in net 13 frame, celebration 14"
+ },
+ {
+  "goal": 968,
+  "video_id": "yWx6giKIfsk",
+  "source_t": 18,
+  "goal_time": 25.5,
+  "offset": 7.5,
+  "status": "ok",
+  "note": "shot 25 frame, celebration 26 frame"
+ },
+ {
+  "goal": 969,
+  "video_id": "Xs6DwHAtIRU",
+  "source_t": 70,
+  "goal_time": 72.5,
+  "offset": 2.5,
+  "status": "ok",
+  "note": "shot 72 frame, ball in net 73 frame"
+ },
+ {
+  "goal": 970,
+  "video_id": "QTwi0gwMHVU",
+  "source_t": 110,
+  "goal_time": 120.5,
+  "offset": 10.5,
+  "status": "ok",
+  "note": "header 120 frame, celebration 121 frame"
+ },
+ {
+  "goal": 971,
+  "video_id": "hQbpxNFOnHc",
+  "source_t": 180,
+  "goal_time": 187.5,
+  "offset": 7.5,
+  "status": "ok",
+  "note": "shot 187 frame, celebration 191 frame"
+ },
+ {
+  "goal": 972,
+  "video_id": "nR9Wi6G7okg",
+  "source_t": 310,
+  "goal_time": 319.5,
+  "offset": 9.5,
+  "status": "ok",
+  "note": "free kick 319 frame, ball in net 320 frame"
+ },
+ {
+  "goal": 973,
+  "video_id": "nR9Wi6G7okg",
+  "source_t": 414,
+  "goal_time": 420.5,
+  "offset": 6.5,
+  "status": "ok",
+  "note": "finish 420 frame, ball in net 421 frame"
+ },
+ {
+  "goal": 974,
+  "video_id": "c6elvwC81Cc",
+  "source_t": 128,
+  "goal_time": 131.5,
+  "offset": 3.5,
+  "status": "ok",
+  "note": "shot 131 frame, fans 132 frame, celebration 135"
+ },
+ {
+  "goal": 975,
+  "video_id": "c6elvwC81Cc",
+  "source_t": 472,
+  "goal_time": 474.5,
+  "offset": 2.5,
+  "status": "ok",
+  "note": "shot 474 frame, fans 475 frame, celebration 479"
+ },
+ {
+  "goal": 976,
+  "video_id": "FpMzJrBI1Q4",
+  "source_t": 0,
+  "goal_time": 17.5,
+  "offset": 17.5,
+  "status": "ok",
+  "note": "primary fan-cam all-goals, no source t; alt OP6o5CgnI7I t=406 region-blocked; penalty 17 frame, celebration 18-19 frames"
+ },
+ {
+  "goal": 977,
+  "video_id": "ZOFBMp3_ITw",
+  "source_t": 143,
+  "goal_time": 150.5,
+  "offset": 7.5,
+  "status": "ok",
+  "note": "shot 150 frame, celebration 153 frame"
+ },
+ {
+  "goal": 978,
+  "video_id": "-DSDxayE0Y4",
+  "source_t": 561,
+  "goal_time": 575.5,
+  "offset": 14.5,
+  "status": "ok",
+  "note": "shot 575 frame, celebration 576 frame"
+ },
+ {
+  "goal": 979,
+  "video_id": "GelI5KGm1zw",
+  "source_t": 268,
+  "goal_time": 278.5,
+  "offset": 10.5,
+  "status": "ok",
+  "note": "header 278 frame, celebration 279 frame"
+ },
+ {
+  "goal": 980,
+  "video_id": "Rk_D7eAFNN4",
+  "source_t": 384,
+  "goal_time": 396.5,
+  "offset": 12.5,
+  "status": "ok",
+  "note": "shot 396 frame, celebration 397 frame"
+ },
+ {
+  "goal": 981,
+  "video_id": "4xsHJZ8QmUY",
+  "source_t": 0,
+  "goal_time": 1.5,
+  "offset": 1.5,
+  "status": "ok",
+  "note": "no source t in data; section from 0; no source t in data; short clip, shot 1 frame, ball in net 2 frame"
+ },
+ {
+  "goal": 982,
+  "video_id": "QrjFVzX5sFQ",
+  "source_t": 89,
+  "goal_time": 97.5,
+  "offset": 8.5,
+  "status": "ok",
+  "note": "shot 97 frame, celebration 98 frame"
+ },
+ {
+  "goal": 983,
+  "video_id": "WKzFhN2GMhQ",
+  "source_t": 58,
+  "goal_time": 66.5,
+  "offset": 8.5,
+  "status": "ok",
+  "note": "shot 66 frame, celebration 67 frame"
+ },
+ {
+  "goal": 984,
+  "video_id": "WKzFhN2GMhQ",
+  "source_t": 85,
+  "goal_time": 98.5,
+  "offset": 13.5,
+  "status": "ok",
+  "note": "shot 98 frame, celebration 99 frame"
+ },
+ {
+  "goal": 985,
+  "video_id": "WKzFhN2GMhQ",
+  "source_t": 126,
+  "goal_time": 138.5,
+  "offset": 12.5,
+  "status": "ok",
+  "note": "shot 138 frame, celebration 139 frame"
+ },
+ {
+  "goal": 986,
+  "video_id": "bhmuzF6gKCc",
+  "source_t": 101,
+  "goal_time": 108.5,
+  "offset": 7.5,
+  "status": "ok",
+  "note": "shot 108 frame, celebration 109 frame"
+ },
+ {
+  "goal": 987,
+  "video_id": "zxM3KzS1LOY",
+  "source_t": 31,
+  "goal_time": 42.5,
+  "offset": 11.5,
+  "status": "ok",
+  "note": "penalty 42 frame, celebration 43 frame"
+ },
+ {
+  "goal": 988,
+  "video_id": "570crYS-Fwg",
+  "source_t": 0,
+  "goal_time": 11.5,
+  "offset": 11.5,
+  "status": "ok",
+  "note": "no source t in data; section from 0; no source t in data; header 11 frame, celebration 12 frame"
+ },
+ {
+  "goal": 989,
+  "video_id": "eE0SFbmfaH4",
+  "source_t": 703,
+  "goal_time": 717.5,
+  "offset": 14.5,
+  "status": "ok",
+  "note": "shot 717 frame, celebration 718 frame"
+ },
+ {
+  "goal": 990,
+  "video_id": "ziCibhCGvfk",
+  "source_t": 806,
+  "goal_time": 817.5,
+  "offset": 11.5,
+  "status": "ok",
+  "note": "shot 817 frame, celebration 818 frame"
+ },
+ {
+  "goal": 991,
+  "video_id": "ziCibhCGvfk",
+  "source_t": 1084,
+  "goal_time": 1079.8,
+  "offset": -4.2,
+  "status": "ok",
+  "note": "pre-checked by parent, goal_time 1079.8 source 1084 offset -4.2"
+ }
+]

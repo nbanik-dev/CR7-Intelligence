@@ -8,7 +8,7 @@ import {
   Search, ShieldCheck, SlidersHorizontal, Sparkles, Target, Upload,
   Video, Waves, X, Zap
 } from "lucide-react";
-import { activeDetections, insightsAt, youtubeEmbed, goalSegment, scanTAt, scanPlayerTime, scanPhaseAt, tacticalScenario, SIUU_AT } from "./liveAnalysis.js";
+import { activeDetections, insightsAt, youtubeEmbed, goalSegment, calibratedVideoUrl, scanTAt, scanPlayerTime, scanPhaseAt, tacticalScenario, SIUU_AT } from "./liveAnalysis.js";
 import { loadBrowserDetector, filterDetections, SimpleTracker, drawDetections } from "./browserDetection.js";
 import {
   Area, AreaChart, CartesianGrid, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis
@@ -234,6 +234,7 @@ export default function App() {
   const [query, setQuery] = useState("");
   const [clubFilter, setClubFilter] = useState("All teams");
   const [iconicOnly, setIconicOnly] = useState(false);
+  const [labIconicOnly, setLabIconicOnly] = useState(false);
   const [seedStatus, setSeedStatus] = useState("");
   async function seedArchive() {
     try {
@@ -258,7 +259,7 @@ export default function App() {
     // Browsing a team stays in Archive — never jump to Goal Lab.
     setClubFilter(team); setIconicOnly(false); setQuery(""); setShowCount(100);
   }
-  function selectGoal(id) {
+  function selectGoal(id, fromIconic = false) { setLabIconicOnly(!!fromIconic);
     stopBrowserAi();
     setVideoUrl(""); setVideoName(""); setVideoFile(null); setStockDetections([]);
     setSelectedId(id); setPage("lab"); setMobileMenu(false);
@@ -300,16 +301,24 @@ export default function App() {
     // in the sync loop. Remount only if no live player.
     stopScanTimer(); scanRef.current.celebrated = false; setSiuuu(false);
     setScan({ status: "idle", t: 0 }); setEmbedBlocked(false);
-    const seg = goalSegment(selected?.videoUrl, selected?.clipSeconds);
+    const seg = goalSegment(selected?.videoUrl, selected?.clipSeconds, selected?.id);
     const vid = youtubeId(selected?.videoUrl);
     const pl = ytPlayerRef.current;
     if (pl?.loadVideoById && vid) {
-      try { pl.loadVideoById({ videoId: vid, startSeconds: seg.start, endSeconds: seg.end }); pl.playVideo?.(); }
+      try { pl.loadVideoById({ videoId: vid, startSeconds: seg.start, endSeconds: seg.end }); pl.playVideo?.();
+        // Exact segment start (boss: replay shuru exact goal diya na): seek
+        // explicitly + delayed verify — some players ignore startSeconds and
+        // restart at 0:00 or resume at old position.
+        try { pl.seekTo(seg.start, true); } catch {}
+        setTimeout(() => { try { const cur = pl.getCurrentTime?.(); if (cur != null && (cur < seg.start - 1.5 || cur > seg.end + 2)) { pl.seekTo(seg.start, true); pl.playVideo?.(); } } catch {} }, 900);
+        // Restart scan sync explicitly — onReady won't refire for loadVideoById,
+        // and stopScanTimer above killed the interval (boss: replay scan abar shuru).
+        if (scanRef.current.sync) scanRef.current.timer = setInterval(scanRef.current.sync, 100); }
       catch { setEmbedNonce(n => n + 1); }
     } else { setEmbedOn(false); setTimeout(() => { setEmbedNonce(n => n + 1); setEmbedOn(true); }, 120); }
     setNotice("Replaying goal — AI scan restarting with the video.");
   }
-  function seekScan(t) { stopScanTimer(); if (t < SIUU_AT) scanRef.current.celebrated = false; setScan({ status: "paused", t }); const seg = goalSegment(selected?.videoUrl, selected?.clipSeconds); try { ytPlayerRef.current?.seekTo(scanPlayerTime(t, seg), true); ytPlayerRef.current?.pauseVideo(); } catch {} }
+  function seekScan(t) { stopScanTimer(); if (t < SIUU_AT) scanRef.current.celebrated = false; setScan({ status: "paused", t }); const seg = goalSegment(selected?.videoUrl, selected?.clipSeconds, selected?.id); try { ytPlayerRef.current?.seekTo(scanPlayerTime(t, seg), true); ytPlayerRef.current?.pauseVideo(); } catch {} }
   const [videoUrl, setVideoUrl] = useState("");
   const [videoName, setVideoName] = useState("");
   const [videoFile, setVideoFile] = useState(null);
@@ -355,7 +364,7 @@ export default function App() {
         date: r.date, season: r.season, club: r.team, opponent: r.opponent,
         competition: r.competition, minute: r.minute, type: r.body_part,
         goalType: r.goal_type, assist: r.assist, shirt: r.shirt_number,
-        scoreAtGoal: r.score_at_goal, result: r.result, videoUrl: r.video_url, clipSeconds: clipSecondsFor(r),
+        scoreAtGoal: r.score_at_goal, result: r.result, videoUrl: calibratedVideoUrl(r.goal_number, r.video_url), clipSeconds: clipSecondsFor(r),
         iconic: !!r.iconic, iconicRank: r.iconic_rank, whyIconic: r.iconic_reason || "",
         intelligence: r.intelligence || null, whyHeIsBest: r.why_he_is_best || r.intelligence?.why_he_is_best || "",
         situation: r.goal_type,
@@ -471,9 +480,9 @@ export default function App() {
   useEffect(() => {
     if (!embedOn || embedBlocked) return;
     let player;
-    const seg = goalSegment(selected?.videoUrl, selected?.clipSeconds);
+    const seg = goalSegment(selected?.videoUrl, selected?.clipSeconds, selected?.id);
     let lastCur = null;
-    const syncFromPlayer = () => { try { const cur = player?.getCurrentTime?.(); if (cur == null) return; const state = player?.getPlayerState?.(); const advancing = lastCur !== null && cur > lastCur + 0.05; lastCur = cur; if ((state === 1 || advancing) && cur < seg.start - 1.5) { try { player.seekTo(seg.start, true); } catch {} return; } if (state !== 1 && !advancing) return; const t = scanTAt(cur, seg);
+    const syncFromPlayer = () => { try { const cur = player?.getCurrentTime?.(); if (cur == null) return; const state = player?.getPlayerState?.(); const advancing = lastCur !== null && cur > lastCur + 0.05; lastCur = cur; if ((state === 1 || advancing) && (cur < seg.start - 1.5 || cur > seg.end + 2)) { try { player.seekTo(seg.start, true); } catch {} return; } if (state !== 1 && !advancing) return; const t = scanTAt(cur, seg);
       if (t >= SIUU_AT && !scanRef.current.celebrated) { scanRef.current.celebrated = true; setSiuuu(true); setTimeout(() => setSiuuu(false), 2600); }
       setScan({ status: "running", t }); } catch {} };
     scanRef.current.sync = syncFromPlayer;
@@ -863,10 +872,10 @@ export default function App() {
           : <SectionTitle eyebrow="GOAL LAB" title="THE GOAL LAB" detail="Watch the goal, follow the AI scan, and see why it worked."/>}
         {page === "lab" && <div className="goal-toolbar">
           <div className="goal-select-wrap">
-            <span className="field-label">SELECT GOAL</span>
-            <select value={selectedId} onChange={e => selectGoal(e.target.value)}>
-              {goals.map(g => <option key={g.id} value={g.id}>#{g.id} — {g.label}</option>)}
-            </select>
+            <span className="field-label">{labIconicOnly ? "SELECT GOAL — ★ ICONIC 60" : "SELECT GOAL"}</span>
+            <select value={selectedId} onChange={e => selectGoal(e.target.value, labIconicOnly)}>
+              {(labIconicOnly ? goals.filter(g => g.iconic).sort((a,b)=>(a.iconicRank||999)-(b.iconicRank||999)) : goals).map(g => <option key={g.id} value={g.id}>{labIconicOnly ? `★${g.iconicRank} ` : ""}#{g.id} — {g.label}</option>)}
+            </select>{labIconicOnly && <button className="goal-action" onClick={() => setLabIconicOnly(false)}>SHOW ALL 991</button>}
           </div>
           <div className="goal-meta">{selected.iconic && <span>★ ICONIC #{selected.iconicRank}</span>}<span>{selected.club}</span><i/> <span>{selected.competition}</span><i/> <span>{selected.season}</span></div>
         </div>}
@@ -1065,7 +1074,7 @@ export default function App() {
           <Metric icon={Activity} label="ASSIST" value={selected.assist || "Solo effort"} note={selected.assist ? "Set up the goal" : "No assist recorded"}/>
           <Metric icon={Gauge} label="SCORE" value={selected.scoreAtGoal || selected.result || "Goal"} note={selected.result ? `Final ${selected.result}` : ""}/>
           <Metric icon={ShieldCheck} label="COMPETITION" value={selected.competition || "Match"} note={selected.club || ""}/>
-          <Metric icon={Sparkles} label="SHIRT" value={selected.shirt ? `#${selected.shirt}` : "CR7"} note={selected.opponent ? `vs ${selected.opponent}` : ""}/>
+          <Metric icon={Sparkles} label="CR7 SHIRT" value={selected.shirt ? `#${selected.shirt}` : "CR7"} note="Ronaldo's shirt number"/>
         </div></>}
       </section>
 
@@ -1131,7 +1140,7 @@ export default function App() {
         </figure>}
         {page === "iconic" && <div className="iconic-grid">
           {goals.filter(g => g.iconic).sort((a, b) => a.iconicRank - b.iconicRank).slice(0, 60).map(g =>
-            <button key={g.id} className="iconic-card" onClick={() => selectGoal(g.id)}>
+            <button key={g.id} className="iconic-card" onClick={() => selectGoal(g.id, true)}>
               <img className="iconic-card-photo" src={youtubeThumb(g.videoUrl)} alt={`Goal ${g.id} video thumbnail`} loading="lazy" onError={e => { e.currentTarget.src = "https://commons.wikimedia.org/wiki/Special:FilePath/Cristiano_Ronaldo_with_Al_Nassr,_19_September_2023_-_26.jpg?width=900"; }} /><b>★ #{g.iconicRank}</b><span>Goal #{g.id} vs {g.opponent}</span><small>{g.club} · {g.date} · {g.type}</small><small>{g.whyIconic}</small>
             </button>)}
         </div>}
