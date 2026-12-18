@@ -26,7 +26,6 @@ export const GOAL_CLIP_SECONDS = 18;
 // median and are labelled estimated in the UI — scan is a guide, not tracking.
 export const ESTIMATED_GOAL_OFFSET = 4.5;
 const SEGMENT_OVERRIDES = {
-  "ziCibhCGvfk:1084": { start: 1075, end: 1095, goalTime: 1079.8, handChecked: true },
   "c_JlCriK3fY:35": { start: 31, end: 47, goalTime: 38.5, handChecked: true },
   "JC90NBGC_bA:1658": { start: 1654, end: 1670, goalTime: 1661, handChecked: true },
   "Iw1xeMPru4k:772": { start: 768, end: 784, goalTime: 777.5, handChecked: true },
@@ -59,6 +58,10 @@ export function goalSegment(url, clipSeconds = 16, goalId = null) {
     // End goal+3 (celebration, before replay in most clips; audit: goal+4
     // was already replay in 186/991), capped before next clip/goal.
     let end = goalTime + 3;
+    // #991 official SPL video (06gbKbveDcI, frame-checked 18 Dec): attempt
+    // 541, live goal 547, SIUU jump 551 — end 552.5 includes jump+landing,
+    // stops before crowd cut 555. Same format as other goals otherwise.
+    if (goalId === 991) end = goalTime + 5.5;
     if (next && next[0] === cal[0]) {
       end = Math.min(end, Math.max(goalTime + 1.2, next[2] - 3));
       if (next[1] > goalTime + 1.2) end = Math.min(end, Math.max(goalTime + 1.2, next[1] - 0.5));
@@ -90,7 +93,11 @@ export function goalOffset(segment){
 }
 // Boss 18 Dec: SIUU during CELEBRATION after the goal, never before/at goal.
 // = celebration phase start (goal + ~2s, compressed on short segments).
-export function siuuAt(segment){ return scanPhaseTimes(segment)[4][1]; }
+export function siuuAt(segment){
+  // #991: SIUU graphic exactly at his jump (551 = start 541 + 10).
+  if (segment?.videoId === "06gbKbveDcI" && segment?.goalTime === 547) return 10;
+  return scanPhaseTimes(segment)[4][1];
+}
 export function scanTAt(playerTime, segment) {
   if (!segment || playerTime == null) return 0;
   return Math.min(scanDuration(segment), Math.max(0, playerTime - segment.start));
