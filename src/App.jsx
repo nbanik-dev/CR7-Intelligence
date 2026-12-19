@@ -1341,7 +1341,7 @@ export default function App() {
         </div>
       </section>}
       {(page === "archive" || page === "iconic") && <section className="content-section" id="archive">
-        <SectionTitle eyebrow={page === "iconic" ? "ICONIC 60" : "ALL GOALS"} title={page === "iconic" ? "★ ICONIC 60" : "991 STORIES. ONE LEGACY."} detail="Browse all 991 goals here. Tap a row to select it, then Open in Goal Lab to watch."/>
+        <SectionTitle eyebrow={page === "iconic" ? "ICONIC 60" : "ALL GOALS"} title={page === "iconic" ? "★ ICONIC 60" : "991 STORIES. ONE LEGACY."} detail={page === "iconic" ? "The 60 most iconic goals of his career. Tap a row to select it, then Open in Goal Lab to watch." : "Browse all 991 goals here. Tap a row to select it, then Open in Goal Lab to watch."}/>
         {page === "iconic" && <figure className="iconic-hero-photo">
           <img src="/ronaldo-hero.webp" alt="Cristiano Ronaldo dribbling for Al Nassr" loading="lazy" />
           <figcaption>Photo: Mahdi Marizad / Fars Media Corporation, CC BY 4.0, via Wikimedia Commons</figcaption>
